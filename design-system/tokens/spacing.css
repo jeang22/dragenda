@@ -1,0 +1,28 @@
+:root{
+  /* spacing scale */
+  --space-0:0;--space-0-5:2px;--space-1:4px;--space-1-5:6px;--space-2:8px;--space-2-5:10px;--space-3:12px;
+  --space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;
+
+  /* radii */
+  --radius-xs:6px;--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--radius-xl:20px;--radius-2xl:24px;--radius-full:999px;
+  --radius-control:var(--radius-md);
+  --radius-card:var(--radius-xl);
+  --radius-card-inner:var(--radius-lg);
+  --radius-dialog:var(--radius-2xl);
+
+  /* control heights */
+  --control-xs:28px;--control-sm:32px;--control-md:40px;--control-lg:48px;
+  --touch-min:44px;
+
+  /* app layout (desktop grid: 272 sidebar · 12 cols × 70 · 24 gutter · 32 safe area) */
+  --sidebar-w:272px;--sidebar-w-rail:76px;
+  --topbar-h:64px;
+  --shell-gap:16px;
+  --grid-columns:12; /* @kind other */
+  --grid-col:70px;--grid-gutter:24px;--grid-safe:32px;
+  --content-max:1440px;
+  --bottom-nav-h:64px;
+  /* breakpoints (reference only — CSS vars can't drive @media): mobile <768 · tablet 768–1199 · desktop ≥1200 */
+  --bp-tablet:768px;--bp-desktop:1200px;
+}
+@media (max-width:767px){:root{--grid-gutter:16px;--grid-safe:16px;--shell-gap:12px}}

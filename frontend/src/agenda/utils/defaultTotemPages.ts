@@ -1,0 +1,267 @@
+import type { TotemPage } from '../hooks/useTotems';
+
+/**
+ * Páginas padrão que todo totem novo recebe automaticamente
+ * Igreja pode editar, apagar ou desativar qualquer uma
+ */
+
+export const getDefaultTotemPages = (totemId: string): Omit<TotemPage, 'id'>[] => [
+  {
+    totemId,
+    type: 'dizimo' as any,
+    title: 'Pagamento',
+    order: 0,
+    active: true,
+    icon: '💳',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: 'Pague com praticidade e segurança.',
+      paymentTypes: [
+        {
+          id: '1',
+          name: 'Pagamento de Serviços',
+          description: 'Pagamento rápido e seguro',
+          allowCustomAmount: true,
+          suggestedAmounts: [30, 50, 80, 120, 150],
+        },
+      ],
+    },
+  },
+  {
+    totemId,
+    type: 'oferta' as any,
+    title: 'Gorjeta',
+    order: 1,
+    active: true,
+    icon: '✨',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: 'Se quiser, deixe uma gorjeta para a equipe.',
+      paymentTypes: [
+        {
+          id: '1',
+          name: 'Gorjeta',
+          description: 'Reconheça o atendimento',
+          allowCustomAmount: true,
+          suggestedAmounts: [5, 10, 15, 20, 30],
+        },
+        {
+          id: '2',
+          name: 'Café da Casa',
+          description: 'Ajude a manter o café sempre pronto',
+          allowCustomAmount: true,
+          suggestedAmounts: [5, 10],
+        },
+        {
+          id: '3',
+          name: 'Manutenção',
+          description: 'Apoie melhorias do estúdio',
+          allowCustomAmount: true,
+          suggestedAmounts: [10, 20, 30],
+        },
+      ],
+    },
+  },
+  {
+    totemId,
+    type: 'doacao-livre' as any,
+    title: 'Vale-presente',
+    order: 2,
+    active: true,
+    icon: '🎁',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: 'Compre um vale-presente para usar em serviços.',
+      paymentTypes: [
+        {
+          id: '1',
+          name: 'Vale-presente',
+          description: 'Escolha o valor do vale',
+          allowCustomAmount: true,
+          suggestedAmounts: [30, 50, 100, 150],
+        },
+      ],
+    },
+  },
+  {
+    totemId,
+    type: 'informativos' as any,
+    title: 'Informativos',
+    order: 3,
+    active: true,
+    icon: '📢',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: JSON.stringify([
+        {
+          id: '1',
+          title: 'Bem-vindo ao nosso estúdio!',
+          subtitle: 'É um prazer receber você',
+          description: 'Escolha seu serviço, selecione um profissional e agende seu horário em poucos toques.',
+          type: 'text',
+        },
+        {
+          id: '2',
+          title: 'Promoções da Semana',
+          subtitle: 'Fique de olho nas novidades',
+          description: 'Confira serviços e pacotes com condições especiais.',
+          type: 'text',
+        },
+        {
+          id: '3',
+          title: 'Atendimento',
+          subtitle: 'Conforto e pontualidade',
+          description: 'Chegue com alguns minutos de antecedência e garanta seu atendimento sem pressa.',
+          type: 'text',
+        },
+      ]),
+    },
+  },
+  {
+    totemId,
+    type: 'oracao' as any,
+    title: 'Fale Conosco',
+    order: 4,
+    active: true,
+    icon: '💬',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: 'Deixe sua mensagem para o estúdio.',
+      formFields: [
+        {
+          id: '1',
+          label: 'Nome',
+          type: 'text',
+          required: false,
+          placeholder: 'Seu nome (opcional)',
+        },
+        {
+          id: '2',
+          label: 'Mensagem',
+          type: 'textarea',
+          required: true,
+          placeholder: 'Digite sua mensagem...',
+        },
+      ],
+    },
+  },
+  {
+    totemId,
+    type: 'programacao' as any,
+    title: 'Escala da Equipe',
+    order: 5,
+    active: true,
+    icon: '📅',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: JSON.stringify([
+        {
+          id: '1',
+          title: 'Plantão da Manhã',
+          day: 'Segunda',
+          time: '09h',
+          location: 'Cadeiras 1 e 2',
+          description: 'Atendimento por ordem de chegada (sujeito a disponibilidade)',
+        },
+        {
+          id: '2',
+          title: 'Plantão da Tarde',
+          day: 'Quarta',
+          time: '14h',
+          location: 'Cadeiras 1, 2 e 3',
+          description: 'Equipe completa para atender com agilidade',
+        },
+        {
+          id: '3',
+          title: 'Horário Estendido',
+          day: 'Sexta',
+          time: '19h',
+          location: 'Cadeiras 1 e 2',
+          description: 'Atendimento com horário estendido',
+        },
+        {
+          id: '4',
+          title: 'Sábado Movimentado',
+          day: 'Sábado',
+          time: '10h',
+          location: 'Cadeiras 1, 2 e 3',
+          description: 'Agende com antecedência para garantir seu horário',
+        },
+      ]),
+    },
+  },
+  {
+    totemId,
+    type: 'eventos' as any,
+    title: 'Eventos / Workshops',
+    order: 6,
+    active: true,
+    icon: '🎟️',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: JSON.stringify([
+        {
+          id: '1',
+          title: 'Dia do Cliente',
+          date: '15/03/2026',
+          time: '18h',
+          location: 'Estúdio',
+          price: 'Gratuito',
+          slots: 80,
+          description: 'Ações especiais e brindes (mediante disponibilidade)',
+        },
+        {
+          id: '2',
+          title: 'Workshop: Finalização e Produtos',
+          date: '22/04/2026',
+          time: '08h',
+          location: 'Espaço do Estúdio',
+          price: 'R$ 49',
+          slots: 30,
+          description: 'Dicas práticas de finalização e cuidados diários',
+        },
+        {
+          id: '3',
+          title: 'Pacote do Mês',
+          date: '10/05/2026',
+          time: '19h30',
+          location: 'Estúdio',
+          price: 'Consulte',
+          slots: 999,
+          description: 'Serviços em destaque com condições especiais',
+        },
+      ]),
+    },
+  },
+  {
+    totemId,
+    type: 'sobre' as any,
+    title: 'Sobre o Estúdio',
+    order: 7,
+    active: true,
+    icon: 'ℹ️',
+    config: {
+      backgroundColor: '#f7f7f2',
+      textColor: '#0f172a',
+      content: JSON.stringify({
+        name: 'VIA Studio',
+        address: 'Rua Principal, 123 - Centro',
+        description:
+          'Um estúdio pensado para quem valoriza cuidado, conforto e atendimento de qualidade. Aqui você agenda seu horário e escolhe seu profissional com facilidade.',
+        scheduleNotes: 'Atendimento de segunda a sábado (consulte os horários)',
+        social: [
+          { label: 'Instagram', url: 'https://instagram.com/seuestudio' },
+          { label: 'YouTube', url: 'https://youtube.com/@seuestudio' },
+          { label: 'Site', url: 'https://seuestudio.com.br' },
+        ],
+      }),
+    },
+  },
+];

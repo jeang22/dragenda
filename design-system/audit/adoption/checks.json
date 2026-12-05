@@ -1,0 +1,100 @@
+[
+    {
+        "route":  "/painel",
+        "width":  375,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  null,
+                           "kpis":  4,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    },
+    {
+        "route":  "/painel",
+        "width":  768,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  "76px",
+                           "kpis":  4,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    },
+    {
+        "route":  "/painel",
+        "width":  1440,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  "272px",
+                           "kpis":  4,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    },
+    {
+        "route":  "/painel/agenda",
+        "width":  1440,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  "272px",
+                           "kpis":  0,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    },
+    {
+        "route":  "/painel/servicos",
+        "width":  1440,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  "272px",
+                           "kpis":  0,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    },
+    {
+        "route":  "/painel/clientes",
+        "width":  1440,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  "272px",
+                           "kpis":  0,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    },
+    {
+        "route":  "/painel/configuracoes",
+        "width":  1440,
+        "inspection":  {
+                           "scope":  true,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "fontLoaded":  true,
+                           "canvas":  "rgb(243, 244, 248)",
+                           "sidebar":  "272px",
+                           "kpis":  0,
+                           "horizontalOverflow":  false,
+                           "failedRequests":  0
+                       }
+    }
+]

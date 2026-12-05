@@ -1,0 +1,24 @@
+# dependências e builds
+node_modules/
+dist/
+
+# segredos
+.env
+.env.*
+!.env.example
+
+# banco local de desenvolvimento e logs
+.pgdata/
+.pg*.log
+*.log
+
+# rascunhos de trabalho (planos de execução, scripts de smoke, tokens de teste)
+.superpowers/
+
+# dados gerados em execução
+backend/data/
+backend/uploads/
+
+# sistema
+.DS_Store
+Thumbs.db

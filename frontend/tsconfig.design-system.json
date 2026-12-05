@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": false,
+    "noEmit": true,
+    "types": ["react", "react-dom", "vite/client"]
+  },
+  "include": ["scripts/fixtures/design-system-types.tsx"]
+}

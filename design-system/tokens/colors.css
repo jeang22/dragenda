@@ -1,0 +1,66 @@
+/* DrObras — color tokens.
+   Brand hues sampled from uploads/Dr_Obras_logo_transparente.png:
+   navy outline #022C5E · ribbon blue #03478C · sky "Dr" #61CFFD · hard-hat yellow #FDA701 · "Obras" shade #E88F06 */
+:root{
+  /* Blue — primary brand */
+  --blue-50:#EEF6FF;--blue-100:#D9EBFF;--blue-200:#B5D8FF;--blue-300:#7FC0FE;--blue-400:#45A3F5;
+  --blue-500:#1A7FE6;--blue-600:#0B63C7;--blue-700:#03478C;--blue-800:#053A72;--blue-900:#022C5E;
+  /* Sky — logo highlight, used for charts/illustrative fills only */
+  --sky-300:#77D4FE;--sky-400:#61CFFD;--sky-500:#51BFFE;
+  /* Yellow — accent (hard hat). Sparingly: highlights, brand moments, focus of attention */
+  --yellow-50:#FFF8E6;--yellow-100:#FFEDBF;--yellow-200:#FFDD85;--yellow-300:#FFC940;--yellow-400:#FDB515;
+  --yellow-500:#FDA701;--yellow-600:#E88F06;--yellow-700:#B56300;--yellow-800:#8A4A05;
+  /* Neutrals — cool, navy-tinted */
+  --neutral-0:#FFFFFF;--neutral-25:#F9FAFC;--neutral-50:#F3F4F8;--neutral-100:#EBEDF3;--neutral-150:#E2E5EC;
+  --neutral-200:#D5D9E2;--neutral-300:#B9BFCC;--neutral-400:#8E95A5;--neutral-500:#656C7E;--neutral-600:#4F5668;
+  --neutral-700:#363C4C;--neutral-800:#232836;--neutral-900:#141824;--neutral-950:#0B0E16;
+  /* Semantic hues */
+  --green-50:#EAF7F0;--green-100:#CDEEDC;--green-500:#30A46C;--green-600:#218358;--green-700:#196B47;
+  --orange-50:#FFF3E6;--orange-100:#FFE1C2;--orange-500:#F08A17;--orange-600:#C96A06;--orange-700:#9A5005;
+  --red-50:#FEEDEE;--red-100:#FCD5D7;--red-500:#E5484D;--red-600:#CE2C31;--red-700:#A51D22;
+  --violet-50:#F1EEFD;--violet-100:#E1DBFB;--violet-500:#6E56CF;--violet-600:#5B43BD;--violet-700:#4A3599;
+
+  /* ---- Semantic aliases ---- */
+  --bg-canvas:var(--neutral-50);
+  --bg-surface:var(--neutral-0);
+  --bg-subtle:var(--neutral-25);
+  --bg-muted:var(--neutral-100);
+  --bg-hover:var(--neutral-50);
+  --bg-pressed:var(--neutral-100);
+  --bg-inverse:var(--neutral-900);
+  --bg-inverse-hover:var(--neutral-800);
+  --bg-brand:var(--blue-600);
+  --bg-brand-hover:var(--blue-700);
+  --bg-brand-soft:var(--blue-50);
+  --bg-brand-soft-hover:var(--blue-100);
+  --bg-accent:var(--yellow-400);
+  --bg-accent-soft:var(--yellow-50);
+  --bg-overlay:rgba(11,14,22,.42);
+
+  --fg-1:var(--neutral-900);
+  --fg-2:var(--neutral-500);
+  --fg-3:var(--neutral-400);
+  --fg-disabled:var(--neutral-300);
+  --fg-inverse:var(--neutral-0);
+  --fg-brand:var(--blue-600);
+  --fg-brand-strong:var(--blue-700);
+  --fg-accent:var(--yellow-700);
+  --fg-link:var(--blue-600);
+  --fg-link-hover:var(--blue-800);
+
+  --border-1:var(--neutral-150);
+  --border-2:var(--neutral-200);
+  --border-strong:var(--neutral-300);
+  --border-focus:var(--blue-500);
+  --border-error:var(--red-500);
+
+  --status-success-fg:var(--green-700);--status-success-bg:var(--green-50);--status-success-dot:var(--green-500);
+  --status-warning-fg:var(--orange-700);--status-warning-bg:var(--orange-50);--status-warning-dot:var(--orange-500);
+  --status-danger-fg:var(--red-700);--status-danger-bg:var(--red-50);--status-danger-dot:var(--red-500);
+  --status-info-fg:var(--violet-700);--status-info-bg:var(--violet-50);--status-info-dot:var(--violet-500);
+  --status-brand-fg:var(--blue-700);--status-brand-bg:var(--blue-50);--status-brand-dot:var(--blue-600);
+  --status-accent-fg:var(--yellow-800);--status-accent-bg:var(--yellow-50);--status-accent-dot:var(--yellow-500);
+  --status-neutral-fg:var(--neutral-600);--status-neutral-bg:var(--neutral-100);--status-neutral-dot:var(--neutral-400);
+
+  --chart-1:var(--blue-600);--chart-2:var(--sky-400);--chart-3:var(--yellow-400);--chart-4:var(--neutral-200);--chart-5:var(--green-500);--chart-grid:var(--neutral-150);
+}

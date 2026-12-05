@@ -1,0 +1,16 @@
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:var(--type-body);color:var(--fg-1);background:var(--bg-canvas);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"ss01" on,"cv11" on}
+a{color:var(--fg-link);text-decoration:none}
+a:hover{color:var(--fg-link-hover);text-decoration:underline}
+::selection{background:var(--blue-100)}
+:focus-visible{outline:none;box-shadow:var(--ring-focus)}
+.do-num{font-variant-numeric:tabular-nums}
+.do-mono{font-family:var(--font-mono)}
+@keyframes do-shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes do-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes do-pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes do-slide-in-right{from{transform:translateX(100%)}to{transform:none}}
+@keyframes do-slide-in-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes do-toast-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}}

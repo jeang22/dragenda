@@ -1,0 +1,231 @@
+@import './theme.generated.css';
+
+/* Temas dos perfis do DRAgenda.
+   Cada tema é uma classe de escopo (.agenda-theme, .studio-theme, .barber-theme) aplicada no painel,
+   no site público e nas telas de acesso. Um tema só define tokens; as regras abaixo do bloco
+   "Linguagem comum" valem para os três.
+
+   --n-*  neutros (Tailwind: slate-*)       --b-*  cor de ação (Tailwind: indigo-* e brand-*)
+   --sb-* barra lateral do painel           --page página */
+
+/* Agenda (clínicas e prestadores): papel frio, verde-pinho como ação. */
+.agenda-theme {
+  --n-50: 246 248 247;
+  --n-100: 238 241 240;
+  --n-200: 221 227 225;
+  --n-300: 195 204 201;
+  --n-400: 142 154 150;
+  --n-500: 102 114 110;
+  --n-600: 79 91 88;
+  --n-700: 58 69 66;
+  --n-800: 38 48 46;
+  --n-900: 27 38 36;
+  --n-950: 16 23 22;
+
+  --b-50: 238 245 242;
+  --b-100: 220 235 229;
+  --b-200: 184 214 203;
+  --b-300: 141 187 169;
+  --b-400: 79 143 122;
+  --b-500: 45 115 95;
+  --b-600: 31 92 77;
+  --b-700: 23 74 62;
+  --b-800: 18 59 50;
+  --b-900: 14 46 39;
+  --b-950: 9 31 26;
+
+  --page: #F2F4F3;
+  --sb-bg: #F2F4F3;
+  --sb-text: rgb(var(--n-900));
+  --sb-muted: rgb(var(--n-600));
+  --sb-hover: rgb(var(--n-900) / 0.05);
+  --sb-active-bg: #FFFFFF;
+  --sb-active-border: rgb(var(--n-200));
+  --sb-marker: rgb(var(--b-600));
+  --sb-border: rgb(var(--n-200));
+}
+
+/* Studio (beleza): leve e refinado. Pau-rosa dessaturado sobre neutros quentes. */
+.studio-theme {
+  --n-50: 250 248 248;
+  --n-100: 243 240 240;
+  --n-200: 231 226 226;
+  --n-300: 208 200 201;
+  --n-400: 157 145 147;
+  --n-500: 117 105 108;
+  --n-600: 92 81 84;
+  --n-700: 70 61 64;
+  --n-800: 48 41 43;
+  --n-900: 34 29 31;
+  --n-950: 21 18 19;
+
+  --b-50: 248 240 242;
+  --b-100: 240 223 227;
+  --b-200: 224 191 199;
+  --b-300: 204 157 169;
+  --b-400: 176 117 133;
+  --b-500: 154 90 105;
+  --b-600: 135 74 90;
+  --b-700: 110 59 73;
+  --b-800: 87 48 58;
+  --b-900: 67 38 46;
+  --b-950: 45 25 31;
+
+  --page: #F8F6F6;
+  --sb-bg: #FFFFFF;
+  --sb-text: rgb(var(--n-900));
+  --sb-muted: rgb(var(--n-600));
+  --sb-hover: rgb(var(--n-900) / 0.04);
+  --sb-active-bg: rgb(var(--b-50));
+  --sb-active-border: transparent;
+  --sb-marker: rgb(var(--b-600));
+  --sb-border: rgb(var(--n-200));
+}
+
+/* Barbearia: sóbria e marcante. Grafite com vermelho-couro como ação. */
+.barber-theme {
+  --n-50: 247 247 246;
+  --n-100: 239 239 237;
+  --n-200: 224 223 220;
+  --n-300: 200 198 193;
+  --n-400: 148 145 139;
+  --n-500: 110 107 102;
+  --n-600: 85 82 78;
+  --n-700: 63 61 58;
+  --n-800: 43 41 39;
+  --n-900: 29 28 26;
+  --n-950: 18 17 16;
+
+  --b-50: 250 241 239;
+  --b-100: 243 223 219;
+  --b-200: 230 189 182;
+  --b-300: 211 146 138;
+  --b-400: 182 94 84;
+  --b-500: 158 63 53;
+  --b-600: 134 47 39;
+  --b-700: 109 38 31;
+  --b-800: 87 31 26;
+  --b-900: 67 25 21;
+  --b-950: 44 16 14;
+
+  --page: #F3F3F2;
+  --sb-bg: rgb(var(--n-900));
+  --sb-text: #EDEBE8;
+  --sb-muted: #A8A49E;
+  --sb-hover: rgb(255 255 255 / 0.06);
+  --sb-active-bg: rgb(255 255 255 / 0.09);
+  --sb-active-border: transparent;
+  --sb-marker: rgb(var(--b-400));
+  --sb-border: rgb(255 255 255 / 0.08);
+}
+
+/* ----- Linguagem comum ----- */
+
+.agenda-theme, .studio-theme, .barber-theme {
+  --b-on: 255 255 255;
+  --b-hover: var(--b-700);
+  --surface: 255 255 255;
+
+  /* Status de agendamento a partir das paletas semânticas (valem nos dois modos) */
+  --st-confirmed-fg: var(--ok-700);   --st-confirmed-bg: var(--ok-100);
+  --st-pending-fg: var(--warn-800);   --st-pending-bg: var(--warn-100);
+  --st-cancelled-fg: var(--bad-700);  --st-cancelled-bg: var(--bad-100);
+  --st-done-fg: var(--n-700);         --st-done-bg: var(--n-100);
+
+  /* Compatibilidade com as variáveis usadas pelas páginas */
+  --primary-color: rgb(var(--b-600));
+  --secondary-color: rgb(var(--b-700));
+  --accent-color: rgb(var(--b-500));
+
+  --sidebar-bg-color: var(--sb-bg);
+  --sidebar-text-color: var(--sb-text);
+  --sidebar-muted-color: var(--sb-muted);
+
+  --panel-page-bg: var(--page);
+  --panel-header-bg: var(--page);
+  --panel-text-color: rgb(var(--n-900));
+  --panel-surface-bg: #FFFFFF;
+  --panel-surface-hover-bg: rgb(var(--n-100));
+  --panel-surface-border: rgb(var(--n-200));
+  --panel-surface-muted-bg: rgb(var(--n-50));
+  --panel-input-bg: #FFFFFF;
+  --panel-input-border: rgb(var(--n-300));
+  --panel-text-muted: rgb(var(--n-600));
+  --panel-text-subtle: rgb(var(--n-500));
+
+  color: rgb(var(--n-900));
+}
+
+
+/* Tipografia: mesma família, caráter por peso. */
+.studio-theme :is(h1, h2) { font-weight: 560 !important; letter-spacing: -0.012em; }
+.barber-theme :is(h1, h2) { font-weight: 700 !important; letter-spacing: -0.02em; }
+.agenda-theme :is(h1, h2) { letter-spacing: -0.015em; }
+
+/* Cantos: escala curta (6 / 8 / 10 / 12) em vez de cápsulas grandes. */
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.rounded-3xl, .rounded-\[2rem\], .rounded-\[2\.5rem\], .rounded-\[1\.5rem\]) { border-radius: 12px !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .rounded-2xl { border-radius: 10px !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .rounded-xl { border-radius: 8px !important; }
+
+/* Elevação: superfícies usam borda; sombra só em camadas flutuantes. */
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.shadow-sm, .shadow, .shadow-md, [class*='shadow-[']) { box-shadow: none !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  box-shadow: 0 16px 40px -12px rgb(var(--n-950) / 0.22), 0 2px 6px rgb(var(--n-950) / 0.06) !important;
+}
+:is(.agenda-theme, .studio-theme, .barber-theme) :is([class*='hover:shadow-']:hover) { box-shadow: none !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) [class*='backdrop-blur'] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) :is([class*='hover:scale-']:hover, [class*='hover:-translate-y']:hover) { transform: none !important; }
+
+/* Rótulos em caixa normal, pesos contidos. */
+:is(.agenda-theme, .studio-theme, .barber-theme) .uppercase { text-transform: none !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.tracking-widest, .tracking-wider) { letter-spacing: 0 !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.font-extrabold, .font-black) { font-weight: 650 !important; }
+
+/* Ação primária única: azul e "tinta" escura viram a cor do tema. */
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.bg-blue-600, .bg-slate-900) { background-color: rgb(var(--b-600)) !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.hover\:bg-blue-700:hover, .hover\:bg-indigo-700:hover, .hover\:bg-slate-800:hover, .hover\:bg-brand-700:hover) { background-color: rgb(var(--b-hover)) !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .text-blue-600 { color: rgb(var(--b-600)) !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) :is(.bg-blue-50, .bg-blue-100) { background-color: rgb(var(--b-50)) !important; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .focus\:border-blue-500:focus { border-color: rgb(var(--b-600)) !important; }
+
+/* Foco por teclado visível em qualquer controle */
+:is(.agenda-theme, .studio-theme, .barber-theme) :focus-visible {
+  outline: 2px solid rgb(var(--b-600));
+  outline-offset: 2px;
+}
+
+:is(.agenda-theme, .studio-theme, .barber-theme) ::selection {
+  background: rgb(var(--b-600) / 0.16);
+  color: rgb(var(--n-900));
+}
+
+/* Barra de rolagem fina */
+:is(.agenda-theme, .studio-theme, .barber-theme) .custom-scrollbar { scrollbar-width: thin; scrollbar-color: rgb(var(--n-300)) transparent; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 8px; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+:is(.agenda-theme, .studio-theme, .barber-theme) .custom-scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--n-300)); border-radius: 999px; }
+.barber-theme aside .custom-scrollbar { scrollbar-color: rgb(255 255 255 / 0.16) transparent; }
+.barber-theme aside .custom-scrollbar::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.16); }
+
+
+/* ----- Modo escuro (.ui-dark): as paletas vêm de theme.generated.css; aqui ficam só os ajustes que tokens não alcançam ----- */
+.ui-dark { color-scheme: dark; }
+
+/* "branco" fixo vira a superfície do tema */
+.ui-dark .bg-white { background-color: rgb(var(--surface)) !important; }
+.ui-dark [class*='bg-white/'] { background-color: rgb(var(--surface) / 0.85) !important; }
+.ui-dark :is(.border-white, [class*='border-white/']) { border-color: rgb(var(--n-200)) !important; }
+.ui-dark .ring-white { --tw-ring-color: rgb(var(--surface)) !important; }
+
+/* Superfícies escuras fixas em claro viram a cor de ação (mantém texto branco legível) */
+.ui-dark :is(.bg-slate-800, .bg-slate-700, .bg-gray-800, .bg-gray-900).text-white { background-color: rgb(var(--b-600)) !important; }
+
+/* Camadas flutuantes ganham sombra mais densa; superfícies seguem só com borda */
+.ui-dark :is(.shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(var(--n-200)) !important; }
+
+/* Sobreposições (fundo atrás de modais) */
+.ui-dark :is(.bg-black\/50, .bg-slate-900\/50, .bg-slate-900\/40, .bg-slate-900\/60) { background-color: rgb(0 0 0 / 0.6) !important; }
+
+.ui-dark ::selection { background: rgb(var(--b-600) / 0.35); color: rgb(var(--n-900)); }
+.ui-dark ::placeholder { color: rgb(var(--n-400)); }
+.ui-dark :is(.agenda-theme, .studio-theme, .barber-theme) .custom-scrollbar { scrollbar-color: rgb(var(--n-300)) transparent; }

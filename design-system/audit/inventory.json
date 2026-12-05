@@ -1,0 +1,2094 @@
+{
+  "date": "2026-11-05",
+  "sourceFiles": 256,
+  "sourceBytes": 2562161,
+  "bundleSourceHashes": {
+    "components/actions/Button.jsx": "6155a1c12932",
+    "components/actions/IconButton.jsx": "d4e9b694ce9d",
+    "components/data/DataTable.jsx": "d5483fccf614",
+    "components/display/Avatar.jsx": "e28143e8eff9",
+    "components/display/Card.jsx": "a3335922171b",
+    "components/display/Chip.jsx": "bea3e6738622",
+    "components/display/CountBadge.jsx": "86904223431c",
+    "components/display/Delta.jsx": "69af1b26efe0",
+    "components/display/KpiCard.jsx": "0e2a829d149d",
+    "components/display/ProgressBar.jsx": "4c2bae24055b",
+    "components/display/StatGroup.jsx": "453b3f13fd59",
+    "components/display/StatusPill.jsx": "6e620be306ed",
+    "components/display/Tag.jsx": "8d5d6e0c4eea",
+    "components/feedback/Dialog.jsx": "1adf4d0b1662",
+    "components/feedback/Drawer.jsx": "d91d151a84d7",
+    "components/feedback/Skeleton.jsx": "e9544d597bae",
+    "components/feedback/Toast.jsx": "758a1a5ccf9f",
+    "components/feedback/Tooltip.jsx": "766cc515a64c",
+    "components/forms/Checkbox.jsx": "1e9c30079415",
+    "components/forms/Input.jsx": "a10621dd0645",
+    "components/forms/Radio.jsx": "de3c0b81bcde",
+    "components/forms/SearchField.jsx": "974052b0e251",
+    "components/forms/SegmentedControl.jsx": "c09855140452",
+    "components/forms/Select.jsx": "08f3352f0a18",
+    "components/forms/Switch.jsx": "71443bf1bc35",
+    "components/forms/Textarea.jsx": "d966fb52fe43",
+    "components/icons/Icon.jsx": "6222d00d44fd",
+    "components/icons/icon-data.js": "68985c91aa5e",
+    "components/layout/BottomNav.jsx": "3ebb73f852c8",
+    "components/layout/PageHeader.jsx": "d96bb1572118",
+    "components/layout/Sidebar.jsx": "fa032fcfd8d9",
+    "components/layout/Topbar.jsx": "b5bf89a6b88a",
+    "components/navigation/NavItem.jsx": "5274683e372c",
+    "components/navigation/Pagination.jsx": "957b57740318",
+    "components/navigation/Stepper.jsx": "635015470652",
+    "components/navigation/Tabs.jsx": "dc5b3bab5534"
+  },
+  "files": [
+    {
+      "source": "_adherence.oxlintrc.json",
+      "sha256": "63fbe480b4fc8a9e8ee45051eef75fd99eeb060073eb75fb164d191f7c623fbb",
+      "bytes": 32463,
+      "classification": "canonico",
+      "destination": "lint/adherence.oxlintrc.json",
+      "reason": "Config de aderência resgatada integralmente; consumida pelo adaptador ESLint do frontend."
+    },
+    {
+      "source": "_ds_bundle.js",
+      "sha256": "eb8b3af7ec90f8963465c91e84d67e1713393c772872830e6659be0deede55a0",
+      "bytes": 88870,
+      "classification": "derivado-ou-duplicado",
+      "destination": null,
+      "reason": "Bundle gerado; os 36 sourceHashes coincidem com os fontes. Substituído por runtime reproduzível das referências."
+    },
+    {
+      "source": "assets/icons/arrow-down-up.svg",
+      "sha256": "b31bf39074116bdc418e4bb0538696c1239b3129589539289221a563747ac944",
+      "bytes": 8123,
+      "classification": "canonico",
+      "destination": "assets/icons/arrow-down-up.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/arrow-down.svg",
+      "sha256": "ddafc6150b0f5c5d263166255a7bf55512a88b8a16e75af316c38cb774a67390",
+      "bytes": 8059,
+      "classification": "canonico",
+      "destination": "assets/icons/arrow-down.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/arrow-left.svg",
+      "sha256": "e15e612c38b7172f6f21508986d7ed502d45acb5c481a7a359d7ed6c2cf553de",
+      "bytes": 8059,
+      "classification": "canonico",
+      "destination": "assets/icons/arrow-left.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/arrow-right.svg",
+      "sha256": "34017e4a7202622d685234f17914734f007a55590882b318794e0d9150c7d761",
+      "bytes": 8059,
+      "classification": "canonico",
+      "destination": "assets/icons/arrow-right.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/arrow-up-right.svg",
+      "sha256": "2050e40b7c1459301d8a64f6e9b1dc4956e7d41dd272a30f4aa35882caac59fb",
+      "bytes": 8061,
+      "classification": "canonico",
+      "destination": "assets/icons/arrow-up-right.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/arrow-up.svg",
+      "sha256": "301b053f037b0b889be578e0f272225f5292be39b819e9238a59f8d357e0c412",
+      "bytes": 8056,
+      "classification": "canonico",
+      "destination": "assets/icons/arrow-up.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/banknote.svg",
+      "sha256": "8eb92aa0dcc533089b9b12aa0600ee3ef71b26fe83fb18d94f6ea3cfb0cb11d1",
+      "bytes": 8133,
+      "classification": "canonico",
+      "destination": "assets/icons/banknote.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/bell.svg",
+      "sha256": "0778bf07f2e40733b4018df09d6ec55b43553bc9be2558eb6179b61703c59b8e",
+      "bytes": 8102,
+      "classification": "canonico",
+      "destination": "assets/icons/bell.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/briefcase.svg",
+      "sha256": "75ff19f3a1e74789c543b1ac3760de258e3ae9b83f81826dfa09dfa80c7ba199",
+      "bytes": 8115,
+      "classification": "canonico",
+      "destination": "assets/icons/briefcase.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/building-2.svg",
+      "sha256": "8b812276c9e2eeca23149bd2e6ad88e6ccdeca71e741ee691b2c937454357b27",
+      "bytes": 8293,
+      "classification": "canonico",
+      "destination": "assets/icons/building-2.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/building.svg",
+      "sha256": "1a9026a316a1f032729b0b8d910c5d3697e646c585a4e0a6dad7369eab1e1846",
+      "bytes": 8364,
+      "classification": "canonico",
+      "destination": "assets/icons/building.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/calculator.svg",
+      "sha256": "e1c8f059664ceaf89bbc5c66adddc271b994c5808e84c754ec1fab12f9ed6a85",
+      "bytes": 8360,
+      "classification": "canonico",
+      "destination": "assets/icons/calculator.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/calendar-days.svg",
+      "sha256": "9008809c2f0c2fdfb36d261f564b0217e65b91c3455a019eb4972d7444a4fb3f",
+      "bytes": 8324,
+      "classification": "canonico",
+      "destination": "assets/icons/calendar-days.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/calendar-range.svg",
+      "sha256": "96e608a3e9348cb418549c1509c04d6a729e80cf10d09fc43ca526d2d4abf45c",
+      "bytes": 8261,
+      "classification": "canonico",
+      "destination": "assets/icons/calendar-range.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/calendar.svg",
+      "sha256": "799287dc46da5deae959bf940b0a84f760542d56d18754a178f6842d33a7b495",
+      "bytes": 8135,
+      "classification": "canonico",
+      "destination": "assets/icons/calendar.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/camera.svg",
+      "sha256": "f093d611a7252c7229d36a342c4731c6aee340ce8a5a8c10bad2e065f5182448",
+      "bytes": 8144,
+      "classification": "canonico",
+      "destination": "assets/icons/camera.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chart-column.svg",
+      "sha256": "ffc4cb9fcaa83a0fd5d5fef2f91235c83fbb7457fcbd51745c6199429f9952ea",
+      "bytes": 8129,
+      "classification": "canonico",
+      "destination": "assets/icons/chart-column.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chart-line.svg",
+      "sha256": "74332c4f1b3ab7ab705d1393cba61d2736adc498ca11a91c10f66d45a0cd4802",
+      "bytes": 8078,
+      "classification": "canonico",
+      "destination": "assets/icons/chart-line.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chart-pie.svg",
+      "sha256": "c3cfd7313596db32d415e38b9a5d1833683259089e5e2876bbc930ad4656b798",
+      "bytes": 8167,
+      "classification": "canonico",
+      "destination": "assets/icons/chart-pie.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/check.svg",
+      "sha256": "7d5f1397a4e07f8c3eceec20afa33d5eb5e1b5b25064cf262eaba01e3cd09b3b",
+      "bytes": 8026,
+      "classification": "canonico",
+      "destination": "assets/icons/check.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chevron-down.svg",
+      "sha256": "642e170a2c94b2dad84d113000e750656db206a074d90adb469f56cac8be3e5c",
+      "bytes": 8030,
+      "classification": "canonico",
+      "destination": "assets/icons/chevron-down.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chevron-left.svg",
+      "sha256": "11d8aef26c194717adeff47d2694b8f5f5cc29d93aededddd0b0ea506c91a307",
+      "bytes": 8032,
+      "classification": "canonico",
+      "destination": "assets/icons/chevron-left.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chevron-right.svg",
+      "sha256": "e1d54cc021895e6e5a3f3f6c9ce7aa9cecdbb1bfa8f21cc8403a19c137b37727",
+      "bytes": 8032,
+      "classification": "canonico",
+      "destination": "assets/icons/chevron-right.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chevron-up.svg",
+      "sha256": "703f03233fb65803c1c4eb1bbe78eca87b56437b8a5973e6f1bf0ee55a5d61f2",
+      "bytes": 8030,
+      "classification": "canonico",
+      "destination": "assets/icons/chevron-up.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/chevrons-up-down.svg",
+      "sha256": "78564a91cef3e4ca38e21dbebed15785ef6bd40b737d86c04da700d40ae36895",
+      "bytes": 8068,
+      "classification": "canonico",
+      "destination": "assets/icons/chevrons-up-down.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/circle-alert.svg",
+      "sha256": "a6a5871e1238a68a114e4bd3e2c9f2295bccd9330d22eff234923a43a4bf784e",
+      "bytes": 8138,
+      "classification": "canonico",
+      "destination": "assets/icons/circle-alert.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/circle-check.svg",
+      "sha256": "4c1a3a81fbec0134e32bb48cc260d3a4456c8ada7a39a02346984e86306eb70d",
+      "bytes": 8074,
+      "classification": "canonico",
+      "destination": "assets/icons/circle-check.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/circle-dollar-sign.svg",
+      "sha256": "cbee2c49be66642981387e2d1b094650f0398fc6690de5cfb8ea77d7c43f5f45",
+      "bytes": 8136,
+      "classification": "canonico",
+      "destination": "assets/icons/circle-dollar-sign.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/circle-dot.svg",
+      "sha256": "db153fe082a6a12aca64663c581a37cfdea91fad5c842e4ebb8149cbc89ef977",
+      "bytes": 8080,
+      "classification": "canonico",
+      "destination": "assets/icons/circle-dot.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/circle-help.svg",
+      "sha256": "f352c3f671d1a95719753a658d974db483a6a6ecf7ddc8161b7715e0907740d6",
+      "bytes": 8127,
+      "classification": "canonico",
+      "destination": "assets/icons/circle-help.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/circle-x.svg",
+      "sha256": "9b44b13225f800e6f0f77259cef1cd5e42ff7ed5d09113c91260753c05d4b729",
+      "bytes": 8095,
+      "classification": "canonico",
+      "destination": "assets/icons/circle-x.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/clipboard-check.svg",
+      "sha256": "f4078a9b2ff88c535a7f0edd836807b02ba0c6fe2cb4aea687697294db2365c7",
+      "bytes": 8190,
+      "classification": "canonico",
+      "destination": "assets/icons/clipboard-check.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/clipboard-list.svg",
+      "sha256": "66c44c0ac50f1ab02b03b25267a932fabacc1c32b20de34f8c8e326f56cbc1b0",
+      "bytes": 8273,
+      "classification": "canonico",
+      "destination": "assets/icons/clipboard-list.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/clock.svg",
+      "sha256": "6ccdaade8c34ffbf288d972c56f3e3108d1d9fed6f765aafd47b18bf7090bf1e",
+      "bytes": 8083,
+      "classification": "canonico",
+      "destination": "assets/icons/clock.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/cloud-rain.svg",
+      "sha256": "1f678eb29824553c6496904117eb8e6836caa43ac4cbc837fbeb8cc07fa09b07",
+      "bytes": 8158,
+      "classification": "canonico",
+      "destination": "assets/icons/cloud-rain.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/cloud-sun.svg",
+      "sha256": "1814c891f03f1b61bca92d6dd48d9f0026f0246072cf52d36db08cbae08ce745",
+      "bytes": 8253,
+      "classification": "canonico",
+      "destination": "assets/icons/cloud-sun.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/columns-3.svg",
+      "sha256": "ca5068ad110e3b0d59e783761da857a5e63aab061c5e44f2780a824cc5f2abf0",
+      "bytes": 8109,
+      "classification": "canonico",
+      "destination": "assets/icons/columns-3.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/construction.svg",
+      "sha256": "5e59677e049953931ca476c3ab8ad202409993beddf818aa3f6f39beac40dcba",
+      "bytes": 8264,
+      "classification": "canonico",
+      "destination": "assets/icons/construction.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/copy.svg",
+      "sha256": "b9216db6368712afd4fc5b9cf909e4dfcaddf6eb193cbcf479896c8e35e8edbd",
+      "bytes": 8130,
+      "classification": "canonico",
+      "destination": "assets/icons/copy.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/dollar-sign.svg",
+      "sha256": "f98377ca024802182e8f88cde643ac5eab4c43816d4821c3a748052d8fca52f8",
+      "bytes": 8113,
+      "classification": "canonico",
+      "destination": "assets/icons/dollar-sign.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/download.svg",
+      "sha256": "703ad4812da7b278f27366b3697f3272b306dc9451d0e8d1004cb0436813e1ab",
+      "bytes": 8152,
+      "classification": "canonico",
+      "destination": "assets/icons/download.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/ellipsis-vertical.svg",
+      "sha256": "04e77f2b21a9ed3c173cd202163c9acc9788b21251065283dc2f14978b029ec4",
+      "bytes": 8127,
+      "classification": "canonico",
+      "destination": "assets/icons/ellipsis-vertical.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/ellipsis.svg",
+      "sha256": "ed411836ccda76572c9971191ab40e9dc45b7789d597f9ed0b30b62b483190da",
+      "bytes": 8118,
+      "classification": "canonico",
+      "destination": "assets/icons/ellipsis.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/external-link.svg",
+      "sha256": "7e29078e4130e85bdaea48bf901c20fbd37e9c73f45435ad479047cdbdbfeb6f",
+      "bytes": 8137,
+      "classification": "canonico",
+      "destination": "assets/icons/external-link.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/eye-off.svg",
+      "sha256": "28f5cba19a588d744f4d8bebc648857bb1b6ca3e30c055801ceefc381b067526",
+      "bytes": 8308,
+      "classification": "canonico",
+      "destination": "assets/icons/eye-off.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/eye.svg",
+      "sha256": "029ba8a5762d4823ceb7eee5631893587cd8033afcf7cd3eac7e546452edfeec",
+      "bytes": 8152,
+      "classification": "canonico",
+      "destination": "assets/icons/eye.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/file-plus.svg",
+      "sha256": "a3f5932f1aacaba498625256fa6561ea71ea68b59d6f59182054e675b8972706",
+      "bytes": 8175,
+      "classification": "canonico",
+      "destination": "assets/icons/file-plus.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/file-text.svg",
+      "sha256": "154cfc7d8102827f3ba892b84ff5c639eb7a5a191bb1651a7273bb441178adba",
+      "bytes": 8203,
+      "classification": "canonico",
+      "destination": "assets/icons/file-text.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/filter-x.svg",
+      "sha256": "bac136f8c19deec98d03c49c5d47b1231f285dc04308717bc87085bde7372ac0",
+      "bytes": 8114,
+      "classification": "canonico",
+      "destination": "assets/icons/filter-x.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/flag.svg",
+      "sha256": "84626243fd012bc30f1844c4bf3fbeed51c1a2f7865087d6b89ab3ed036fecf1",
+      "bytes": 8113,
+      "classification": "canonico",
+      "destination": "assets/icons/flag.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/globe.svg",
+      "sha256": "d4f9046c1f284d67752f19e955009ae9cd6fb1cb986f3827589a2a56d4de8bd5",
+      "bytes": 8130,
+      "classification": "canonico",
+      "destination": "assets/icons/globe.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/grip-vertical.svg",
+      "sha256": "be9180248ace1e1daf753269fc3a83aa563ccb420a7339180a3769f45d3c5ff6",
+      "bytes": 8245,
+      "classification": "canonico",
+      "destination": "assets/icons/grip-vertical.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/hammer.svg",
+      "sha256": "4b97bb925f21dc7a9cbb30f9ab4230cf4c5601845fbf15799f858c3f4df28726",
+      "bytes": 8257,
+      "classification": "canonico",
+      "destination": "assets/icons/hammer.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/hard-hat.svg",
+      "sha256": "41394f37cb810e770513eb35f62e0575be6b0d2c113d69112d88c7c96b13fcdb",
+      "bytes": 8197,
+      "classification": "canonico",
+      "destination": "assets/icons/hard-hat.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/history.svg",
+      "sha256": "b13f75bce4a5e7a03739091d6fe59d6a099e76eafecf8bd58f7b894a49ddeb81",
+      "bytes": 8123,
+      "classification": "canonico",
+      "destination": "assets/icons/history.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/hourglass.svg",
+      "sha256": "0cd1cbbaabd69cc226c01e94658d063026c18daf62bb0c7b9dfaa6d48093c983",
+      "bytes": 8238,
+      "classification": "canonico",
+      "destination": "assets/icons/hourglass.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/house.svg",
+      "sha256": "11cb54cad994403180eb4d5b78dbae1328e758ff6df40861a1b8d49309fedd65",
+      "bytes": 8183,
+      "classification": "canonico",
+      "destination": "assets/icons/house.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/image.svg",
+      "sha256": "f96ad7745625b285da3c7d428f3804ca54077b76783a14033cac9a756fa3cdda",
+      "bytes": 8157,
+      "classification": "canonico",
+      "destination": "assets/icons/image.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/info.svg",
+      "sha256": "c1c8796ee2e912f47872b9f2a685e1dfce3bc19b0b2546905c4dd8507e01f875",
+      "bytes": 8092,
+      "classification": "canonico",
+      "destination": "assets/icons/info.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/kanban.svg",
+      "sha256": "d2315850ac2662310de987f85f258b8386b92ad1ce11918a4b3a79b26e11b035",
+      "bytes": 8076,
+      "classification": "canonico",
+      "destination": "assets/icons/kanban.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/key-round.svg",
+      "sha256": "b4093ce9023d40aef5b767e7a0e40fd24688c97d18912c298de0ec8ac0fa538b",
+      "bytes": 8251,
+      "classification": "canonico",
+      "destination": "assets/icons/key-round.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/layers.svg",
+      "sha256": "d37d101502cf434bdbc824868e3df9a9145a37fd9e0dfb7bb081bd7953ba3e60",
+      "bytes": 8250,
+      "classification": "canonico",
+      "destination": "assets/icons/layers.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/layout-grid.svg",
+      "sha256": "09786be583d8f2d1b40b37e2f24e73672508c82e69735768b7a627562ab118ab",
+      "bytes": 8224,
+      "classification": "canonico",
+      "destination": "assets/icons/layout-grid.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/link.svg",
+      "sha256": "33ead77949351e757bb40c6efad37a02c997082d2f5673f80006c1c93e8f44d5",
+      "bytes": 8150,
+      "classification": "canonico",
+      "destination": "assets/icons/link.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/list-checks.svg",
+      "sha256": "793a0056d370a369a7bd9ff54713ad08278c6f79d98b10d51443a9515da542c7",
+      "bytes": 8149,
+      "classification": "canonico",
+      "destination": "assets/icons/list-checks.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/list.svg",
+      "sha256": "b42d5d46e6d6dab84fccb45e59bdb5ed0b2c3f4bfe93ffeaea9bb75ace55f00d",
+      "bytes": 8164,
+      "classification": "canonico",
+      "destination": "assets/icons/list.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/lock.svg",
+      "sha256": "e8f5407992fe5b76f1badd259f8321c69a4ebcef0919515505fbe3958dc2f2c5",
+      "bytes": 8100,
+      "classification": "canonico",
+      "destination": "assets/icons/lock.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/log-out.svg",
+      "sha256": "4a6585a9183a9d0f7804cac8809af97318218537f7debb94b7e043191352792d",
+      "bytes": 8149,
+      "classification": "canonico",
+      "destination": "assets/icons/log-out.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/mail.svg",
+      "sha256": "80a33b056d89088c8cd8e3dd5f2818860514488e10c62b9fffd82e553f3b3177",
+      "bytes": 8109,
+      "classification": "canonico",
+      "destination": "assets/icons/mail.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/map-pin.svg",
+      "sha256": "91ffa442d114de080c3319b88e42040be54993a0f6b8a4da02f46e491c6bb7bb",
+      "bytes": 8155,
+      "classification": "canonico",
+      "destination": "assets/icons/map-pin.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/map.svg",
+      "sha256": "0d188172ba613dba33d7338869f73b54d25b6218558518638befb9c9e8e768ab",
+      "bytes": 8311,
+      "classification": "canonico",
+      "destination": "assets/icons/map.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/menu.svg",
+      "sha256": "df1836e54f4dcb21cee89b3a902301504ca2f59624a644a317a5bbc3eb69d8d4",
+      "bytes": 8128,
+      "classification": "canonico",
+      "destination": "assets/icons/menu.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/message-square.svg",
+      "sha256": "abef909d1a62c3abdcc510d34014835953716d54ccb1bfcfd2a2d675209af211",
+      "bytes": 8081,
+      "classification": "canonico",
+      "destination": "assets/icons/message-square.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/minus.svg",
+      "sha256": "bb1217b33e596ae42e5c5bbf9d2dd56a72452d11f78463f4fad3de3fdea9bef0",
+      "bytes": 8019,
+      "classification": "canonico",
+      "destination": "assets/icons/minus.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/monitor.svg",
+      "sha256": "80a45146e73d03bf8805a71e4fb1f572d87073320af59afb1059af61b3df6116",
+      "bytes": 8145,
+      "classification": "canonico",
+      "destination": "assets/icons/monitor.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/moon.svg",
+      "sha256": "9aa9766d850a5c861b70cba4d8c6f06d91f50b35a849e17daefe554c4dde6290",
+      "bytes": 8044,
+      "classification": "canonico",
+      "destination": "assets/icons/moon.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/notebook-pen.svg",
+      "sha256": "bd4d2f6983128dc578d74db3c701fae991fe9d844d3bd324d93c54814185c0b7",
+      "bytes": 8338,
+      "classification": "canonico",
+      "destination": "assets/icons/notebook-pen.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/package.svg",
+      "sha256": "42638809b8ae482c4005bf38144d9424826abf3aad8c9f40aaed6a08ed44f6e3",
+      "bytes": 8264,
+      "classification": "canonico",
+      "destination": "assets/icons/package.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/palette.svg",
+      "sha256": "253afefb63f0d2db683e74cd3dd3a7a89befe0d05fd4bb6d1c95afba65ebc674",
+      "bytes": 8493,
+      "classification": "canonico",
+      "destination": "assets/icons/palette.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/panel-left.svg",
+      "sha256": "50c6224384ba223cb6c34f56568859724d630ce7771e1dacc6a1d95c6083f90e",
+      "bytes": 8081,
+      "classification": "canonico",
+      "destination": "assets/icons/panel-left.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/paperclip.svg",
+      "sha256": "1ebbaaa2841a1dbc79a107563797968c18fa1037135f823d98760b2588f42f50",
+      "bytes": 8126,
+      "classification": "canonico",
+      "destination": "assets/icons/paperclip.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/pencil.svg",
+      "sha256": "e64d62998e577238f8632d74aa2c7d63ea17970abedca05d6f28a95b81eea319",
+      "bytes": 8170,
+      "classification": "canonico",
+      "destination": "assets/icons/pencil.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/percent.svg",
+      "sha256": "ba54d9323708bfe6de6eeb01340ba559344c54e884d142f4e23a1456f7cd3d31",
+      "bytes": 8132,
+      "classification": "canonico",
+      "destination": "assets/icons/percent.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/phone.svg",
+      "sha256": "f4ff09385f54daade1b108c5a7638b2b3a57f55b14729b5fafe15859e01c4e5c",
+      "bytes": 8296,
+      "classification": "canonico",
+      "destination": "assets/icons/phone.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/plug.svg",
+      "sha256": "73d015e0429b9a79c5734e070353528c232a34e5dfda0dfd35d6e69a049d1ef0",
+      "bytes": 8136,
+      "classification": "canonico",
+      "destination": "assets/icons/plug.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/plus.svg",
+      "sha256": "643fa51612a7051031df607006130d16b45da2939ab7362431ec30664075ccd4",
+      "bytes": 8047,
+      "classification": "canonico",
+      "destination": "assets/icons/plus.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/printer.svg",
+      "sha256": "ec08d86165c6dcb859aefd82f6d1d1a230c6e1e6a25f2046daab34703fe9f8ee",
+      "bytes": 8205,
+      "classification": "canonico",
+      "destination": "assets/icons/printer.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/qr-code.svg",
+      "sha256": "b119a7de97203cec0749874b15f27e32e0a93d4e056158d9b2fd96e4f5b6a76d",
+      "bytes": 8464,
+      "classification": "canonico",
+      "destination": "assets/icons/qr-code.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/receipt.svg",
+      "sha256": "b6b3f90170f055450261b926e540c7ab3f43aa5e5ddf28dd077ecadf4ca04325",
+      "bytes": 8178,
+      "classification": "canonico",
+      "destination": "assets/icons/receipt.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/refresh-cw.svg",
+      "sha256": "55bf099f8b5230238a090ad8a832ad174972e97191eb6b03cdaafbcd369057b4",
+      "bytes": 8199,
+      "classification": "canonico",
+      "destination": "assets/icons/refresh-cw.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/ruler.svg",
+      "sha256": "214f9a720b4a9a7c5612e94567e25e2cead6b038bc8a6cc02db3e6e380496a3d",
+      "bytes": 8268,
+      "classification": "canonico",
+      "destination": "assets/icons/ruler.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/scan-line.svg",
+      "sha256": "93209a35f1666894887e8bffeee1132d0804fcd364d68960715fbbc7d9276317",
+      "bytes": 8201,
+      "classification": "canonico",
+      "destination": "assets/icons/scan-line.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/search.svg",
+      "sha256": "350eff963172147c265ab6b33f4bfd63c04dbf8d2557b125daf56f17ebe99610",
+      "bytes": 8068,
+      "classification": "canonico",
+      "destination": "assets/icons/search.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/send.svg",
+      "sha256": "23b75d1905d525381b9730d5f3a2aeb71ba11ebb1ab663732d264a6866ea567d",
+      "bytes": 8184,
+      "classification": "canonico",
+      "destination": "assets/icons/send.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/settings.svg",
+      "sha256": "678c50ef3632e77ce2cd3519d39dd147dcbd935c27c2d441c02728db914577c8",
+      "bytes": 8621,
+      "classification": "canonico",
+      "destination": "assets/icons/settings.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/share.svg",
+      "sha256": "022a9b6f27f862e792ba5eaecb45718f2793ea5272501cae3cbc09546f9beade",
+      "bytes": 8146,
+      "classification": "canonico",
+      "destination": "assets/icons/share.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/shield-check.svg",
+      "sha256": "51893a4dbb77b9562dc261c8d5c114727ebcf162c8a15b36d014db36f8b51817",
+      "bytes": 8214,
+      "classification": "canonico",
+      "destination": "assets/icons/shield-check.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/shopping-cart.svg",
+      "sha256": "c3db3a3c97f47cebcba5a1c032ecb3a1cc7eadfb1669050e515567995f3b2ebb",
+      "bytes": 8182,
+      "classification": "canonico",
+      "destination": "assets/icons/shopping-cart.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/sliders-horizontal.svg",
+      "sha256": "5299dc0e5ea0409a65bfd9204332b470c4335ca97019634f55a9e02bc3dc91fb",
+      "bytes": 8423,
+      "classification": "canonico",
+      "destination": "assets/icons/sliders-horizontal.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/smartphone.svg",
+      "sha256": "4f19e852e9833e3ee0c1cfdb864447a8bdbedeef1d5452fe16131ac3e990d653",
+      "bytes": 8091,
+      "classification": "canonico",
+      "destination": "assets/icons/smartphone.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/square-pen.svg",
+      "sha256": "6bb850d87b81ede54d13419ec4c9aa12a211a9fc7d4a1b368290333ecba94c38",
+      "bytes": 8214,
+      "classification": "canonico",
+      "destination": "assets/icons/square-pen.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/star.svg",
+      "sha256": "37593f18d6e56878820b94be6b8eb8bf0327a449b07763e2cff190ce25137785",
+      "bytes": 8374,
+      "classification": "canonico",
+      "destination": "assets/icons/star.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/sun.svg",
+      "sha256": "345a2d652379d9a71041c57f72934068a882a330459db5114eb3ec6c3a579863",
+      "bytes": 8312,
+      "classification": "canonico",
+      "destination": "assets/icons/sun.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/trash-2.svg",
+      "sha256": "bd40c00db9d766150efd11eff066946922da0c0bf824c30851e0ba00c2746883",
+      "bytes": 8229,
+      "classification": "canonico",
+      "destination": "assets/icons/trash-2.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/trending-down.svg",
+      "sha256": "51079aad647780960a362a32e1248a892db5be05c0f3e577a1f9b6c03fe9b1f4",
+      "bytes": 8110,
+      "classification": "canonico",
+      "destination": "assets/icons/trending-down.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/trending-up.svg",
+      "sha256": "28e3ded009b88cc415249d2f3fbb119c40b299b8b513eb783eb912deb71d6e68",
+      "bytes": 8107,
+      "classification": "canonico",
+      "destination": "assets/icons/trending-up.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/triangle-alert.svg",
+      "sha256": "2bb851dfa57995f2c254de84287ea584e4407541ac510e69b07177b154f8848b",
+      "bytes": 8151,
+      "classification": "canonico",
+      "destination": "assets/icons/triangle-alert.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/truck.svg",
+      "sha256": "73876da3adbc83e034d33f9b9ab59331c2bcb5eb2d0ba03c4ac708cfab32877c",
+      "bytes": 8280,
+      "classification": "canonico",
+      "destination": "assets/icons/truck.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/upload.svg",
+      "sha256": "5226ae5468362d71e30855e86431379a990f25d2cfeb3020c7228bb0925cad59",
+      "bytes": 8147,
+      "classification": "canonico",
+      "destination": "assets/icons/upload.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/user-plus.svg",
+      "sha256": "1ef6182bcf53d74ed7af84b38e44d3e6e05e5d9ff07ad65505b27148012e2387",
+      "bytes": 8191,
+      "classification": "canonico",
+      "destination": "assets/icons/user-plus.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/user.svg",
+      "sha256": "dc1296e2a8a771c080cfb16c413dee6e0f0e3f5d542e0fd2fedd9fd45ee5069a",
+      "bytes": 8092,
+      "classification": "canonico",
+      "destination": "assets/icons/user.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/users.svg",
+      "sha256": "c8126abffb171b2d03ac452fe92577a012f3a4738004e849b1608b603ff3a0fc",
+      "bytes": 8185,
+      "classification": "canonico",
+      "destination": "assets/icons/users.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/wallet.svg",
+      "sha256": "f7a0e715d8da2606f74aa86e8db90f7425b54900120f7a88c7e3b023939cee1a",
+      "bytes": 8180,
+      "classification": "canonico",
+      "destination": "assets/icons/wallet.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/warehouse.svg",
+      "sha256": "462f5864059ddb8afededc20674b1432a2cdc4a829b53c07f63261dd8ed24abc",
+      "bytes": 8238,
+      "classification": "canonico",
+      "destination": "assets/icons/warehouse.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/wrench.svg",
+      "sha256": "03b81db8252d81a0151e19ee80ebbd467f81961381dc78530024ba3227ad667a",
+      "bytes": 8164,
+      "classification": "canonico",
+      "destination": "assets/icons/wrench.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/icons/x.svg",
+      "sha256": "e32d07c7a5227489597b88fce694448cfe795070278d5af719028307c6f12a1d",
+      "bytes": 8048,
+      "classification": "canonico",
+      "destination": "assets/icons/x.svg",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/logo/drobras-logo-sm.png",
+      "sha256": "74d861007b939cbf7b003607e6bb6d667d01375ed8682bdc5cde8af96ef242f2",
+      "bytes": 175984,
+      "classification": "canonico",
+      "destination": "assets/logo/drobras-logo-sm.png",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/logo/drobras-logo.png",
+      "sha256": "c073e66bbb4aa0b496cd05cedbf8540d747502b7e6ea46acbe568f1ba6c5ec2b",
+      "bytes": 876155,
+      "classification": "canonico",
+      "destination": "assets/logo/drobras-logo.png",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "assets/logo/drobras-mascot.png",
+      "sha256": "ac0ecef559def19c94f0fcd995d9d6682e2109fef2996185b6197dad9e90e44b",
+      "bytes": 164212,
+      "classification": "canonico",
+      "destination": "assets/logo/drobras-mascot.png",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/actions.card.html",
+      "sha256": "aa8419f46c8112ba4141e8178fc7c68fc3fda23e849d8358258f1043f3aee3f9",
+      "bytes": 3253,
+      "classification": "canonico",
+      "destination": "reference/cards/actions.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/actions/actions.css",
+      "sha256": "045b81976ecc0ff80d4577e4a3b2cf74be035b161ca6bc8a9b07142cabbaca19",
+      "bytes": 5067,
+      "classification": "canonico",
+      "destination": "components/actions/actions.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/Button.d.ts",
+      "sha256": "25d476c92f49fc85b26c17f96ab04998c883a06c85c8fc6cada7682692b3f096",
+      "bytes": 978,
+      "classification": "canonico",
+      "destination": "components/actions/Button.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/Button.jsx",
+      "sha256": "6155a1c12932eaa283e3e4d32ef929dc3a5b6ec129dd743e17ef4c2b9f304114",
+      "bytes": 1121,
+      "classification": "canonico",
+      "destination": "components/actions/Button.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/Button.prompt.md",
+      "sha256": "6ec91843db49c2269300d54cefc15fc7e27741308c633f2ec8336bba431e23d6",
+      "bytes": 941,
+      "classification": "canonico",
+      "destination": "components/actions/Button.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/IconButton.d.ts",
+      "sha256": "f6ddf1e3de8479de3722ede1f7a63673cdc3ca6430a513c8995fbb640c02193d",
+      "bytes": 699,
+      "classification": "canonico",
+      "destination": "components/actions/IconButton.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/IconButton.jsx",
+      "sha256": "d4e9b694ce9de01ca799dac9930283caf7369b1bf71ebb9cd5caaef83900c166",
+      "bytes": 719,
+      "classification": "canonico",
+      "destination": "components/actions/IconButton.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/actions/IconButton.prompt.md",
+      "sha256": "f94d8e79de67595b30b1860fe8ad59fa0b96b43ed5436dc756551cd357603a7b",
+      "bytes": 581,
+      "classification": "canonico",
+      "destination": "components/actions/IconButton.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/data/data.card.html",
+      "sha256": "b7c723fadbedd47a95bed2b5927aa00d98cb47483b2c23f6fd0cbf220be1cd82",
+      "bytes": 3064,
+      "classification": "canonico",
+      "destination": "reference/cards/data.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/data/data.css",
+      "sha256": "b3e8abe34510547dbd0564c925e0be2deaebf9eff5a8755be9c5324aee3f4b7e",
+      "bytes": 4410,
+      "classification": "canonico",
+      "destination": "components/data/data.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/data/DataTable.d.ts",
+      "sha256": "858324e92a6b81ccfce76bed61a158ac72f29a3a8cc2e2f4401e1193c8b4f8cb",
+      "bytes": 2375,
+      "classification": "canonico",
+      "destination": "components/data/DataTable.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/data/DataTable.jsx",
+      "sha256": "d5483fccf614ae80b1d40ad29ab4a2274dd1f7755fed49407e8017084d121ac6",
+      "bytes": 5974,
+      "classification": "canonico",
+      "destination": "components/data/DataTable.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/data/DataTable.prompt.md",
+      "sha256": "932249201c0baba0daca018c54fb748eb1bf799abb40c83dbc86ecb9abbfb243",
+      "bytes": 1764,
+      "classification": "canonico",
+      "destination": "components/data/DataTable.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Avatar.d.ts",
+      "sha256": "49384548467e6c1172e33fe55ff30df35a9e48047d2f5a91d2289f889ef6aafa",
+      "bytes": 689,
+      "classification": "canonico",
+      "destination": "components/display/Avatar.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Avatar.jsx",
+      "sha256": "e28143e8eff902a506e31ca4b299295d0ce2e1176fc9c0e3573e1d9a7400c2ae",
+      "bytes": 1019,
+      "classification": "canonico",
+      "destination": "components/display/Avatar.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Avatar.prompt.md",
+      "sha256": "ff9aeeec60381be3fa2cb77de6a6b61ac401d1591cf752f281206edbff7da029",
+      "bytes": 421,
+      "classification": "canonico",
+      "destination": "components/display/Avatar.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Card.d.ts",
+      "sha256": "34e4eba419c71fbfc0547a76880fc78c5828dbebc11fe79c0105fcded5e26a69",
+      "bytes": 847,
+      "classification": "canonico",
+      "destination": "components/display/Card.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Card.jsx",
+      "sha256": "a3335922171bba1b51a14705b2963a99faf3b6843551c496e3f8b4fa50d98a55",
+      "bytes": 855,
+      "classification": "canonico",
+      "destination": "components/display/Card.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Card.prompt.md",
+      "sha256": "a156ed04c3270939002d6fe14ee3a3f0ee69a70030910386f8b1c62650bec7d8",
+      "bytes": 621,
+      "classification": "canonico",
+      "destination": "components/display/Card.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/cards.card.html",
+      "sha256": "0aa226608a48e474ec4b71cf518e0c2edcf43fd0975d8e092dd9e3c0c587c8ad",
+      "bytes": 2017,
+      "classification": "canonico",
+      "destination": "reference/cards/cards.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/display/Chip.d.ts",
+      "sha256": "8ff0de239aa5755d2da05db4c6a3b86b1b441d55fce35fe516529b4437d17fa1",
+      "bytes": 688,
+      "classification": "canonico",
+      "destination": "components/display/Chip.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Chip.jsx",
+      "sha256": "bea3e673862280ef86fe5d910a12b9648cc9eddcbd613526002bf48f5fa83fde",
+      "bytes": 1138,
+      "classification": "canonico",
+      "destination": "components/display/Chip.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Chip.prompt.md",
+      "sha256": "08e24a356b324d300294cea2a4c5bcfee81681c3e5934d44e9b398315b1f6ae8",
+      "bytes": 454,
+      "classification": "canonico",
+      "destination": "components/display/Chip.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/CountBadge.d.ts",
+      "sha256": "ba4b292741f5a124de245af5b210c1656ff2df9593cf39d724e217a83a42066a",
+      "bytes": 395,
+      "classification": "canonico",
+      "destination": "components/display/CountBadge.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/CountBadge.jsx",
+      "sha256": "86904223431ce5b38e0a556c731d0f029731ffd37349eae0db8e1bb9bb442590",
+      "bytes": 350,
+      "classification": "canonico",
+      "destination": "components/display/CountBadge.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/CountBadge.prompt.md",
+      "sha256": "187fcdd96ce9c89d38ee4192436afd29e2398fc8678c5d3c65e57311438eeb2a",
+      "bytes": 402,
+      "classification": "canonico",
+      "destination": "components/display/CountBadge.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Delta.d.ts",
+      "sha256": "27fcd4b5ac0e04f7c88b3239d956960ee0f65b29f645da73baaa0e762bc2efe1",
+      "bytes": 529,
+      "classification": "canonico",
+      "destination": "components/display/Delta.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Delta.jsx",
+      "sha256": "69af1b26efe0771ff8d1e8d96a1af8e4e478687b32f377a109e476038d3bb775",
+      "bytes": 826,
+      "classification": "canonico",
+      "destination": "components/display/Delta.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Delta.prompt.md",
+      "sha256": "a9b177cf7b661c945766dd23024c9e805d16d1bdf7edef44ee53ce4ed9198c90",
+      "bytes": 450,
+      "classification": "canonico",
+      "destination": "components/display/Delta.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/display.card.html",
+      "sha256": "e523306dcde59ffc4881880bee5de7eac1125324aec8764f442448ae2eff371e",
+      "bytes": 3339,
+      "classification": "canonico",
+      "destination": "reference/cards/display.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/display/display.css",
+      "sha256": "99383518aa42f11d8e87fb8f6c290803701e9c74c3b9857d4958e2786d38944a",
+      "bytes": 8601,
+      "classification": "canonico",
+      "destination": "components/display/display.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/KpiCard.d.ts",
+      "sha256": "9d9bfb08dd4fc6b8fa042c2c5f2a989cbe374a5b28bc37b32961650cf72afabd",
+      "bytes": 1012,
+      "classification": "canonico",
+      "destination": "components/display/KpiCard.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/KpiCard.jsx",
+      "sha256": "0e2a829d149d3138d6928b4b3456edc602dcf39c88cfcbd17d695326ff4f0261",
+      "bytes": 1288,
+      "classification": "canonico",
+      "destination": "components/display/KpiCard.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/KpiCard.prompt.md",
+      "sha256": "2ddf149a991ef1815fb9401365f557ab7534cf1f40420b360cd995f6f196b9fb",
+      "bytes": 901,
+      "classification": "canonico",
+      "destination": "components/display/KpiCard.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/ProgressBar.d.ts",
+      "sha256": "3a410ddc7ea077e0e79461de79ee4c62e00027fdc76ee624de541dedb574371c",
+      "bytes": 629,
+      "classification": "canonico",
+      "destination": "components/display/ProgressBar.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/ProgressBar.jsx",
+      "sha256": "4c2bae24055b668a64f6151b9d574722552b67ef8af64dc28ad03e81a41a02f9",
+      "bytes": 913,
+      "classification": "canonico",
+      "destination": "components/display/ProgressBar.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/ProgressBar.prompt.md",
+      "sha256": "9073e48ba8d70309b148e4c4a1e2dfdf12d4378b4c8bb514dd454b3b8003fcb5",
+      "bytes": 485,
+      "classification": "canonico",
+      "destination": "components/display/ProgressBar.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/StatGroup.d.ts",
+      "sha256": "36c289e472c50f7789e77faee3b59637eae63ef30f8534341b9642aa7da972c2",
+      "bytes": 448,
+      "classification": "canonico",
+      "destination": "components/display/StatGroup.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/StatGroup.jsx",
+      "sha256": "453b3f13fd59c2e1bd2a0313df61e83a2d298f564e43be82bf107ef82e82c1a9",
+      "bytes": 471,
+      "classification": "canonico",
+      "destination": "components/display/StatGroup.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/StatGroup.prompt.md",
+      "sha256": "6c249389396f65be9ad804d471372c0491501d0b3caf9b98fcdd712ba49ab992",
+      "bytes": 554,
+      "classification": "canonico",
+      "destination": "components/display/StatGroup.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/StatusPill.d.ts",
+      "sha256": "49db8e18773cdb7aaadcd503c5474479bbdbd91a3b0fc9a768ed20d9f4954358",
+      "bytes": 462,
+      "classification": "canonico",
+      "destination": "components/display/StatusPill.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/StatusPill.jsx",
+      "sha256": "6e620be306ed33290e74ff1f8cc3656843d655d5365f5e6a53c565500abc9c11",
+      "bytes": 392,
+      "classification": "canonico",
+      "destination": "components/display/StatusPill.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/StatusPill.prompt.md",
+      "sha256": "ea4cbb33b0324a4085f6c8de07e2309c309657f2c69463f5ab47ab0166e7f8e2",
+      "bytes": 831,
+      "classification": "canonico",
+      "destination": "components/display/StatusPill.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Tag.d.ts",
+      "sha256": "248e7c2cc5901f18d5bf3cfc33b52f7bee8c30a511b8a396e8aeba2a2de2d3a1",
+      "bytes": 336,
+      "classification": "canonico",
+      "destination": "components/display/Tag.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Tag.jsx",
+      "sha256": "8d5d6e0c4eea707407db6585de883c651ad2514cc12cfa95be25d63612412432",
+      "bytes": 258,
+      "classification": "canonico",
+      "destination": "components/display/Tag.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/display/Tag.prompt.md",
+      "sha256": "94b96fbe6b1f2b53eb21b032b8537ebed33a31663ebac10928552772d655c14f",
+      "bytes": 255,
+      "classification": "canonico",
+      "destination": "components/display/Tag.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Dialog.d.ts",
+      "sha256": "671541ab9d71e559430c146ba14da3979f554ca56ceb044c7c3f1e6a77e68e89",
+      "bytes": 679,
+      "classification": "canonico",
+      "destination": "components/feedback/Dialog.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Dialog.jsx",
+      "sha256": "1adf4d0b166205e8ddc48cfecca35aad89ae9cadb92b560ba7b2815c436d46d3",
+      "bytes": 1633,
+      "classification": "canonico",
+      "destination": "components/feedback/Dialog.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Dialog.prompt.md",
+      "sha256": "d85189d6887efbd6477f740827064a41576dd6a6be13ab6594351d71442941fe",
+      "bytes": 806,
+      "classification": "canonico",
+      "destination": "components/feedback/Dialog.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Drawer.d.ts",
+      "sha256": "f283122ed339b0d30df9aadd9dab1b55e9ca5c4e9d8160b31013a9937cbd819f",
+      "bytes": 757,
+      "classification": "canonico",
+      "destination": "components/feedback/Drawer.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Drawer.jsx",
+      "sha256": "d91d151a84d7b503320e8b661d39de16540b1cf91d3f48ed54154bcca21a0fd7",
+      "bytes": 1409,
+      "classification": "canonico",
+      "destination": "components/feedback/Drawer.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Drawer.prompt.md",
+      "sha256": "43dad41fa191d9959b8d6ebb86df7c0dcfce8c2e8ec1c2424e6643861ccf163c",
+      "bytes": 834,
+      "classification": "canonico",
+      "destination": "components/feedback/Drawer.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/feedback.card.html",
+      "sha256": "ff62db8ed913b865e2603974f8e2442873ad47c52bb75a0ca82f950916ad87e6",
+      "bytes": 2657,
+      "classification": "canonico",
+      "destination": "reference/cards/feedback.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/feedback/feedback.css",
+      "sha256": "d576cba921853736920d3e5e8bd959b7ed5d7ae064fdf170ea9bc80fb4d98a70",
+      "bytes": 6285,
+      "classification": "canonico",
+      "destination": "components/feedback/feedback.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Skeleton.d.ts",
+      "sha256": "e6fa8363445c7c5044d8ced6586ac40139f89d10aa17f9f6a00522de5488c8c6",
+      "bytes": 468,
+      "classification": "canonico",
+      "destination": "components/feedback/Skeleton.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Skeleton.jsx",
+      "sha256": "e9544d597bae1fa6bb4fa262a197f88ebc9bd2d87c743ac32755c7d1a116804e",
+      "bytes": 712,
+      "classification": "canonico",
+      "destination": "components/feedback/Skeleton.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Skeleton.prompt.md",
+      "sha256": "58eba5842155c76b6aea3d35f526a873a4a665e75f6df9822f294b3b45ac895a",
+      "bytes": 378,
+      "classification": "canonico",
+      "destination": "components/feedback/Skeleton.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Toast.d.ts",
+      "sha256": "547ed31365f1ea2ab06e50db4c82e0411697ac42ac9dc776e10068a2a0c4a7ff",
+      "bytes": 732,
+      "classification": "canonico",
+      "destination": "components/feedback/Toast.d.ts",
+      "reason": "Única versão-fonte. Corrigida a herança de title em ToastProps com Omit: ReactNode conflita com o atributo DOM string; nenhuma alteração de runtime.",
+      "destinationSha256": "a350ed9d4c842380bc6081c36b743e079b0b8d20ee926b2a6767916eb37e1d53"
+    },
+    {
+      "source": "components/feedback/Toast.jsx",
+      "sha256": "758a1a5ccf9f94670c407b7d969c189ea09b227822d1901f34f96b3c02fd50e0",
+      "bytes": 1241,
+      "classification": "canonico",
+      "destination": "components/feedback/Toast.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Toast.prompt.md",
+      "sha256": "0de782cf4c5f98ff66ea253afa2059892b2023b09f4bb6456b25558772db1d9f",
+      "bytes": 535,
+      "classification": "canonico",
+      "destination": "components/feedback/Toast.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Tooltip.d.ts",
+      "sha256": "4c7abdab9922dd262020395e22ca70a44643958d11ade42c46512b0aef5b2161",
+      "bytes": 493,
+      "classification": "canonico",
+      "destination": "components/feedback/Tooltip.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Tooltip.jsx",
+      "sha256": "766cc515a64c36cc0b1f6a8b20a10e37d725852f03bc765df20358d4f644b821",
+      "bytes": 445,
+      "classification": "canonico",
+      "destination": "components/feedback/Tooltip.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/feedback/Tooltip.prompt.md",
+      "sha256": "86919d122b76fe8d835a73d7eb4bbf48dbb9bfdd7610565d42f55efb76d0ad3c",
+      "bytes": 382,
+      "classification": "canonico",
+      "destination": "components/feedback/Tooltip.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Checkbox.d.ts",
+      "sha256": "c18c0db9716fc76456404edf5c0554b9833f87c9740dd5b700022c14c6890b65",
+      "bytes": 388,
+      "classification": "canonico",
+      "destination": "components/forms/Checkbox.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Checkbox.jsx",
+      "sha256": "1e9c3007941594a0496c6d559b45e043fd02340bd571aa2d0f6581a04f8cd7c8",
+      "bytes": 954,
+      "classification": "canonico",
+      "destination": "components/forms/Checkbox.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Checkbox.prompt.md",
+      "sha256": "3459f5f89d2cbd40fd5eb5068d085637e16ac88a6426c25d1ecec7c18134ba81",
+      "bytes": 380,
+      "classification": "canonico",
+      "destination": "components/forms/Checkbox.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/forms.card.html",
+      "sha256": "de34b1888606160255b5cba46d0c134ee4a51d8a0241ad9f8b0bb6597aaa185e",
+      "bytes": 2608,
+      "classification": "canonico",
+      "destination": "reference/cards/forms.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/forms/forms.css",
+      "sha256": "7de101e91a3185396dda6dfd70cff4c60b68007d104b5ceb57c0482bce3d106c",
+      "bytes": 6597,
+      "classification": "canonico",
+      "destination": "components/forms/forms.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Input.d.ts",
+      "sha256": "d9ebf0c7ddaf43d31520dfd9e303b350fc4c0174691dab8ac5b012ca97d6c5ce",
+      "bytes": 818,
+      "classification": "canonico",
+      "destination": "components/forms/Input.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Input.jsx",
+      "sha256": "a10621dd064556d1aaa8d8b7c00aa2c84be5f678553f51f2e2ac0d38f1b0016a",
+      "bytes": 1787,
+      "classification": "canonico",
+      "destination": "components/forms/Input.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Input.prompt.md",
+      "sha256": "aee0b9f8a49887534852bb4f25c06e9987e115dfc576774f334a50f05b2db9b7",
+      "bytes": 716,
+      "classification": "canonico",
+      "destination": "components/forms/Input.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Radio.d.ts",
+      "sha256": "7c6edd563e4e0c35693c9ca2d3207ba6b11f157889d723c41c68669958d63404",
+      "bytes": 307,
+      "classification": "canonico",
+      "destination": "components/forms/Radio.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Radio.jsx",
+      "sha256": "de3c0b81bcdeaec30c86397e80a528b576815273fae12be896261f85b22429ad",
+      "bytes": 629,
+      "classification": "canonico",
+      "destination": "components/forms/Radio.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Radio.prompt.md",
+      "sha256": "d31d942ca4ee83ccc43fb029e36f154a140023b2dee3420dce3e99fce50571f9",
+      "bytes": 297,
+      "classification": "canonico",
+      "destination": "components/forms/Radio.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/SearchField.d.ts",
+      "sha256": "c807302c79508ad6ba4db5b5ad3549a17a3898b2fa784629f980ba765a1d531c",
+      "bytes": 476,
+      "classification": "canonico",
+      "destination": "components/forms/SearchField.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/SearchField.jsx",
+      "sha256": "974052b0e2511f656769e960c5e143f06f722126ccffafec61a9d88df1fb4f13",
+      "bytes": 865,
+      "classification": "canonico",
+      "destination": "components/forms/SearchField.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/SearchField.prompt.md",
+      "sha256": "cde441a14421f6360b8725dfa2317391b0c3b148d0912f2f9f8628e153977d56",
+      "bytes": 365,
+      "classification": "canonico",
+      "destination": "components/forms/SearchField.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/SegmentedControl.d.ts",
+      "sha256": "f0d587b5515f4dd23f31fe33f94498002b08d3d167e82c625aaefd184904270a",
+      "bytes": 672,
+      "classification": "canonico",
+      "destination": "components/forms/SegmentedControl.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/SegmentedControl.jsx",
+      "sha256": "c09855140452e66d5d850d44da63c742753997932c1724ee311341794f9fd116",
+      "bytes": 1080,
+      "classification": "canonico",
+      "destination": "components/forms/SegmentedControl.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/SegmentedControl.prompt.md",
+      "sha256": "d7c74e9886fe34bfe99caf78a0b47fff97bfb40f3c8e410451200b3ee4e75f1f",
+      "bytes": 482,
+      "classification": "canonico",
+      "destination": "components/forms/SegmentedControl.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Select.d.ts",
+      "sha256": "c6c37a2061a8b77b4ff4901cd3d6c1a631a9ff93be907839be14cc2af3f258aa",
+      "bytes": 826,
+      "classification": "canonico",
+      "destination": "components/forms/Select.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Select.jsx",
+      "sha256": "08f3352f0a18ad690a7b1117768d6bd53d4318de88c30edc0e8f249318a80055",
+      "bytes": 1427,
+      "classification": "canonico",
+      "destination": "components/forms/Select.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Select.prompt.md",
+      "sha256": "cce7a9b7b623f60c98d607f0271d9c6ccb9d0017cb57d0d8840c2e5ea8a982f7",
+      "bytes": 577,
+      "classification": "canonico",
+      "destination": "components/forms/Select.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Switch.d.ts",
+      "sha256": "9744357226afd32fac369c6d4bfa79a4f5b1ca8de4d15ee42277fa7aa0863055",
+      "bytes": 314,
+      "classification": "canonico",
+      "destination": "components/forms/Switch.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Switch.jsx",
+      "sha256": "71443bf1bc3561f7cf020091cd8a414a58de838e2e8398f20bd769bdb19032e9",
+      "bytes": 477,
+      "classification": "canonico",
+      "destination": "components/forms/Switch.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Switch.prompt.md",
+      "sha256": "05bfce21985fb90946c50255de16964d33a36f35b30b2a33269ad809f29190a5",
+      "bytes": 318,
+      "classification": "canonico",
+      "destination": "components/forms/Switch.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Textarea.d.ts",
+      "sha256": "a93571d9539b15cc9d94af40d305cdee108d34e432cc90d0ede63830e33e6c03",
+      "bytes": 362,
+      "classification": "canonico",
+      "destination": "components/forms/Textarea.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Textarea.jsx",
+      "sha256": "d966fb52fe43d5e0b8df1164f381a93e19061dcc55f18e4b78851fcd42331e16",
+      "bytes": 684,
+      "classification": "canonico",
+      "destination": "components/forms/Textarea.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/forms/Textarea.prompt.md",
+      "sha256": "4feddad71bceb51700872996086425c7eda30120fdf1e8f3a9f65cee53a78bec",
+      "bytes": 288,
+      "classification": "canonico",
+      "destination": "components/forms/Textarea.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/icons/icon-data.js",
+      "sha256": "68985c91aa5e3e3d1dee1af7e599a747704ae5e11235c5fe0d1a09ea501f25e6",
+      "bytes": 20575,
+      "classification": "canonico",
+      "destination": "components/icons/icon-data.js",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/icons/Icon.d.ts",
+      "sha256": "5caa15ed935a1664f543eb222bc772eb8017c1e856d36f636ecb7f5499b09253",
+      "bytes": 2290,
+      "classification": "canonico",
+      "destination": "components/icons/Icon.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/icons/Icon.jsx",
+      "sha256": "6222d00d44fd8b023077698e04f1d1d86da234db4f9f49acdd4323377ada1a12",
+      "bytes": 975,
+      "classification": "canonico",
+      "destination": "components/icons/Icon.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/icons/Icon.prompt.md",
+      "sha256": "c5fc909cefa4f53dfabdd4e137d1b686c5ed28e4f1e6d7a57057342805aa2729",
+      "bytes": 559,
+      "classification": "canonico",
+      "destination": "components/icons/Icon.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/icons/icons.card.html",
+      "sha256": "6846e1e37d431e09330bd70382259ce39d3d09fb6cc1cfdd2e9fbfa8ca85d836",
+      "bytes": 1748,
+      "classification": "canonico",
+      "destination": "reference/cards/icons.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/layout/BottomNav.d.ts",
+      "sha256": "e253e81c8fcd373f00bcff260598b1a2166f5e5ae34fc743aff395185f23a0c6",
+      "bytes": 693,
+      "classification": "canonico",
+      "destination": "components/layout/BottomNav.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/BottomNav.jsx",
+      "sha256": "3ebb73f852c898f7c444f3aa8b51c7a194646298c2aaf2b89c381af86c968b73",
+      "bytes": 1401,
+      "classification": "canonico",
+      "destination": "components/layout/BottomNav.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/BottomNav.prompt.md",
+      "sha256": "a89e526a096f4c190b98a16f8022c5748d9f34b0123e7ad24b014d9aa6e7ea8e",
+      "bytes": 801,
+      "classification": "canonico",
+      "destination": "components/layout/BottomNav.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/layout.card.html",
+      "sha256": "9a77c43977f08fc9cabf3807161be6783396907ff23e1bc61bf8d4a361154765",
+      "bytes": 3029,
+      "classification": "canonico",
+      "destination": "reference/cards/layout.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/layout/layout.css",
+      "sha256": "37e072304893bf28d46628b608dc45c18517282abf906b797c07a46a1292b18c",
+      "bytes": 6748,
+      "classification": "canonico",
+      "destination": "components/layout/layout.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/PageHeader.d.ts",
+      "sha256": "548037a37969997675bfca62c2be3f7a7c84ec55232a8b4b33016bf9d0626bb2",
+      "bytes": 570,
+      "classification": "canonico",
+      "destination": "components/layout/PageHeader.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/PageHeader.jsx",
+      "sha256": "d96bb1572118ba7cab5781ef43fb106b8a21fe31a3ddcca20bb9fb3bdc70968c",
+      "bytes": 709,
+      "classification": "canonico",
+      "destination": "components/layout/PageHeader.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/PageHeader.prompt.md",
+      "sha256": "795b5964d4f9587c6188503ad9fb5b7bf2bf59307d5ca2b30b7369327af9b23f",
+      "bytes": 645,
+      "classification": "canonico",
+      "destination": "components/layout/PageHeader.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/Sidebar.d.ts",
+      "sha256": "e9e9f45c0a90f92402ccf1eb9f70b205f39a984dd531ac06fee08d17c801e08a",
+      "bytes": 1159,
+      "classification": "canonico",
+      "destination": "components/layout/Sidebar.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/Sidebar.jsx",
+      "sha256": "fa032fcfd8d92cb71fbc1ca16fc7cd9866576c0296a96e609b26367998485649",
+      "bytes": 2592,
+      "classification": "canonico",
+      "destination": "components/layout/Sidebar.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/Sidebar.prompt.md",
+      "sha256": "d471440c2d0e16e646910f64abc4780ec2f4cb6a4c6609d8273a4b7397175a5e",
+      "bytes": 959,
+      "classification": "canonico",
+      "destination": "components/layout/Sidebar.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/Topbar.d.ts",
+      "sha256": "19c6dde657a7b45638c48deaecb6e990aa837d9ecf528c0469cf57ab080d70f1",
+      "bytes": 959,
+      "classification": "canonico",
+      "destination": "components/layout/Topbar.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/Topbar.jsx",
+      "sha256": "b5bf89a6b88ad16f2e3637e271008fee58073ae205e9771fae2bc2deb07f4a13",
+      "bytes": 1364,
+      "classification": "canonico",
+      "destination": "components/layout/Topbar.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/layout/Topbar.prompt.md",
+      "sha256": "d60512abfdced434738427b7f2d28acb6e26caa662e143f32aeb0f8b2682ead3",
+      "bytes": 838,
+      "classification": "canonico",
+      "destination": "components/layout/Topbar.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/navigation.card.html",
+      "sha256": "9fe7e31602585569f4c24bc1b78a250826769a2fd8476524acd7172155b9a992",
+      "bytes": 2770,
+      "classification": "canonico",
+      "destination": "reference/cards/navigation.card.html",
+      "reason": "Referência visual preservada; JSX demonstrativo extraído e runtime local regenerado."
+    },
+    {
+      "source": "components/navigation/navigation.css",
+      "sha256": "2da2d6f8bea7884150d2338631529bce3a32f9ec27d774feb5ff7cdc2ba3ff9f",
+      "bytes": 5717,
+      "classification": "canonico",
+      "destination": "components/navigation/navigation.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/NavItem.d.ts",
+      "sha256": "a38fb2b05202b2ec7d020a43ad345aa8eef6652c262b1e7d4f6653650acb31da",
+      "bytes": 675,
+      "classification": "canonico",
+      "destination": "components/navigation/NavItem.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/NavItem.jsx",
+      "sha256": "5274683e372c9ea605d7d6434720dea6b5cc4e38f31e921b2559d14d5c5ff2f6",
+      "bytes": 1179,
+      "classification": "canonico",
+      "destination": "components/navigation/NavItem.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/NavItem.prompt.md",
+      "sha256": "680795a73cd1fdaab0f82d1aa0b68ffa763e17b5e3118259599f6b286fa8a9c5",
+      "bytes": 547,
+      "classification": "canonico",
+      "destination": "components/navigation/NavItem.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Pagination.d.ts",
+      "sha256": "eecf39ac171fcfc7828a5f6f1e77c51d4c219f97da2a94eb8d2419e027b34389",
+      "bytes": 530,
+      "classification": "canonico",
+      "destination": "components/navigation/Pagination.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Pagination.jsx",
+      "sha256": "957b57740318ed64d7de7ccaaf254d38b48b2599d29b3c164e9d9e0f9fce1bc0",
+      "bytes": 1804,
+      "classification": "canonico",
+      "destination": "components/navigation/Pagination.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Pagination.prompt.md",
+      "sha256": "ce4cdf0f5a3f50e9e846adcdd4260ac55428d0409e6b7336d2ac5a5da7d3eca7",
+      "bytes": 350,
+      "classification": "canonico",
+      "destination": "components/navigation/Pagination.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Stepper.d.ts",
+      "sha256": "96a794b00d845fc4195aa08598f267c18036e2a01377041194898df500ba3fcd",
+      "bytes": 504,
+      "classification": "canonico",
+      "destination": "components/navigation/Stepper.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Stepper.jsx",
+      "sha256": "63501547065280ead10df6b14df31f1ad686be4f9abaf01f2a1689a596cfdce0",
+      "bytes": 1133,
+      "classification": "canonico",
+      "destination": "components/navigation/Stepper.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Stepper.prompt.md",
+      "sha256": "d34e703166fe694777e29ef487694746cb41a114ac49775e862e73c0a434b960",
+      "bytes": 431,
+      "classification": "canonico",
+      "destination": "components/navigation/Stepper.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Tabs.d.ts",
+      "sha256": "7c9f54f3c936ecbfc6811861653e7d30ae9c8630e6737d835dbcee3ac0d693c6",
+      "bytes": 684,
+      "classification": "canonico",
+      "destination": "components/navigation/Tabs.d.ts",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Tabs.jsx",
+      "sha256": "dc5b3bab553428585b78a00c40da20e086c3a7f7ecf397da0a0cb0c33979ec9c",
+      "bytes": 1044,
+      "classification": "canonico",
+      "destination": "components/navigation/Tabs.jsx",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "components/navigation/Tabs.prompt.md",
+      "sha256": "29d43d6046fafa0f1b6f7b94f52fa7b9ab22c932e42318e9dc311b14c5ef6902",
+      "bytes": 830,
+      "classification": "canonico",
+      "destination": "components/navigation/Tabs.prompt.md",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "fonts/Geist-latin-ext-var.woff2",
+      "sha256": "824f485b5d26e2f2da3c2b236132ece1bc8e4e43373452950bb0e40548b4313f",
+      "bytes": 16512,
+      "classification": "canonico",
+      "destination": "fonts/Geist-latin-ext-var.woff2",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "fonts/Geist-latin-var.woff2",
+      "sha256": "19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1",
+      "bytes": 29400,
+      "classification": "canonico",
+      "destination": "fonts/Geist-latin-var.woff2",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "fonts/GeistMono-latin-ext-var.woff2",
+      "sha256": "1a189eb997c3e2ece68373e387afaec9e8617424186c4b1ab3cff7c54ba6223b",
+      "bytes": 14696,
+      "classification": "canonico",
+      "destination": "fonts/GeistMono-latin-ext-var.woff2",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "fonts/GeistMono-latin-var.woff2",
+      "sha256": "684ad5b531f81d43c1e8c7038262d5db7cdc1f68006e04d6c7769efa8d33c8cc",
+      "bytes": 23128,
+      "classification": "canonico",
+      "destination": "fonts/GeistMono-latin-var.woff2",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "readme.md",
+      "sha256": "d20b1e812ef4b8e4a6ae03ca73e3da009f9388438fed4caa13dee1c0af1f06b2",
+      "bytes": 5313,
+      "classification": "canonico",
+      "destination": "docs/guidelines.md",
+      "reason": "Diretrizes resgatadas e caminhos atualizados."
+    },
+    {
+      "source": "SKILL.md",
+      "sha256": "7d28930e2e71eae44683a48c9f4858384dcda0f8642cb4f2a01b74ca0857d600",
+      "bytes": 874,
+      "classification": "interno-da-ferramenta",
+      "destination": null,
+      "reason": "Entrypoint de skill do Claude Design; diretrizes resgatadas em docs/guidelines.md, sem instalar instruções de agente do export."
+    },
+    {
+      "source": "styles.css",
+      "sha256": "4bbb91dd890710a1f436743cb0b31cdb7c573b9154fe8f6778f492b8c8ef1b49",
+      "bytes": 467,
+      "classification": "canonico",
+      "destination": "styles.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "tokens/base.css",
+      "sha256": "0c8b6cd1aee0c3646c63214e83f85a73649752479a7cf3ba51a190f6bb17bbad",
+      "bytes": 1188,
+      "classification": "canonico",
+      "destination": "tokens/base.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "tokens/colors.css",
+      "sha256": "52be612d2eaaef94709b9c9e23e5097cef6a97360f2ac60f8bdd148b07eb5ea9",
+      "bytes": 3659,
+      "classification": "canonico",
+      "destination": "tokens/colors.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "tokens/effects.css",
+      "sha256": "ef13e0b23a1d35316010c287483fb1caf8d9f5e738aefc3fe189a484a52ad5f2",
+      "bytes": 1238,
+      "classification": "canonico",
+      "destination": "tokens/effects.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "tokens/fonts.css",
+      "sha256": "94af8b5a664953aa130b9bac84cb6bfc140a03bfdf556920a5a8f1436e9a9341",
+      "bytes": 1487,
+      "classification": "canonico",
+      "destination": "tokens/fonts.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "tokens/spacing.css",
+      "sha256": "d2579b213503365237a40f1d76143bbfc29225dcac405d5e4e58aba7f718e44b",
+      "bytes": 1222,
+      "classification": "canonico",
+      "destination": "tokens/spacing.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    },
+    {
+      "source": "tokens/typography.css",
+      "sha256": "a7f6cc17e0cab76f5f68b35974abbaaddd0209d2babad56337ccf9afd8d9e1ed",
+      "bytes": 1781,
+      "classification": "canonico",
+      "destination": "tokens/typography.css",
+      "reason": "Única versão-fonte encontrada; conteúdo preservado."
+    }
+  ]
+}

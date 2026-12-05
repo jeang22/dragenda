@@ -1,0 +1,8 @@
+const NS = window.DrObrasDesignSystem_2722c5;
+const { DataTable, CellMain, Avatar, StatusPill, ProgressBar, IconButton, Tabs, SearchField, Button, Pagination } = NS;
+const rows=[{id:1,nome:'Residencial Jardim Atlântico',cod:'OB-2026-014',st:'Em andamento',t:'success',av:62,pv:60,orc:'R$ 2.480.000,00'},{id:2,nome:'Galpão Logístico BR-101',cod:'OB-2026-009',st:'Atrasada',t:'warning',av:41,pv:58,orc:'R$ 5.120.000,00'},{id:3,nome:'Clínica Santa Luzia',cod:'OB-2025-031',st:'Paralisada',t:'danger',av:18,pv:35,orc:'R$ 890.000,00'}];
+function App(){const [sel,setSel]=React.useState([2]);const [sort,setSort]=React.useState({key:'orc',dir:'desc'});return(<DataTable rows={rows} selectable selected={sel} onSelectedChange={setSel} sort={sort} onSortChange={setSort}
+toolbar={<><Tabs items={[{id:'a',label:'Todas',count:24},{id:'b',label:'Em andamento',count:18},{id:'c',label:'Atrasadas',count:3}]}/><SearchField size="sm" placeholder="Buscar por nome ou código" style={{width:220}}/></>}
+bulkActions={<><Button size="sm" variant="neutral" icon="download">Exportar</Button><Button size="sm" variant="accent">Arquivar</Button></>}
+columns={[{key:'obra',header:'Obra',sortable:true,render:r=><CellMain title={r.nome} subtitle={r.cod} leading={<Avatar name={r.nome} shape="rounded" size="sm" tone="neutral"/>}/>},{key:'st',header:'Status',render:r=><StatusPill tone={r.t}>{r.st}</StatusPill>},{key:'av',header:'Avanço físico',width:150,render:r=><ProgressBar value={r.av} planned={r.pv} size="sm" showValue/>},{key:'orc',header:'Orçamento',align:'right',numeric:true,sortable:true},{key:'ac',header:'',actions:true,render:()=><IconButton icon="ellipsis" label="Mais ações" variant="ghost" size="sm"/>}]}/>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);

@@ -1,0 +1,32 @@
+/* Gerado por npm run ds:build a partir de design-system/tokens/colors.css. */
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme):not(.ui-dark){
+  --n-50: 243 244 248;
+  --b-50: 238 246 255;
+  --n-100: 235 237 243;
+  --b-100: 217 235 255;
+  --n-200: 213 217 226;
+  --b-200: 181 216 255;
+  --n-300: 185 191 204;
+  --b-300: 127 192 254;
+  --n-400: 142 149 165;
+  --b-400: 69 163 245;
+  --n-500: 101 108 126;
+  --b-500: 26 127 230;
+  --n-600: 79 86 104;
+  --b-600: 11 99 199;
+  --n-700: 54 60 76;
+  --b-700: 3 71 140;
+  --n-800: 35 40 54;
+  --b-800: 5 58 114;
+  --n-900: 20 24 36;
+  --b-900: 2 44 94;
+  --n-950: 11 14 22;
+  --b-950: 2 44 94;
+  --surface: 255 255 255;
+}
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark{
+  --surface: 20 24 36;
+  --b-600: 11 99 199;
+  --b-700: 127 192 254;
+  --b-hover: 3 71 140;
+}

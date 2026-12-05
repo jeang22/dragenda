@@ -1,0 +1,51 @@
+.do-table{position:relative;container-type:inline-size;container-name:dotable;background:var(--bg-surface);border-radius:var(--radius-card);min-width:0}
+.do-table__toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px}
+.do-table__scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.do-table table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--text-body-sm);line-height:var(--leading-body-sm);color:var(--fg-1)}
+.do-table th{height:40px;padding:0 12px;text-align:left;font-weight:var(--weight-regular);font-size:12px;color:var(--fg-2);white-space:nowrap;border-top:1px solid var(--border-1);border-bottom:1px solid var(--border-1);background:var(--bg-subtle);position:sticky;top:0;z-index:1}
+.do-table td{height:56px;padding:8px 12px;border-bottom:1px solid var(--neutral-100);vertical-align:middle}
+.do-table th:first-child,.do-table td:first-child{padding-left:20px}
+.do-table th:last-child,.do-table td:last-child{padding-right:20px}
+.do-table tbody tr{transition:background-color var(--dur-fast)}
+.do-table tbody tr:hover{background:var(--bg-subtle)}
+.do-table tbody tr.is-clickable{cursor:pointer}
+.do-table tbody tr.is-selected{background:var(--blue-50)}
+.do-table tbody tr:last-child td{border-bottom:0}
+.do-table tfoot td{height:48px;background:var(--bg-subtle);font-weight:var(--weight-semibold);border-top:1px solid var(--border-1);border-bottom:0}
+.do-table .is-right{text-align:right}.do-table .is-center{text-align:center}
+.do-table .is-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.do-table .is-mono{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-2)}
+.do-table .is-check{width:44px;padding-right:0}
+.do-table__sort{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;font:inherit;color:inherit;cursor:pointer}
+.do-table__sort:hover{color:var(--fg-1)}
+.do-table__sort.is-sorted{color:var(--fg-1);font-weight:var(--weight-medium)}
+.do-table__sort .do-icon{color:var(--fg-3)}
+.do-table__sort.is-sorted .do-icon{color:var(--fg-brand)}
+.do-table__empty{padding:48px 20px;text-align:center;color:var(--fg-2)}
+.do-table__foot{padding:14px 20px;border-top:1px solid var(--border-1)}
+.do-cell-main{display:flex;align-items:center;gap:10px;min-width:0}
+.do-cell-main__text{display:flex;flex-direction:column;min-width:0}
+.do-cell-main__title{font-weight:var(--weight-medium);color:var(--fg-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.do-cell-main__sub{font-family:var(--font-mono);font-size:11px;color:var(--fg-2);white-space:nowrap}
+.do-cell-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.do-table__cards{display:none;list-style:none;margin:0;padding:0 12px 12px;flex-direction:column;gap:8px}
+.do-table__card{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--border-1);border-radius:var(--radius-lg);background:var(--bg-surface)}
+.do-table__card.is-selected{border-color:var(--blue-200);background:var(--blue-50)}
+.do-table__card.is-clickable{cursor:pointer}
+.do-table__card-head{display:flex;align-items:flex-start;gap:10px}
+.do-table__card-head>.do-table__card-title{flex:1;min-width:0}
+.do-table__card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
+.do-table__card-grid dt{font-size:11px;color:var(--fg-2);margin:0 0 2px}
+.do-table__card-grid dd{margin:0;font-size:13px;color:var(--fg-1);font-variant-numeric:tabular-nums;min-width:0}
+.do-table__card-grid .is-wide{grid-column:1/-1}
+@container dotable (max-width:640px){
+  .do-table--cards .do-table__scroll{display:none}
+  .do-table--cards .do-table__cards{display:flex}
+  .do-table__toolbar{padding:14px 12px}
+  .do-table__foot{padding:12px}
+}
+.do-bulkbar{position:sticky;bottom:12px;z-index:2;display:flex;align-items:center;gap:12px;margin:0 12px 12px;padding:8px 8px 8px 16px;border-radius:var(--radius-full);background:var(--bg-inverse);color:var(--fg-inverse);font-size:13px;box-shadow:var(--shadow-lg);animation:do-toast-in var(--dur-base) var(--ease-out);flex-wrap:wrap}
+.do-bulkbar__count{font-weight:var(--weight-medium);font-variant-numeric:tabular-nums}
+.do-bulkbar__actions{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.do-bulkbar .do-btn--neutral{background:rgba(255,255,255,.1);color:#fff}
+.do-bulkbar .do-btn--neutral:hover:not(:disabled){background:rgba(255,255,255,.18)}

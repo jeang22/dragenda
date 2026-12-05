@@ -1,0 +1,110 @@
+[
+    {
+        "file":  "actions.card.html",
+        "inspection":  {
+                           "title":  "Actions",
+                           "rendered":  1,
+                           "icons":  18,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "cards.card.html",
+        "inspection":  {
+                           "title":  "Cards",
+                           "rendered":  1,
+                           "icons":  3,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "data.card.html",
+        "inspection":  {
+                           "title":  "Data table",
+                           "rendered":  1,
+                           "icons":  17,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "display.card.html",
+        "inspection":  {
+                           "title":  "Display",
+                           "rendered":  1,
+                           "icons":  5,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "feedback.card.html",
+        "inspection":  {
+                           "title":  "Feedback",
+                           "rendered":  1,
+                           "icons":  8,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "forms.card.html",
+        "inspection":  {
+                           "title":  "Forms",
+                           "rendered":  1,
+                           "icons":  6,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "icons.card.html",
+        "inspection":  {
+                           "title":  "Icons",
+                           "rendered":  1,
+                           "icons":  116,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "layout.card.html",
+        "inspection":  {
+                           "title":  "Layout",
+                           "rendered":  1,
+                           "icons":  15,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    },
+    {
+        "file":  "navigation.card.html",
+        "inspection":  {
+                           "title":  "Navigation",
+                           "rendered":  1,
+                           "icons":  10,
+                           "font":  "Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+                           "background":  "rgb(243, 244, 248)",
+                           "brokenImages":  0,
+                           "external":  0
+                       }
+    }
+]

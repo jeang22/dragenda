@@ -1,0 +1,1317 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AvaliacaoChannel {
+  email
+  whatsapp
+}
+
+enum AvaliacaoWhatsAppMessageKind {
+  text
+  template
+}
+
+enum AvaliacaoSendStatus {
+  pending
+  sending
+  sent
+  failed
+  skipped
+}
+
+enum UniversalQueueTicketStatus {
+  WAITING
+  CALLED
+  DONE
+  CANCELLED
+  HOLD
+}
+
+/// Catálogo de Planos SaaS (vendidos por parceiros)
+enum PlanValidity {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  ANNUAL
+}
+
+/// Empresas (igrejas, clínicas, restaurantes, etc.) - Agora representa UNIDADES
+model Company {
+  id                              String                           @id
+  name                            String
+  document                        String
+  segment                         String
+  active                          Boolean                          @default(true)
+  createdAt                       DateTime                         @default(now())
+  address                         String?
+  city                            String?
+  metadata                        Json?
+  phone                           String?
+  plan                            String?
+  state                           String?
+  zipCode                         String?
+  saasPlanId                      String?
+  agendaCouponRedemptions         AgendaCouponRedemption[]
+  agendaLoyaltyRedemptions        AgendaLoyaltyRedemption[]
+  agendaWeakDaySuggestions        AgendaWeakDaySuggestion[]
+  agendaDiscountCoupons           AgendaDiscountCoupon[]
+  agendaReviewInvites             AgendaReviewInvite[]
+  agendaTotemBookings             AgendaTotemBooking[]
+  agendaTotemCheckIns             AgendaTotemCheckIn[]
+  agendaTotemReviews              AgendaTotemReview[]
+  agendaWaitlistEntries           AgendaWaitlistEntry[]
+  agendaQueueTickets              AgendaQueueTicket[]
+  whatsAppOutboxMessages          WhatsAppOutboxMessage[]
+  whatsAppOptOuts                 WhatsAppOptOut[]
+  agendaWhatsAppConversations     AgendaWhatsAppConversation[]
+  agendaWhatsAppMessages          AgendaWhatsAppMessage[]
+  saasPlan                        Plan?                            @relation(fields: [saasPlanId], references: [id])
+  customers                       Customer[]
+  pairedDevices                   PairedDevice[]
+  totems                          Totem[]
+  universalQueueTickets           UniversalQueueTicket[]
+  universalQueueTicketTypes       UniversalQueueTicketType[]
+  users                           User[]
+  avaliacaoCampaigns              AvaliacaoCampaign[]
+  avaliacaoContacts               AvaliacaoContact[]
+  avaliacaoSends                  AvaliacaoSend[]
+  mercadoPagoAccount              MercadoPagoAccount?
+  saasCouponRedemptions           SaasCouponRedemption[]
+  companyInfo                     CompanyInfo?
+
+  @@index([saasPlanId])
+}
+
+model User {
+  id                                  String                       @id @default(uuid())
+  email                               String                       @unique
+  passwordHash                        String                       @map("password_hash")
+  name                                String?
+  role                                String
+  companyId                           String?                      @map("company_id")
+  photoUrl                            String?                      @map("photo_url")
+  createdAt                           DateTime                     @default(now()) @map("created_at")
+  module                              String?                      @default("unknown")
+  active                              Boolean                      @default(true)
+  forcePasswordChange                 Boolean                      @default(false) @map("force_password_change")
+  agendaWhatsAppConversationsAssigned AgendaWhatsAppConversation[] @relation("AgendaWhatsAppConversationAssigned")
+  company                             Company?                     @relation(fields: [companyId], references: [id], map: "User_companyId_fkey")
+}
+
+/// Clientes/Membros/Pacientes vinculados à empresa
+model Customer {
+  id                    String                @id @default(uuid())
+  name                  String
+  phone                 String?
+  email                 String?
+  details               Json?
+  companyId             String
+  createdAt             DateTime              @default(now())
+  corporateName         String?
+  cnpj                  String?
+  address               String?
+  active                Boolean               @default(true)
+  phoneNorm             String?
+  emailNorm             String?
+  passwordHash          String?
+  updatedAt             DateTime              @default(now()) @updatedAt
+  agendaWaitlistEntries AgendaWaitlistEntry[]
+  agendaQueueTickets    AgendaQueueTicket[]
+  company               Company               @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, emailNorm])
+  @@index([companyId, phoneNorm])
+  @@index([cnpj])
+  @@index([companyId, active])
+}
+
+/// Dispositivos de totem físicos
+model Totem {
+  id                  String               @id @default(uuid())
+  name                String
+  location            String
+  deviceId            String?              @unique
+  status              String               @default("offline")
+  companyId           String
+  ownerUserId         String?
+  orientation         String               @default("landscape")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  lastUpdate          DateTime             @default(now())
+  slug                String?
+  activationCode      String?
+  agendaTotemBookings AgendaTotemBooking[]
+  agendaTotemCheckIns AgendaTotemCheckIn[]
+  agendaTotemReviews  AgendaTotemReview[]
+  company             Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  config              TotemConfig?
+  pages               TotemPage[]
+
+  @@unique([companyId, slug])
+  @@index([companyId])
+  @@index([companyId, ownerUserId])
+  @@index([deviceId])
+  @@index([slug])
+  @@index([activationCode])
+  @@index([companyId, slug])
+}
+
+/// Configuração visual e comportamental do totem
+model TotemConfig {
+  id              String   @id @default(uuid())
+  totemId         String   @unique
+  primaryColor    String   @default("#6366f1")
+  secondaryColor  String   @default("#8b5cf6")
+  backgroundColor String   @default("#ffffff")
+  fontFamily      String   @default("Inter")
+  logo            String?
+  backgroundImage String?
+  backgroundVideo String?
+  idleTimeout     Int      @default(60)
+  showClock       Boolean  @default(true)
+  showWeather     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  settings        Json?
+  totem           Totem    @relation(fields: [totemId], references: [id], onDelete: Cascade)
+}
+
+/// Páginas configuráveis do totem
+model TotemPage {
+  id        String   @id @default(uuid())
+  totemId   String
+  type      String
+  name      String
+  icon      String?
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  config    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  totem     Totem    @relation(fields: [totemId], references: [id], onDelete: Cascade)
+
+  @@index([totemId])
+  @@index([totemId, active])
+}
+
+/// Pareamento de TV/guiche via QR code: o device abre um link generico, mostra
+/// um QR com pairingCode, e um admin logado (celular) escaneia e confirma pra
+/// qual empresa/sala/usuario aquele device pertence. Depois disso o device fica
+/// pareado permanentemente (até ser revogado) sem precisar digitar nada.
+model PairedDevice {
+  id                   String    @id @default(uuid())
+  /// Nulo enquanto pending (device ainda nao sabe a empresa); definido no claim.
+  companyId            String?
+  /// 'tv' | 'guiche' | 'totem'
+  kind                 String
+  status               String    @default("pending")
+  /// Codigo de uso unico exibido no QR enquanto aguarda confirmacao do admin.
+  /// Nulo apos a primeira entrega bem-sucedida pro device (handshake concluido).
+  pairingCode          String?   @unique
+  pairingCodeExpiresAt DateTime?
+  /// Nome amigavel definido na hora do pareamento (ex: "TV Recepcao", "Guiche 3")
+  label                String?
+  /// clinicall | viaflow — qual produto/base de rota usar apos parear
+  panelProduct         String?
+  /// Para kind=tv: identifica o perfil/sala de exibicao publica (ClinicaTvOnlyPage)
+  tvSlug               String?
+  /// Para kind=totem: slug do Totem (existente ou criado na hora do pareamento)
+  totemSlug            String?
+  /// Para kind=guiche: usuario cuja sessao normal e emitida pro device
+  pairedUserId         String?
+  /// Access token emitido no claim, entregue uma unica vez na primeira
+  /// consulta de status apos o pareamento e zerado depois (entrega unica).
+  issuedAccessToken    String?
+  /// Refresh token emitido na ultima vez que este device (guiche) foi pareado,
+  /// guardado so pra permitir revogacao futura via revokeRefreshToken().
+  issuedRefreshToken   String?
+  lastSeenAt           DateTime?
+  pairedAt             DateTime?
+  revokedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  company              Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([companyId, kind])
+  @@index([pairingCode])
+}
+
+/// Agenda: Check-ins capturados via totem (telefone obrigatório)
+model AgendaTotemCheckIn {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId              String
+  totemId                String?
+  phone                  String
+  serviceKey             String?
+  professionalKey        String?
+  universalQueueTicketId String?
+  metadata               Json?
+  createdAt              DateTime @default(now()) @db.Timestamptz(6)
+  company                Company  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  totem                  Totem?   @relation(fields: [totemId], references: [id], onUpdate: NoAction)
+
+  @@index([companyId, createdAt])
+  @@index([totemId, createdAt])
+  @@index([universalQueueTicketId])
+}
+
+/// Agenda: Solicitações de agendamento via totem
+model AgendaTotemBooking {
+  id              String   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId       String
+  totemId         String?
+  phone           String
+  serviceKey      String?
+  professionalKey String?
+  startsAt        DateTime @db.Timestamptz(6)
+  status          String   @default("PENDING")
+  customerName    String?
+  notes           String?
+  metadata        Json?
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  totem           Totem?   @relation(fields: [totemId], references: [id], onUpdate: NoAction)
+
+  @@index([companyId, startsAt])
+  @@index([totemId, createdAt])
+  @@index([companyId, createdAt])
+}
+
+/// Agenda: Fila de espera (site/whatsapp) para encaixes automáticos
+model AgendaWaitlistEntry {
+  id              String   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId       String
+  customerId      String
+  phone           String?
+  phoneNorm       String?
+  serviceKey      String
+  professionalKey String?
+  /// Dia alvo (no fuso do app). Usado para encaixes apenas neste dia.
+  day             DateTime @db.Timestamptz(6)
+  /// Janela do dia em minutos (0..1440)
+  windowStartMin  Int
+  windowEndMin    Int
+  /// WAITING | OFFERED | ACCEPTED | EXPIRED | CANCELLED
+  status          String   @default("WAITING")
+  metadata        Json?
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([companyId, day, status])
+  @@index([companyId, professionalKey, day, status])
+  @@index([customerId, status])
+}
+
+/// Agenda: fila por ordem de chegada (negócios que atendem sem hora marcada)
+model AgendaQueueTicket {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()"))
+  companyId               String
+  /// Dia (YYYY-MM-DD, fuso do app): a numeração das senhas reinicia todo dia
+  dateKey                 String
+  number                  Int
+  customerId              String?
+  customerName            String
+  phone                   String?
+  serviceKey              String
+  /// Profissional escolhido; null = "geral" (o primeiro que ficar livre atende)
+  professionalKey         String?
+  /// Quem chamou o cliente (preenchido na chamada)
+  assignedProfessionalKey String?
+  /// WAITING | CALLED | IN_SERVICE | DONE | CANCELLED | NO_SHOW
+  status                  String    @default("WAITING")
+  /// site | counter
+  origin                  String    @default("site")
+  skipCount               Int       @default(0)
+  /// Posição na fila: começa igual a createdAt; "pular a vez" troca este valor com o da pessoa seguinte
+  orderAt                 DateTime  @default(now()) @db.Timestamptz(6)
+  calledAt                DateTime? @db.Timestamptz(6)
+  startedAt               DateTime? @db.Timestamptz(6)
+  finishedAt              DateTime? @db.Timestamptz(6)
+  bookingId               String?
+  metadata                Json?
+  createdAt               DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt               DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  company                 Company   @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  customer                Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([companyId, dateKey, number])
+  @@index([companyId, dateKey, status, orderAt])
+  @@index([customerId, status])
+}
+
+/// Agenda: Avaliações capturadas via totem
+model AgendaTotemReview {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()"))
+  companyId          String
+  totemId            String?
+  phone              String?
+  rating             Int
+  comment            String?
+  redirectedToGoogle Boolean              @default(false)
+  /// Vinculação forte (nada solto)
+  attendanceId       String?
+  bookingId          String?
+  serviceKey         String?
+  professionalKey    String?
+  origin             String?
+  metadata           Json?
+  createdAt          DateTime             @default(now()) @db.Timestamptz(6)
+  company            Company              @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  totem              Totem?               @relation(fields: [totemId], references: [id], onUpdate: NoAction)
+
+  @@index([companyId, createdAt])
+  @@index([totemId, createdAt])
+  @@index([companyId, rating])
+  @@index([companyId, phone])
+  @@index([companyId, attendanceId])
+}
+
+/// Agenda: Conversas WhatsApp (inbox de atendentes)
+model AgendaWhatsAppConversation {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()"))
+  companyId             String
+  /// Telefone do cliente (somente dígitos, preferencialmente com DDI)
+  phone                 String
+  phoneNorm             String?
+  /// open | handoff | in_progress | closed
+  status                String                  @default("open")
+  /// Atendente responsável (opcional)
+  assignedToUserId      String?
+  lastMessageAt         DateTime?               @db.Timestamptz(6)
+  lastMessagePreview    String?
+  lastCustomerMessageAt DateTime?               @db.Timestamptz(6)
+  metadata              Json?
+  createdAt             DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime                @default(now()) @updatedAt @db.Timestamptz(6)
+  assignedToUser        User?                   @relation("AgendaWhatsAppConversationAssigned", fields: [assignedToUserId], references: [id], onUpdate: NoAction)
+  company               Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  messages              AgendaWhatsAppMessage[]
+
+  @@unique([companyId, phone], map: "AgendaWhatsAppConversation_company_phone_uq")
+  @@index([companyId, status, updatedAt], map: "AgendaWhatsAppConversation_company_status_updated_idx")
+  @@index([companyId, lastMessageAt], map: "AgendaWhatsAppConversation_company_last_msg_idx")
+  @@index([assignedToUserId, status], map: "AgendaWhatsAppConversation_assigned_status_idx")
+}
+
+/// Agenda: Mensagens WhatsApp (histórico do inbox)
+model AgendaWhatsAppMessage {
+  id             String                     @id @default(dbgenerated("gen_random_uuid()"))
+  companyId      String
+  conversationId String
+  /// in | out
+  direction      String
+  /// customer | bot | human | system
+  source         String
+  text           String
+  metadata       Json?
+  createdAt      DateTime                   @default(now()) @db.Timestamptz(6)
+  company        Company                    @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  conversation   AgendaWhatsAppConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([conversationId, createdAt], map: "AgendaWhatsAppMessage_conversation_created_idx")
+  @@index([companyId, createdAt], map: "AgendaWhatsAppMessage_company_created_idx")
+}
+
+/// Agenda: Cupons de desconto (MVP)
+model AgendaDiscountCoupon {
+  id             String                   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId      String
+  code           String
+  kind           String                   @default("PERCENT")
+  percent        Int?
+  maxRedemptions Int?
+  active         Boolean                  @default(true)
+  metadata       Json?
+  createdAt      DateTime                 @default(now()) @db.Timestamptz(6)
+  redemptions    AgendaCouponRedemption[]
+  company        Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([companyId, code])
+  @@index([companyId, active])
+}
+
+/// Agenda: resgates de cupom (controle de quantidade e auditoria)
+model AgendaCouponRedemption {
+  id           String               @id @default(dbgenerated("gen_random_uuid()"))
+  companyId    String
+  couponId     String
+  phone        String?
+  attendanceId String?
+  createdAt    DateTime             @default(now()) @db.Timestamptz(6)
+  company      Company              @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  coupon       AgendaDiscountCoupon @relation(fields: [couponId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([companyId, createdAt])
+  @@index([couponId, createdAt])
+  @@index([companyId, phone])
+}
+
+/// Agenda: resgate da recompensa do cartão fidelidade (carimbos gastos num atendimento)
+model AgendaLoyaltyRedemption {
+  id           String   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId    String
+  phone        String
+  attendanceId String   @unique
+  stampsUsed   Int
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([companyId, phone])
+}
+
+/// Agenda: sugestão de desconto para um dia com agenda fraca (o dono aprova ou dispensa)
+model AgendaWeakDaySuggestion {
+  id                String   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId         String
+  /// AAAA-MM-DD no fuso do app
+  day               String
+  occupancyNow      Float
+  occupancyBaseline Float
+  suggestedPercent  Int      @default(15)
+  audienceSize      Int      @default(0)
+  /// SUGGESTED | APPROVED | DISMISSED | EXPIRED
+  status            String   @default("SUGGESTED")
+  couponId          String?
+  metadata          Json?
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([companyId, day])
+  @@index([status, day])
+}
+
+/// Agenda: convites/link único de avaliação (para impedir reuso)
+model AgendaReviewInvite {
+  id           String    @id @default(dbgenerated("gen_random_uuid()"))
+  companyId    String
+  token        String
+  bookingId    String?
+  phone        String?
+  campaignId   String?
+  usedAt       DateTime? @db.Timestamptz(6)
+  usedReviewId String?
+  metadata     Json?
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([companyId, token])
+  @@index([companyId, createdAt])
+  @@index([companyId, bookingId])
+  @@index([companyId, phone])
+}
+
+model AgendaAttendance {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String              @map("company_id")
+  legacyId        String?             @map("legacy_id")
+  bookingId       String              @map("booking_id")
+  status          String              @default("open")
+  phone           String?
+  customerName    String?             @map("customer_name")
+  scheduledAt     DateTime?           @map("scheduled_at") @db.Timestamptz(6)
+  startedAt       DateTime            @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt         DateTime?           @map("ended_at") @db.Timestamptz(6)
+  professionalKey String?             @map("professional_key")
+  total           Decimal             @default(0) @db.Decimal(12, 2)
+  version         Int                 @default(1)
+  metadata        Json                @default("{}")
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  services        AttendanceService[]
+  products        AttendanceProduct[]
+
+  @@index([companyId, status, startedAt])
+  @@index([companyId, bookingId])
+  @@index([companyId, startedAt], map: "agenda_attendances_company_started_idx")
+  @@map("agenda_attendances")
+}
+
+model AttendanceService {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId    String           @map("company_id")
+  attendanceId String           @map("attendance_id") @db.Uuid
+  serviceKey   String           @map("service_key")
+  name         String
+  unitPrice    Decimal          @default(0) @map("unit_price") @db.Decimal(12, 2)
+  quantity     Int              @default(1)
+  lineType     String           @default("extra") @map("line_type")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  attendance   AgendaAttendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@index([attendanceId])
+  @@index([companyId, serviceKey])
+  @@map("attendance_services")
+}
+
+model AttendanceProduct {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String           @map("company_id")
+  attendanceId    String           @map("attendance_id") @db.Uuid
+  productId       String?          @map("product_id") @db.Uuid
+  legacyProductId String           @map("legacy_product_id")
+  name            String
+  unitPrice       Decimal          @default(0) @map("unit_price") @db.Decimal(12, 2)
+  quantity        Int              @default(1)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  attendance      AgendaAttendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  product         StockProduct?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([attendanceId])
+  @@index([companyId, productId])
+  @@map("attendance_products")
+}
+
+model BarberService {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String   @map("company_id")
+  legacyId        String   @map("legacy_id")
+  name            String
+  durationMinutes Int      @default(30) @map("duration_minutes")
+  price           Decimal  @default(0) @db.Decimal(12, 2)
+  active          Boolean  @default(true)
+  metadata        Json     @default("{}")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([companyId, legacyId])
+  @@index([companyId, active])
+  @@index([companyId, name])
+  @@index([companyId, active, name], map: "barber_services_company_active_name_idx")
+  @@map("barber_services")
+}
+
+model BarberProfessional {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String   @map("company_id")
+  legacyId  String   @map("legacy_id")
+  name      String
+  specialty String?
+  active    Boolean  @default(true)
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  schedules ProfessionalSchedule[]
+
+  @@unique([companyId, legacyId])
+  @@index([companyId, active])
+  @@index([companyId, name])
+  @@index([companyId, active, name], map: "barber_professionals_company_active_name_idx")
+  @@map("barber_professionals")
+}
+
+model ProfessionalSchedule {
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String             @map("company_id")
+  professionalId String             @map("professional_id") @db.Uuid
+  weekday        Int
+  startsAt       DateTime           @map("starts_at") @db.Time(6)
+  endsAt         DateTime           @map("ends_at") @db.Time(6)
+  active         Boolean            @default(true)
+  metadata       Json               @default("{}")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime           @default(now()) @map("updated_at") @db.Timestamptz(6)
+  professional   BarberProfessional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, professionalId, weekday, active])
+  @@map("professional_schedules")
+}
+
+model StockProduct {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId         String   @map("company_id")
+  legacyId          String   @map("legacy_id")
+  name              String
+  category          String?
+  unit              String   @default("un")
+  sku               String?
+  barcode           String?
+  supplier          String?
+  usedInServices    Boolean  @default(true) @map("used_in_services")
+  soldToCustomer    Boolean  @default(false) @map("sold_to_customer")
+  stockQuantity     Decimal  @default(0) @map("stock_quantity") @db.Decimal(14, 6)
+  lowStockThreshold Decimal  @default(0) @map("low_stock_threshold") @db.Decimal(14, 6)
+  averageCost       Decimal? @map("average_cost") @db.Decimal(12, 2)
+  salePrice         Decimal? @map("sale_price") @db.Decimal(12, 2)
+  active            Boolean  @default(true)
+  metadata          Json     @default("{}")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  movements          StockMovement[]
+  reservations       StockReservation[]
+  adjustments        StockAdjustment[]
+  attendanceProducts AttendanceProduct[]
+
+  @@unique([companyId, legacyId])
+  @@index([companyId, active])
+  @@index([companyId, sku])
+  @@index([companyId, barcode])
+  @@index([companyId, active, name], map: "stock_products_company_active_name_idx")
+  @@map("stock_products")
+}
+
+model StockMovement {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String       @map("company_id")
+  productId      String       @map("product_id") @db.Uuid
+  movementType   String       @map("movement_type")
+  quantity       Decimal      @db.Decimal(14, 6)
+  reason         String
+  idempotencyKey String?      @map("idempotency_key")
+  meta           Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  product        StockProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, createdAt])
+  @@index([productId, createdAt])
+  @@index([companyId, productId, createdAt], map: "stock_movements_company_product_created_idx")
+  @@map("stock_movements")
+}
+
+model StockReservation {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String       @map("company_id")
+  productId      String       @map("product_id") @db.Uuid
+  quantity       Decimal      @db.Decimal(14, 6)
+  status         String       @default("active")
+  ownerType      String?      @map("owner_type")
+  ownerId        String?      @map("owner_id")
+  expiresAt      DateTime?    @map("expires_at") @db.Timestamptz(6)
+  idempotencyKey String?      @map("idempotency_key")
+  meta           Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  product        StockProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, status, expiresAt])
+  @@index([productId, status])
+  @@map("stock_reservations")
+}
+
+model StockAdjustment {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String       @map("company_id")
+  productId      String       @map("product_id") @db.Uuid
+  delta          Decimal      @db.Decimal(14, 6)
+  quantityBefore Decimal      @map("quantity_before") @db.Decimal(14, 6)
+  quantityAfter  Decimal      @map("quantity_after") @db.Decimal(14, 6)
+  reason         String
+  idempotencyKey String?      @map("idempotency_key")
+  meta           Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  product        StockProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, createdAt])
+  @@map("stock_adjustments")
+}
+
+/// Base de contatos para Marketing (Avaliação)
+model AvaliacaoContact {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String          @map("company_id")
+  name            String?
+  email           String?
+  emailNorm       String?         @map("email_norm")
+  phone           String?
+  phoneNorm       String?         @map("phone_norm")
+  tags            String[]        @default([])
+  consent         Boolean         @default(false)
+  consentAt       DateTime?       @map("consent_at") @db.Timestamptz(6)
+  consentOrigin   String?         @map("consent_origin")
+  marketingOptOut Boolean         @default(false) @map("marketing_opt_out")
+  optOutEmail     Boolean         @default(false) @map("opt_out_email")
+  optOutWhatsApp  Boolean         @default(false) @map("opt_out_whatsapp")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "avaliacao_contacts_company_fk")
+  sends           AvaliacaoSend[]
+
+  @@unique([companyId, emailNorm], map: "avaliacao_contacts_company_email_uq")
+  @@unique([companyId, phoneNorm], map: "avaliacao_contacts_company_phone_uq")
+  @@index([companyId], map: "avaliacao_contacts_company_idx")
+  @@index([emailNorm])
+  @@index([phoneNorm])
+  @@map("avaliacao_contacts")
+}
+
+/// Campanhas de disparo (Avaliação)
+model AvaliacaoCampaign {
+  id             String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String                        @map("company_id")
+  name           String
+  channel        AvaliacaoChannel
+  subject        String?
+  messageText    String                        @map("message_text")
+  publicLink     String?                       @map("public_link")
+  waMessageKind  AvaliacaoWhatsAppMessageKind? @map("wa_message_kind")
+  waTemplateName String?                       @map("wa_template_name")
+  waTemplateLang String?                       @map("wa_template_lang")
+  waTemplateVars Json?                         @map("wa_template_vars")
+  filters        Json?                         @map("filters")
+  status         String                        @default("draft")
+  createdAt      DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  attachments    Json?                         @map("attachments")
+  company        Company                       @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "avaliacao_campaigns_company_fk")
+  sends          AvaliacaoSend[]
+
+  @@index([companyId], map: "avaliacao_campaigns_company_idx")
+  @@index([status])
+  @@index([channel])
+  @@map("avaliacao_campaigns")
+}
+
+/// Fila de envios (um item por destinatário)
+model AvaliacaoSend {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId     String              @map("company_id")
+  campaignId    String?             @map("campaign_id") @db.Uuid
+  contactId     String?             @map("contact_id") @db.Uuid
+  channel       AvaliacaoChannel
+  provider      String?
+  toEmail       String?             @map("to_email")
+  toPhone       String?             @map("to_phone")
+  status        AvaliacaoSendStatus @default(pending)
+  tries         Int                 @default(0)
+  lastError     String?             @map("last_error")
+  lastAttemptAt DateTime?           @map("last_attempt_at") @db.Timestamptz(6)
+  sentAt        DateTime?           @map("sent_at") @db.Timestamptz(6)
+  payload       Json?               @map("payload")
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  campaign      AvaliacaoCampaign?  @relation(fields: [campaignId], references: [id], onUpdate: NoAction, map: "avaliacao_sends_campaign_fk")
+  company       Company             @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "avaliacao_sends_company_fk")
+  contact       AvaliacaoContact?   @relation(fields: [contactId], references: [id], onUpdate: NoAction, map: "avaliacao_sends_contact_fk")
+
+  @@index([companyId, status], map: "avaliacao_sends_company_status_idx")
+  @@index([campaignId], map: "avaliacao_sends_campaign_idx")
+  @@index([contactId], map: "avaliacao_sends_contact_idx")
+  @@index([createdAt])
+  @@map("avaliacao_sends")
+}
+
+model UniversalQueueTicketType {
+  id          String                 @id @default(uuid())
+  companyId   String
+  /// Código curto usado na composição da senha (ex: N, P, R)
+  code        String
+  label       String
+  enabled     Boolean                @default(true)
+  isRoomBound Boolean                @default(false)
+  weight      Int                    @default(1)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  tickets     UniversalQueueTicket[]
+  company     Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([companyId, enabled])
+}
+
+/// Universal: Senhas/tickets gerados e chamados
+model UniversalQueueTicket {
+  id              String                     @id @default(uuid())
+  companyId       String
+  /// Chave do dia (YYYY-MM-DD) para sequenciamento diário
+  dateKey         String
+  sequence        Int
+  /// Sequência por serviço (para exibir PRF01N, etc.)
+  serviceSequence Int?
+  typeId          String
+  /// IDs referenciando configurações do frontend (services/rooms)
+  serviceId       String?
+  roomId          String?
+  /// Totem de origem (quando a senha foi retirada via totem físico)
+  totemId         String?
+  status          UniversalQueueTicketStatus @default(WAITING)
+  calledAt        DateTime?
+  lastCalledAt    DateTime?
+  finishedAt      DateTime?
+  callCount       Int                        @default(0)
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  /// Nome do cliente (quando a senha não é impressa e a chamada é pelo nome)
+  customerName    String?
+  /// Ticket restaurado do bolso tem prioridade de chamada
+  priorityAt      DateTime?
+  company         Company                    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  type            UniversalQueueTicketType   @relation(fields: [typeId], references: [id])
+
+  @@unique([companyId, dateKey, sequence])
+  @@index([companyId, dateKey, status])
+  @@index([companyId, dateKey, serviceId, status, priorityAt])
+  @@index([companyId, createdAt])
+  @@index([companyId, totemId, createdAt])
+  @@index([companyId, lastCalledAt])
+}
+
+/// Contas Mercado Pago das Empresas (OAuth)
+model MercadoPagoAccount {
+  id           String   @id @default(uuid())
+  companyId    String   @unique @map("company_id")
+  accessToken  String   @map("access_token")
+  refreshToken String?  @map("refresh_token")
+  publicKey    String   @map("public_key")
+  collectorId  String   @map("collector_id")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([active])
+  @@index([collectorId], map: "idx_mp_accounts_collector")
+  @@index([companyId], map: "idx_mp_accounts_company")
+  @@index([companyId, active], map: "idx_mp_accounts_company_active", where: raw("(active = true)"))
+  @@map("mercado_pago_accounts")
+}
+
+model IdempotencyKey {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String    @map("company_id")
+  scope          String
+  key            String
+  requestHash    String    @map("request_hash")
+  status         String    @default("processing")
+  responseStatus Int?      @map("response_status")
+  responseBody   Json?     @map("response_body")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([companyId, scope, key])
+  @@index([companyId, scope, key, status])
+  @@index([status, lockedUntil])
+  @@map("idempotency_keys")
+}
+
+model totem_presence {
+  company_id           String
+  totem_id             String    @id
+  slug                 String
+  device_id            String
+  last_seen_at         DateTime  @db.Timestamptz(6)
+  screen_on            Boolean?
+  active_campaign_id   String?
+  active_campaign_name String?
+  active_media_url     String?
+  active_media_type    String?
+  segment              String?
+  app_version          String?
+  last_payload_hash    String?
+  created_at           DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime  @default(now()) @db.Timestamptz(6)
+  last_tick_at         DateTime? @db.Timestamptz(6)
+
+  @@index([company_id, last_seen_at], map: "totem_presence_company_last_seen_idx")
+}
+
+model totem_media_events {
+  id            BigInt   @id @default(autoincrement())
+  company_id    String
+  totem_id      String
+  at            DateTime @db.Timestamptz(6)
+  kind          String
+  payload_hash  String?
+  tick_seconds  Int?
+  campaign_id   String?
+  campaign_name String?
+  media_url     String?
+  media_type    String?
+  screen_on     Boolean?
+  audio_enabled Boolean?
+  audio_volume  Float?
+  segment       String?
+  app_version   String?
+
+  @@index([company_id, at], map: "totem_media_events_company_at_idx")
+  @@index([totem_id, at], map: "totem_media_events_totem_at_idx")
+}
+
+model totem_device_refresh_tokens {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id      String
+  totem_id        String
+  slug            String
+  device_id       String
+  jti             String    @unique(map: "ux_totem_device_refresh_tokens_jti")
+  issued_at       DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at      DateTime  @db.Timestamptz(6)
+  revoked_at      DateTime? @db.Timestamptz(6)
+  replaced_by_jti String?
+  last_used_at    DateTime? @db.Timestamptz(6)
+
+  @@index([company_id, device_id], map: "idx_totem_device_refresh_tokens_company_device")
+  @@index([expires_at(sort: Desc)], map: "idx_totem_device_refresh_tokens_expires_at")
+}
+
+model mp_webhooks {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_type    String
+  event_action  String?
+  mp_payment_id String?
+  raw_payload   Json?
+  processed     Boolean   @default(false)
+  processed_at  DateTime? @db.Timestamptz(6)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([created_at(sort: Desc)], map: "idx_mp_webhooks_created_at")
+  @@index([mp_payment_id], map: "idx_mp_webhooks_mp_payment_id")
+  @@index([processed], map: "idx_mp_webhooks_processed")
+}
+
+model mp_oauth_logs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id    String
+  account_id    String?
+  action        String
+  success       Boolean  @default(true)
+  error_message String?
+  ip_address    String?
+  user_agent    String?
+  request_data  Json?
+  response_data Json?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([account_id], map: "idx_mp_oauth_logs_account")
+  @@index([company_id], map: "idx_mp_oauth_logs_company")
+  @@index([created_at(sort: Desc)], map: "idx_mp_oauth_logs_created_at")
+}
+
+model mercado_pago_account_payments {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id    String
+  account_id    String
+  order_id      String?
+  mp_payment_id String
+  amount        Decimal  @default(0) @db.Decimal(12, 2)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([company_id, mp_payment_id], map: "uq_mp_payments_company_payment_id")
+  @@index([account_id], map: "idx_mp_acc_payments_account")
+  @@index([company_id], map: "idx_mp_acc_payments_company")
+  @@index([mp_payment_id], map: "idx_mp_acc_payments_mp_id")
+}
+
+model SuperAdmin {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  email     String    @unique
+  password  String
+  active    Boolean   @default(true)
+  scope     String    @default("full")
+  createdAt DateTime  @default(now())
+  lastLogin DateTime?
+}
+
+model Plan {
+  id            String       @id @default(dbgenerated("gen_random_uuid()"))
+  name          String
+  monthlyPrice  Decimal      @db.Decimal(10, 2)
+  annualPrice   Decimal?     @db.Decimal(10, 2)
+  userLimit     Int?
+  branchLimit   Int?
+  modules       Json?
+  visible       Boolean      @default(true)
+  active        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now()) @updatedAt
+  segment       String       @default("obras")
+  validity      PlanValidity @default(MONTHLY)
+  validityPrice Decimal?     @db.Decimal(10, 2)
+  companies     Company[]
+
+  @@index([active])
+  @@index([visible])
+  @@index([segment])
+  @@index([segment, validity])
+}
+
+model SaasCoupon {
+  id             String                 @id @default(dbgenerated("gen_random_uuid()"))
+  code           String                 @unique(map: "saas_coupons_code_uq")
+  kind           String                 @default("PERCENT")
+  percent        Int
+  /// Restringe para qual validade do plano o cupom vale (null = qualquer).
+  appliesTo      PlanValidity?          @map("applies_to")
+  maxRedemptions Int?
+  active         Boolean                @default(true)
+  startsAt       DateTime?              @map("starts_at")
+  endsAt         DateTime?              @map("ends_at")
+  metadata       Json?
+  createdAt      DateTime               @default(now()) @map("created_at")
+  updatedAt      DateTime               @default(now()) @updatedAt @map("updated_at")
+  redemptions    SaasCouponRedemption[]
+
+  @@index([active])
+  @@index([appliesTo])
+  @@map("saas_coupons")
+}
+
+model SaasCouponRedemption {
+  id                    String     @id @default(dbgenerated("gen_random_uuid()"))
+  couponId              String     @map("coupon_id")
+  companyId             String     @map("company_id")
+  /// reserved | consumed | cancelled
+  status                String     @default("reserved")
+  reservedAt            DateTime   @default(now()) @map("reserved_at")
+  consumedAt            DateTime?  @map("consumed_at")
+  consumedTransactionId String?    @map("consumed_transaction_id")
+  metadata              Json?
+  company               Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  coupon                SaasCoupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, companyId], map: "saas_coupon_redemptions_coupon_company_uq")
+  @@index([companyId, reservedAt], map: "saas_coupon_redemptions_company_reserved_idx")
+  @@index([couponId, reservedAt], map: "saas_coupon_redemptions_coupon_reserved_idx")
+  @@map("saas_coupon_redemptions")
+}
+
+/// Armazenamento chave/valor por empresa (groq_settings, smtp_settings, r2_settings, etc.)
+model CompanySetting {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId   String    @map("company_id")
+  settingKey  String    @map("setting_key") @db.VarChar(100)
+  configValue Json      @default("{}") @map("config_value")
+  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@unique([companyId, settingKey])
+  @@index([companyId])
+  @@index([settingKey])
+  @@index([configValue], map: "idx_company_settings_value", type: Gin)
+  @@map("company_settings")
+}
+
+/// Configuração global da plataforma (ai_settings, mercado_pago_split, module_login_branding...)
+model global_config {
+  id         String   @id @default(dbgenerated("gen_random_uuid()"))
+  key        String   @unique
+  value      String?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+}
+
+model payment_transactions {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id             String
+  transaction_id         String
+  provider               String
+  payment_type           String
+  amount                 Decimal  @db.Decimal(10, 2)
+  fee                    Decimal? @db.Decimal(10, 2)
+  status                 String
+  payment_id             String?
+  gateway_transaction_id String?
+  customer_name          String?
+  customer_email         String?
+  customer_phone         String?
+  customer_document      String?
+  metadata               Json?
+  raw_response           Json?
+  created_at             DateTime @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([company_id, transaction_id, provider], map: "ux_payment_transactions_company_transaction_provider")
+  @@unique([provider, payment_id], map: "ux_payment_transactions_provider_payment_id")
+  @@index([company_id, created_at(sort: Desc)], map: "idx_payment_transactions_company_created_at")
+  @@index([company_id, status], map: "idx_payment_transactions_company_status")
+}
+
+model mp_webhook_events {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider           String
+  mp_payment_id      String
+  company_id         String?
+  external_reference String?
+  status             String?
+  payload            Json?
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([provider, mp_payment_id], map: "ux_mp_webhook_events_provider_payment")
+  @@index([company_id], map: "idx_mp_webhook_events_company")
+  @@index([created_at(sort: Desc)], map: "idx_mp_webhook_events_created_at")
+}
+
+model password_reset_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String
+  token_hash String    @unique(map: "ux_password_reset_tokens_token_hash")
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  request_ip String?
+  user_agent String?
+
+  @@index([user_id, expires_at(sort: Desc)], map: "idx_password_reset_tokens_active", where: raw("(used_at IS NULL)"))
+  @@index([expires_at(sort: Desc)], map: "idx_password_reset_tokens_expires")
+  @@index([user_id], map: "idx_password_reset_tokens_user_id")
+}
+
+model auth_refresh_tokens {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token_hash             String    @unique
+  token_payload          Json      @default("{}")
+  user_id                String?
+  company_id             String?
+  role                   String?
+  module                 String?
+  expires_at             DateTime  @db.Timestamptz(6)
+  revoked_at             DateTime? @db.Timestamptz(6)
+  replaced_by_token_hash String?
+  last_used_at           DateTime? @db.Timestamptz(6)
+  created_at             DateTime  @default(now()) @db.Timestamptz(6)
+  request_ip             String?
+  user_agent             String?
+
+  @@index([user_id], map: "idx_auth_refresh_tokens_user_id")
+  @@index([company_id], map: "idx_auth_refresh_tokens_company_id")
+  @@index([expires_at(sort: Desc)], map: "idx_auth_refresh_tokens_expires_at")
+  @@index([expires_at(sort: Desc)], map: "idx_auth_refresh_tokens_active", where: raw("(revoked_at IS NULL)"))
+}
+
+/// Dedupe de mensagens do WhatsApp (entrada/saída).
+model WhatsAppMessageDedupe {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId   String   @map("company_id")
+  direction   String
+  provider    String   @default("baileys")
+  messageId   String   @map("message_id")
+  remoteJid   String?  @map("remote_jid")
+  payloadHash String?  @map("payload_hash")
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+  meta        Json     @default("{}")
+
+  @@unique([companyId, direction, provider, messageId])
+  @@index([companyId, processedAt])
+  @@map("whatsapp_message_dedupe")
+}
+
+/// WhatsApp: fila de saída por empresa (anti-banimento, sobrevive a reinício/queda)
+model WhatsAppOutboxMessage {
+  id                String    @id @default(dbgenerated("gen_random_uuid()"))
+  companyId         String
+  toPhone           String
+  text              String
+  /// 0 operacional imediata | 1 automação operacional | 2 promocional
+  priority          Int
+  kind              String
+  /// PENDING | SENDING | SENT | FAILED | CANCELLED | EXPIRED
+  status            String    @default("PENDING")
+  notBefore         DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt         DateTime? @db.Timestamptz(6)
+  /// Único por empresa entre mensagens não canceladas (índice parcial)
+  dedupeKey         String?
+  attempts          Int       @default(0)
+  lastError         String?
+  sentAt            DateTime? @db.Timestamptz(6)
+  providerMessageId String?
+  metadata          Json?
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  company           Company   @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([companyId, dedupeKey], map: "WhatsAppOutboxMessage_companyId_dedupeKey_active_key", where: raw("(\"dedupeKey\" IS NOT NULL AND status <> 'CANCELLED')"))
+  @@index([companyId, status, priority, notBefore])
+  @@index([companyId, toPhone, priority, createdAt])
+  @@index([status, updatedAt])
+}
+
+/// WhatsApp: clientes que pediram para não receber mensagens promocionais
+model WhatsAppOptOut {
+  id        String   @id @default(dbgenerated("gen_random_uuid()"))
+  companyId String
+  phone     String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([companyId, phone])
+}
+
+/// Contas R2 para Roteamento Multi-Account
+model R2Account {
+  id                    String   @id @default(uuid())
+  name                  String
+  accountId             String   @map("account_id")
+  accessKeyId           String   @map("access_key_id")
+  secretAccessKey       String   @map("secret_access_key")
+  bucket                String
+  publicBaseUrl         String?  @map("public_base_url")
+  endpoint              String?
+  active                Boolean  @default(true)
+  usageCount            Int      @default(0) @map("usage_count")
+  maxUsage              Int?     @map("max_usage")
+  priority              Int      @default(0)
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+  max_storage_gb        Int?
+  current_storage_bytes BigInt?  @default(0)
+
+  @@index([active])
+  @@index([priority, usageCount])
+  @@index([active], map: "idx_r2_accounts_active")
+  @@index([priority, usageCount], map: "idx_r2_accounts_priority")
+  @@map("r2_accounts")
+}
+
+/// Auditoria de criação/remoção de totens
+model totem_lifecycle_events {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String
+  totem_id   String
+  kind       String
+  at         DateTime @default(now()) @db.Timestamptz(6)
+  user_id    String?
+  user_name  String?
+  role       String?
+  request_ip String?
+  payload    Json?
+
+  @@index([company_id, at(sort: Desc)], map: "idx_totem_lifecycle_events_company_at")
+  @@index([company_id, kind, at(sort: Desc)], map: "idx_totem_lifecycle_events_company_kind_at")
+  @@index([totem_id, at(sort: Desc)], map: "idx_totem_lifecycle_events_totem_at")
+}
+
+/// Dados institucionais e visuais da empresa (nome, logo, contatos, cores do painel)
+model CompanyInfo {
+  id                String   @id @default(uuid())
+  companyId         String   @unique
+  titulo            String
+  descricao         String
+  endereco          String?
+  telefone          String?
+  email             String?
+  site              String?
+  redesSociais      Json?
+  fotos             Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  cep               String?
+  cidade            String?
+  cnpj              String?
+  corDestaque       String?  @default("#ec4899")
+  corPrimaria       String?  @default("#6366f1")
+  corSecundaria     String?  @default("#8b5cf6")
+  emailNotificacoes Boolean? @default(true)
+  estado            String?
+  googleCalendarId  String?
+  logo              String?
+  nome              String?
+  panelTheme        String?
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("company_info")
+}
+

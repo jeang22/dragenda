@@ -1,0 +1,3 @@
+
+
+export const BOOKING_SERIALIZABLE_MAX_ATTEMPTS = 8;

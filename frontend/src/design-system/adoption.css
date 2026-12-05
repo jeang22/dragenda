@@ -1,0 +1,179 @@
+@import './palette.generated.css';
+
+/* Adaptação do kit ao app existente. Valores visuais vêm dos tokens canônicos. */
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) {
+  --page: var(--bg-canvas);
+  --sb-bg: var(--bg-surface);
+  --sb-text: var(--fg-1);
+  --sb-muted: var(--fg-2);
+  --sb-hover: var(--bg-hover);
+  --sb-active-bg: var(--bg-inverse);
+  --sb-active-border: transparent;
+  --sb-marker: var(--fg-inverse);
+  --sb-border: var(--border-1);
+  --panel-page-bg: var(--bg-canvas);
+  --panel-header-bg: var(--bg-surface);
+  --panel-text-color: var(--fg-1);
+  --panel-surface-bg: var(--bg-surface);
+  --panel-surface-hover-bg: var(--bg-hover);
+  --panel-surface-border: var(--border-1);
+  --panel-surface-muted-bg: var(--bg-subtle);
+  --panel-input-bg: var(--bg-surface);
+  --panel-input-border: var(--border-1);
+  --panel-text-muted: var(--fg-2);
+  --panel-text-subtle: var(--fg-3);
+  --primary-color: var(--bg-brand);
+  --secondary-color: var(--bg-brand-hover);
+  --accent-color: var(--blue-500);
+  font-family: var(--font-sans);
+}
+
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark {
+  --bg-canvas: var(--neutral-950);
+  --bg-surface: var(--neutral-900);
+  --bg-subtle: var(--neutral-800);
+  --bg-muted: var(--neutral-800);
+  --bg-hover: var(--neutral-800);
+  --bg-inverse: var(--blue-600);
+  --fg-1: var(--neutral-25);
+  --fg-2: var(--neutral-300);
+  --fg-3: var(--neutral-400);
+  --fg-brand: var(--blue-300);
+  --fg-link: var(--blue-300);
+  --fg-link-hover: var(--blue-200);
+  --border-1: var(--neutral-700);
+  --border-2: var(--neutral-600);
+}
+
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(h1, h2) {
+  font-weight: var(--weight-semibold) !important;
+  letter-spacing: var(--tracking-tight);
+}
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(.rounded-3xl, .rounded-2xl, .rounded-\[1\.25rem\]) { border-radius: var(--radius-card) !important; }
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) .rounded-xl { border-radius: var(--radius-lg) !important; }
+.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(section, div).bg-white.rounded-xl.border {
+  border-color: transparent;
+  border-radius: var(--radius-card) !important;
+}
+.dragenda-design-system .ui-btn { border-radius: var(--radius-full); }
+.dragenda-design-system .ui-field { border-radius: var(--radius-control); }
+.dragenda-design-system a:is(.text-white, .text-brand-on, .ui-btn-primary) { color: var(--neutral-0); }
+.dragenda-design-system .do-nav-item.is-active > svg { color: var(--fg-inverse); }
+
+.dragenda-design-system.auth-shell {
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--bg-canvas);
+  color: var(--fg-1);
+}
+.auth-layout { display: grid; grid-template-columns: 1fr; padding: var(--space-4); gap: var(--space-4); }
+.auth-form-panel { display: flex; align-items: center; justify-content: center; padding: var(--space-8); border-radius: var(--radius-2xl); background: var(--bg-surface); }
+.auth-form-content { width: 100%; max-width: 380px; }
+.auth-brand { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+.auth-brand img { height: 36px; width: auto; max-width: 160px; object-fit: contain; }
+.auth-intro { margin: var(--space-10) 0 var(--space-8); }
+.auth-intro h1 { font: var(--type-page-title); color: var(--fg-1); }
+.auth-intro p { margin-top: var(--space-2); color: var(--fg-2); font-size: var(--text-body); line-height: var(--leading-body); }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-5); }
+.auth-password-label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-1-5); font-size: var(--text-caption); color: var(--fg-2); }
+.auth-form-footer { margin-top: var(--space-8); font-size: var(--text-body-sm); color: var(--fg-2); }
+.auth-showcase { display: none; border-radius: var(--radius-2xl); background: var(--neutral-900); color: var(--neutral-0); padding: var(--space-12); align-items: center; justify-content: center; }
+.auth-showcase-content { width: 100%; max-width: 520px; }
+.auth-showcase h2 { font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: var(--tracking-tight); }
+.auth-showcase p { margin-top: var(--space-4); color: var(--neutral-300); line-height: var(--leading-body-lg); }
+.auth-feature-list { display: grid; gap: var(--space-5); margin-top: var(--space-10); }
+.auth-feature { display: flex; align-items: center; gap: var(--space-4); }
+.auth-feature > span:first-child { display: flex; align-items: center; justify-content: center; height: var(--control-lg); width: var(--control-lg); border-radius: var(--radius-full); background: var(--neutral-800); color: var(--sky-400); flex-shrink: 0; }
+.auth-feature strong { display: block; font-size: var(--text-body); font-weight: var(--weight-medium); }
+.auth-feature small { display: block; margin-top: var(--space-1); color: var(--neutral-300); font-size: var(--text-caption); }
+.auth-media { margin-top: var(--space-8); overflow: hidden; border-radius: var(--radius-card); }
+
+.agenda-shell .agenda-sidebar { border: 0; background: var(--sb-bg); }
+.agenda-shell .do-topbar { background: var(--panel-header-bg); }
+.agenda-shell .agenda-sidebar-brand { padding: var(--space-5); min-height: 80px; }
+.agenda-shell .agenda-sidebar .do-nav-item { height: var(--control-md); border-radius: var(--radius-md); font-weight: var(--weight-regular); }
+.agenda-shell .agenda-sidebar .do-nav-item.is-active { font-weight: var(--weight-medium); }
+.agenda-shell .agenda-sidebar-section { font-family: var(--font-mono); font-size: var(--text-micro); color: var(--fg-2); padding: var(--space-1) var(--space-3); }
+.agenda-shell .agenda-mobile-header { margin: var(--space-3) var(--space-3) 0; width: auto; background: var(--bg-surface); border: 0; border-radius: var(--radius-lg); }
+.agenda-shell .agenda-bottomnav { background: var(--bg-surface); border-color: var(--border-1); }
+.agenda-shell .agenda-bottomnav [aria-current='page'] { position: relative; }
+.agenda-shell .agenda-bottomnav [aria-current='page']::before { content: ''; position: absolute; top: 0; height: 3px; width: 28px; border-radius: var(--radius-full); background: var(--bg-brand); }
+.agenda-shell .agenda-main { scroll-padding-top: var(--space-6); }
+.agenda-shell .agenda-mobile-header button { min-width: var(--touch-min); min-height: var(--touch-min); }
+.dashboard-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.dashboard-kpis .do-kpi--highlight { background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); }
+.dashboard-kpis .do-kpi--highlight .do-kpi__label { color: var(--neutral-0); }
+
+@media (min-width: 768px) {
+  .agenda-shell .agenda-sidebar { width: var(--sidebar-w); left: var(--shell-gap); top: var(--shell-gap); bottom: var(--shell-gap); border-radius: var(--radius-card); }
+  .agenda-shell .agenda-shell-content { padding-left: calc(var(--sidebar-w) + var(--shell-gap) * 2); padding-right: var(--shell-gap); padding-top: var(--shell-gap); }
+  .agenda-shell .agenda-main { padding: var(--space-8) var(--space-4); }
+}
+@media (min-width: 1024px) {
+  .auth-layout { grid-template-columns: minmax(420px, 0.9fr) minmax(0, 1.1fr); min-height: 100dvh; padding: var(--space-5); gap: var(--space-5); }
+  .auth-form-panel { padding: var(--space-12); }
+  .auth-showcase { display: flex; }
+  .dashboard-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .agenda-shell .agenda-sidebar { width: var(--sidebar-w-rail); }
+  .agenda-shell .agenda-shell-content { padding-left: calc(var(--sidebar-w-rail) + var(--shell-gap) * 2); }
+  .agenda-shell .agenda-sidebar-brand { justify-content: center; padding: var(--space-4); }
+  .agenda-shell .agenda-sidebar :is(.agenda-brand-name, .agenda-nav-label, .agenda-sidebar-account, .agenda-sidebar-section, .agenda-logout-label) { display: none; }
+  .agenda-shell .agenda-sidebar .do-nav-item { justify-content: center; padding: 0; width: var(--touch-min); height: var(--touch-min); margin-inline: auto; }
+  .agenda-shell .agenda-sidebar > div:last-child { flex-direction: column; }
+}
+@media (max-width: 767px) {
+  .agenda-shell .do-nav-item { min-height: var(--touch-min); }
+  .auth-form-panel { padding: var(--space-8) var(--space-5); min-height: calc(100dvh - var(--space-8)); }
+  .auth-intro { margin-top: var(--space-8); }
+  .dashboard-kpis .do-kpi { padding: var(--space-4); }
+  .dashboard-kpis .do-kpi__value { font-size: var(--text-kpi-sm); }
+}
+
+/* ── Páginas do painel ainda não migradas para componentes do kit ──
+   Mapeia os padrões Tailwind recorrentes (wrapper, título, card, botão, campo, tabela)
+   para os tokens do design system. Escopo: só dentro do shell do painel. */
+.agenda-shell .agenda-main :is(div, section).bg-slate-50\/50,
+.agenda-shell .agenda-main :is(div, section).bg-slate-50.min-h-screen { background: transparent; }
+
+.agenda-shell .agenda-main h1 {
+  font: var(--type-page-title);
+  color: var(--fg-1);
+  letter-spacing: var(--tracking-tight);
+}
+.agenda-shell .agenda-main :is(h2, h3).font-bold,
+.agenda-shell .agenda-main :is(h2, h3).font-semibold { font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tight); }
+
+/* Cards */
+.agenda-shell .agenda-main :is(div, section, article).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl, .sm\:rounded-3xl).border {
+  border-color: transparent;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Botões */
+.agenda-shell .agenda-main button:is(.bg-slate-900, .bg-indigo-600):not(.rounded-full) { border-radius: var(--radius-full) !important; box-shadow: none; }
+.agenda-shell .agenda-main button.bg-white.border:not(.rounded-full):is(.rounded-xl, .rounded-lg) { border-radius: var(--radius-full) !important; border-color: var(--border-1); }
+
+/* Campos */
+.agenda-shell .agenda-main :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']).rounded-xl,
+.agenda-shell .agenda-main :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']).rounded-lg {
+  border-radius: var(--radius-control) !important;
+  border-color: var(--border-1);
+  background: var(--bg-surface);
+}
+.agenda-shell .agenda-main :is(input, select, textarea):focus { box-shadow: var(--ring-focus); border-color: var(--border-focus); outline: none; }
+
+/* Tabelas */
+.agenda-shell .agenda-main table { border-collapse: separate; border-spacing: 0; }
+.agenda-shell .agenda-main thead :is(th, td) {
+  font: var(--type-label);
+  color: var(--fg-2);
+  background: var(--bg-subtle);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.agenda-shell .agenda-main tbody td { border-bottom: 1px solid var(--border-1); font-size: var(--text-body-sm); }
+.agenda-shell .agenda-main tbody tr:last-child td { border-bottom: 0; }
+.agenda-shell .agenda-main tbody tr:hover { background: var(--bg-subtle); }

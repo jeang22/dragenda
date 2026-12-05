@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <meta name="theme-color" content="#111827" />
+    <link rel="manifest" href="/manifest-dragenda.json" />
+    <link rel="icon" href="/pwa/dragenda-192.png" />
+    <link rel="shortcut icon" href="/pwa/dragenda-192.png" />
+    <link rel="apple-touch-icon" href="/pwa/dragenda-512.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="DRAgenda" />
+
+    <title>DRAgenda</title>
+    <meta name="description" content="DRAgenda: agenda online, clientes, equipe, WhatsApp e site de reservas em um só lugar." />
+
+    <script>
+      (function () {
+        try {
+          var isStandalone = false;
+          if (window.matchMedia) {
+            isStandalone =
+              window.matchMedia('(display-mode: standalone)').matches ||
+              window.matchMedia('(display-mode: fullscreen)').matches ||
+              window.matchMedia('(display-mode: minimal-ui)').matches;
+          }
+          isStandalone = isStandalone || window.navigator.standalone === true;
+
+          var path = window.location.pathname;
+          if (isStandalone && (path === '/painel/' || path === '/painel/index.html')) {
+            window.location.replace('/painel');
+          }
+        } catch (e) {
+          // ignore
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-gray-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
