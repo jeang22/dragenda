@@ -951,6 +951,9 @@ export class WhatsAppManager {
         auth: state,
         printQRInTerminal: false,
         syncFullHistory: false,
+        // Memória: o sistema não usa histórico, status nem canais.
+        shouldSyncHistoryMessage: () => false,
+        shouldIgnoreJid: (jid: string) => jid === 'status@broadcast' || !!jid?.endsWith('@newsletter'),
         keepAliveIntervalMs: this.getKeepAliveIntervalMs(),
         markOnlineOnConnect: this.getMarkOnlineOnConnect(),
         // Needed so we can observe ack/receipt updates for messages we send.

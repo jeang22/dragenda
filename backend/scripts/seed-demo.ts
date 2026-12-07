@@ -96,6 +96,11 @@ async function main() {
   const ids = demoBookings.map((b) => b.id);
   await prisma.agendaAttendance.deleteMany({ where: { companyId, bookingId: { in: ids } } });
   await prisma.agendaTotemBooking.deleteMany({ where: { id: { in: ids } } });
+  // Movimentações, reservas e ajustes referenciam o produto (onDelete: Restrict): saem antes dele.
+  const demoProductIds = (await prisma.stockProduct.findMany({ where: { companyId, legacyId: { startsWith: 'demo-' } }, select: { id: true } })).map((p) => p.id);
+  await prisma.stockMovement.deleteMany({ where: { productId: { in: demoProductIds } } });
+  await prisma.stockReservation.deleteMany({ where: { productId: { in: demoProductIds } } });
+  await prisma.stockAdjustment.deleteMany({ where: { productId: { in: demoProductIds } } });
   await prisma.stockProduct.deleteMany({ where: { companyId, legacyId: { startsWith: 'demo-' } } });
   await prisma.barberService.deleteMany({ where: { companyId, legacyId: { startsWith: 'demo-' } } });
   await prisma.barberProfessional.deleteMany({ where: { companyId, legacyId: { startsWith: 'demo-' } } });
