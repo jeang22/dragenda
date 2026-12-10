@@ -1112,6 +1112,45 @@ model AiUsage {
   @@map("ai_usage")
 }
 
+/// Orçamento sob demanda (tatuagem): triagem do bot, valores do dono, sinal e sessões.
+model AgendaQuote {
+  id                String    @id @default(dbgenerated("gen_random_uuid()"))
+  companyId         String
+  conversationId    String?
+  phoneNorm         String
+  customerName      String?
+  /// ver agendaQuotes.status.ts
+  status            String    @default("coletando")
+  description       String?
+  sizeCm            Int?
+  bodyPart          String?
+  firstTattoo       Boolean?
+  notes             Json      @default("[]")
+  references        Json      @default("[]")
+  professionalKey   String?
+  totalPriceCents   Int?
+  sessions          Int?
+  sessionMinutes    Int?
+  depositCents      Int?
+  messageToCustomer String?
+  sentAt            DateTime? @db.Timestamptz(6)
+  history           Json      @default("[]")
+  /// none | manual | auto
+  depositMode       String?
+  /// pendente | pago | expirado | liberado
+  depositStatus     String?
+  depositPaidAt     DateTime? @db.Timestamptz(6)
+  depositPaymentId  String?
+  depositProof      Json?
+  bookingIds        Json      @default("[]")
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([companyId, phoneNorm, status])
+  @@index([companyId, updatedAt])
+  @@map("agenda_quotes")
+}
+
 model global_config {
   id         String   @id @default(dbgenerated("gen_random_uuid()"))
   key        String   @unique

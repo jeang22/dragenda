@@ -1,0 +1,72 @@
+import type { AgendaQuote, Prisma } from '@prisma/client';
+import { prisma } from '../../infra/prisma';
+import { normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
+import { OPEN_STATUSES } from './agendaQuotes.status';
+
+export type QuoteReference = { key: string; mime: string; at: string };
+export type QuoteNote = { at: string; text: string };
+
+function asArray<T>(raw: unknown): T[] {
+  return Array.isArray(raw) ? (raw as T[]) : [];
+}
+
+export function quoteReferences(q: Pick<AgendaQuote, 'references'>): QuoteReference[] {
+  return asArray<QuoteReference>(q.references);
+}
+
+export function quoteNotes(q: Pick<AgendaQuote, 'notes'>): QuoteNote[] {
+  return asArray<QuoteNote>(q.notes);
+}
+
+export function quoteBookingIds(q: Pick<AgendaQuote, 'bookingIds'>): string[] {
+  return asArray<string>(q.bookingIds).map(String);
+}
+
+export async function getOpenQuote(companyId: string, phone: string): Promise<AgendaQuote | null> {
+  return prisma.agendaQuote.findFirst({
+    where: { companyId, phoneNorm: normalizePhone(phone), status: { in: OPEN_STATUSES } },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function getLatestQuoteForPhone(companyId: string, phone: string): Promise<AgendaQuote | null> {
+  return prisma.agendaQuote.findFirst({
+    where: { companyId, phoneNorm: normalizePhone(phone) },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function getQuoteById(companyId: string, id: string): Promise<AgendaQuote | null> {
+  return prisma.agendaQuote.findFirst({ where: { companyId, id } });
+}
+
+export async function createQuote(params: { companyId: string; phone: string; conversationId?: string | null; customerName?: string | null }): Promise<AgendaQuote> {
+  return prisma.agendaQuote.create({
+    data: {
+      companyId: params.companyId,
+      phoneNorm: normalizePhone(params.phone),
+      conversationId: params.conversationId ?? null,
+      customerName: params.customerName ?? null,
+    },
+  });
+}
+
+export async function updateQuote(companyId: string, id: string, patch: Prisma.AgendaQuoteUpdateInput): Promise<AgendaQuote> {
+  const res = await prisma.agendaQuote.updateMany({ where: { companyId, id }, data: patch as Prisma.AgendaQuoteUpdateManyMutationInput });
+  if (!res.count) throw new Error('Orçamento não encontrado.');
+  return (await getQuoteById(companyId, id))!;
+}
+
+export async function appendQuoteNote(companyId: string, id: string, text: string): Promise<AgendaQuote> {
+  const q = await getQuoteById(companyId, id);
+  if (!q) throw new Error('Orçamento não encontrado.');
+  const notes = [...quoteNotes(q), { at: new Date().toISOString(), text: String(text).slice(0, 2000) }];
+  return updateQuote(companyId, id, { notes });
+}
+
+export async function appendQuoteReference(companyId: string, id: string, ref: { key: string; mime: string }): Promise<AgendaQuote> {
+  const q = await getQuoteById(companyId, id);
+  if (!q) throw new Error('Orçamento não encontrado.');
+  const references = [...quoteReferences(q), { ...ref, at: new Date().toISOString() }];
+  return updateQuote(companyId, id, { references });
+}
