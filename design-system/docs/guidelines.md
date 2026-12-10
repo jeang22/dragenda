@@ -40,4 +40,4 @@ Lucide (v0.460, ISC), outline, stroke 1.75, `currentColor`. 116 SVGs copied to `
 Intentional additions (not in the reference): Icon (Lucide wrapper), BottomNav (mobile requirement), ToastRegion (positioning).
 
 
-Integração, comandos e referências: veja [README.md](../README.md). A marca DrObras é preservada como procedência; não substitui a marca ou os perfis do DRAgenda.
+Integração, comandos e referências: veja [README.md](../README.md). A marca DrObras é preservada como procedência; não substitui a marca ou os perfis do Studio Time.

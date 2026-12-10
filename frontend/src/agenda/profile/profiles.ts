@@ -1,5 +1,5 @@
 /**
- * Perfis do DRAgenda.
+ * Perfis do Studio Time.
  *
  * O perfil de uma empresa é o `segment` dela no backend (agenda | barbearia | studio).
  * Toda a lógica de agendamento é compartilhada; o perfil só muda:

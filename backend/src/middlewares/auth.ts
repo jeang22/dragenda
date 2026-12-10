@@ -164,7 +164,7 @@ export async function authenticateToken(req: AuthenticatedRequest, res: Response
       const code = reason === 'trial_ended' ? 'TRIAL_ENDED' : 'PAYMENT_REQUIRED';
       const message =
         reason === 'trial_ended'
-          ? 'Seu período de teste acabou. Para continuar usando o DRAgenda, ative um plano.'
+          ? 'Seu período de teste acabou. Para continuar usando o Studio Time, ative um plano.'
           : 'Pagamento necessário para continuar usando o painel.';
 
       return res.status(402).json({

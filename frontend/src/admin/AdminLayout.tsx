@@ -14,7 +14,7 @@ export function AdminLayout() {
     <div className="min-h-screen bg-slate-50">
       <header className="bg-[rgb(var(--surface))] border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center gap-4">
-          <span className="font-semibold text-slate-900">DRAgenda · Admin</span>
+          <span className="font-semibold text-slate-900">Studio Time · Admin</span>
           <nav className="flex gap-1 flex-1" aria-label="Administração">
             {LINKS.map((l) => (
               <NavLink

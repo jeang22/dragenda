@@ -29,7 +29,7 @@ export function AdminLoginPage() {
       <form onSubmit={onSubmit} className="ui-surface w-full max-w-sm p-6 space-y-4 shadow-raised">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Administração</h1>
-          <p className="text-sm text-slate-500">Acesso restrito ao super admin do DRAgenda.</p>
+          <p className="text-sm text-slate-500">Acesso restrito ao super admin do Studio Time.</p>
         </div>
         {error && <div className="ui-alert ui-alert-error" role="alert">{error}</div>}
         <label className="block">

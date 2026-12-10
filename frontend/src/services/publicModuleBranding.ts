@@ -14,9 +14,9 @@ export type ModuleBrandingMap = Record<string, ModuleBrandingItem>;
 
 let cachedPromise: Promise<ModuleBrandingMap> | null = null;
 
-const STORAGE_KEY = 'dragenda:loginBranding:v1';
+const STORAGE_KEY = 'studiotime:loginBranding:v1';
 const STORAGE_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
-export const MODULE_BRANDING_UPDATED_EVENT = 'dragenda:brandingUpdated';
+export const MODULE_BRANDING_UPDATED_EVENT = 'studiotime:brandingUpdated';
 
 function safeParseJson<T>(value: unknown, fallback: T): T {
   if (value === null || value === undefined) return fallback;

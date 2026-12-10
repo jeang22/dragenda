@@ -1,12 +1,12 @@
 /**
  * Persistência da sessão no navegador (localStorage).
- * Um único conjunto de chaves, já que o app atende apenas o DRAgenda.
+ * Um único conjunto de chaves, já que o app atende apenas o Studio Time.
  */
 const KEYS = {
-  session: 'dragenda:session',
-  token: 'dragenda:authToken',
-  refreshToken: 'dragenda:authRefreshToken',
-  user: 'dragenda:user',
+  session: 'studiotime:session',
+  token: 'studiotime:authToken',
+  refreshToken: 'studiotime:authRefreshToken',
+  user: 'studiotime:user',
 } as const;
 
 function read(key: string): string | null {

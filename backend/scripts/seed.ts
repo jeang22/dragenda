@@ -1,5 +1,5 @@
 /**
- * Seed idempotente do DRAgenda (banco novo e vazio).
+ * Seed idempotente do Studio Time (banco novo e vazio).
  *
  *
  * Variáveis opcionais:

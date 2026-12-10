@@ -177,7 +177,7 @@ export async function apiCall<T = unknown>({
                   : 'Acesso bloqueado. Pagamento necessário para continuar.';
 
             const billing = payload?.billing;
-            const ev = new CustomEvent('dragenda:billingBlocked', {
+            const ev = new CustomEvent('studiotime:billingBlocked', {
               detail: { code, message, billing, status },
               cancelable: true,
             });

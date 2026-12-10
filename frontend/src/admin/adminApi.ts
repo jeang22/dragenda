@@ -2,7 +2,7 @@ import axios from 'axios';
 import { API_URL } from '@/services/apiClient';
 
 // Sessão do super admin: separada da sessão das empresas (sem cookies, token próprio).
-export const ADMIN_TOKEN_KEY = 'dragenda:admin';
+export const ADMIN_TOKEN_KEY = 'studiotime:admin';
 
 export const getAdminToken = () => localStorage.getItem(ADMIN_TOKEN_KEY);
 export const setAdminToken = (t: string | null) => (t ? localStorage.setItem(ADMIN_TOKEN_KEY, t) : localStorage.removeItem(ADMIN_TOKEN_KEY));

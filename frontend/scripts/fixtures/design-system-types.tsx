@@ -1,5 +1,5 @@
 import { Button, Input, DataTable, Icon, ToastRegion, Toast } from '../../src/design-system';
-import type { ButtonProps, DataTableColumn, Tone, IconName } from '@dragenda/design-system';
+import type { ButtonProps, DataTableColumn, Tone, IconName } from '@studiotime/design-system';
 
 const icon: IconName = 'calendar';
 const tone: Tone = 'success';

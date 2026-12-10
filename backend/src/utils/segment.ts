@@ -1,5 +1,5 @@
 /**
- * Perfis do DRAgenda. O perfil de uma empresa é o próprio `Company.segment`:
+ * Perfis do Studio Time. O perfil de uma empresa é o próprio `Company.segment`:
  *  - agenda    → agendamentos genéricos (clínicas, serviços, salões)
  *  - barbearia → perfil Barbearia
  *  - studio    → perfil Studio
@@ -32,5 +32,5 @@ export function isAgendaSegment(value: unknown): boolean {
   return (AGENDA_PROFILES as readonly string[]).includes(normalizeSegment(value));
 }
 
-// Compat com os módulos de agenda/avaliação herdados: aqui os dois significam "é uma empresa do DRAgenda".
+// Compat com os módulos de agenda/avaliação herdados: aqui os dois significam "é uma empresa do Studio Time".
 export const isAgendaOrAvaliacaoSegment = isAgendaSegment;

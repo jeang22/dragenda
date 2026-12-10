@@ -1,7 +1,7 @@
 @import './palette.generated.css';
 
 /* Adaptação do kit ao app existente. Valores visuais vêm dos tokens canônicos. */
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) {
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme) {
   --page: var(--bg-canvas);
   --sb-bg: var(--bg-surface);
   --sb-text: var(--fg-1);
@@ -28,7 +28,7 @@
   font-family: var(--font-sans);
 }
 
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark {
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark {
   --bg-canvas: var(--neutral-950);
   --bg-surface: var(--neutral-900);
   --bg-subtle: var(--neutral-800);
@@ -45,22 +45,22 @@
   --border-2: var(--neutral-600);
 }
 
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(h1, h2) {
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(h1, h2) {
   font-weight: var(--weight-semibold) !important;
   letter-spacing: var(--tracking-tight);
 }
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(.rounded-3xl, .rounded-2xl, .rounded-\[1\.25rem\]) { border-radius: var(--radius-card) !important; }
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) .rounded-xl { border-radius: var(--radius-lg) !important; }
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(section, div).bg-white.rounded-xl.border {
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(.rounded-3xl, .rounded-2xl, .rounded-\[1\.25rem\]) { border-radius: var(--radius-card) !important; }
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme) .rounded-xl { border-radius: var(--radius-lg) !important; }
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme) :is(section, div).bg-white.rounded-xl.border {
   border-color: transparent;
   border-radius: var(--radius-card) !important;
 }
-.dragenda-design-system .ui-btn { border-radius: var(--radius-full); }
-.dragenda-design-system .ui-field { border-radius: var(--radius-control); }
-.dragenda-design-system a:is(.text-white, .text-brand-on, .ui-btn-primary) { color: var(--neutral-0); }
-.dragenda-design-system .do-nav-item.is-active > svg { color: var(--fg-inverse); }
+.studiotime-design-system .ui-btn { border-radius: var(--radius-full); }
+.studiotime-design-system .ui-field { border-radius: var(--radius-control); }
+.studiotime-design-system a:is(.text-white, .text-brand-on, .ui-btn-primary) { color: var(--neutral-0); }
+.studiotime-design-system .do-nav-item.is-active > svg { color: var(--fg-inverse); }
 
-.dragenda-design-system.auth-shell {
+.studiotime-design-system.auth-shell {
   height: 100dvh;
   overflow-y: auto;
   background: var(--bg-canvas);

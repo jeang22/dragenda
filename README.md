@@ -1,4 +1,4 @@
-# DRAgenda
+# Studio Time
 
 Agenda online para negócios de atendimento com hora marcada: **barbearias**, **studios/salões** e **clínicas e consultórios**. Tem site de agendamento para o cliente, painel de gestão, totem de autoatendimento e automações de WhatsApp para trazer o cliente de volta.
 
@@ -33,7 +33,7 @@ Um único produto atende os três perfis. Frontend, backend, schema Prisma e ban
 ## Estrutura
 
 ```
-DRAgenda/
+Studio Time/
 ├── backend/         API Node/Express + Prisma + PostgreSQL
 ├── frontend/        SPA React + Vite + Tailwind (PWA): painel, site público e totem
 ├── design-system/   kit React tipado, tokens, assets e referências visuais offline
@@ -112,7 +112,7 @@ Para investigar quedas de conexão: `node backend/scripts/whatsapp-disconnect-re
 
 ## Design system
 
-O kit visual vive em `design-system/` e é uma dependência local do frontend (`"@dragenda/design-system": "file:../design-system"`). Mantenha `frontend/` e `design-system/` como diretórios irmãos. Em `frontend/`, rode `npm ci`, `npm run ds:build`, `npm run ds:check`, `npm run lint` e `npm run build`. Não importe o reset global do kit na SPA.
+O kit visual vive em `design-system/` e é uma dependência local do frontend (`"@studiotime/design-system": "file:../design-system"`). Mantenha `frontend/` e `design-system/` como diretórios irmãos. Em `frontend/`, rode `npm ci`, `npm run ds:build`, `npm run ds:check`, `npm run lint` e `npm run build`. Não importe o reset global do kit na SPA.
 
 - [Referências visuais offline](design-system/reference/index.html): nove HTMLs que abrem direto no navegador
 - [Relatório de migração](design-system/RELATORIO_MIGRACAO.md) e [relatório da adoção visual](design-system/RELATORIO_ADOCAO_VISUAL.md)

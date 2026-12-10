@@ -1,10 +1,10 @@
 /**
- * Identidade do produto. O DRAgenda atende vários tipos de negócio (perfis);
+ * Identidade do produto. O Studio Time atende vários tipos de negócio (perfis);
  * valores de marca ficam aqui para facilitar ajustes e white-label.
  */
 export const PRODUCT = {
   slug: 'agenda',
-  name: 'DRAgenda',
+  name: 'Studio Time',
   /** Módulo usado no login do backend: POST /api/agenda/auth/login */
   backendModule: 'agenda',
   /** Rota base do painel */

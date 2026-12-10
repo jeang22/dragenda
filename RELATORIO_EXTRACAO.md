@@ -1,16 +1,16 @@
-# DRAgenda: Relatório de extração
+# Studio Time: Relatório de extração
 
 Origem: `S:\projetos` (branch `main`, árvore de trabalho em 2026-10-31). O sistema original **não foi alterado**.
 Mesma abordagem do DRFinance e do DRObras: cópia independente, sem laços com o original nem com os demais projetos.
 
-O DRAgenda reúne três painéis do original, que eram módulos separados com muito código duplicado:
+O Studio Time reúne três painéis do original, que eram módulos separados com muito código duplicado:
 `painel/agenda` (base técnica), `painel/studio` e `painel/barber`. Eles viraram um único produto com **perfis**
 (`agenda`, `studio`, `barbearia`).
 
 ## 1. Estrutura criada
 
 ```
-S:\DR\DRAgenda
+S:\DR\Studio Time
 ├── backend/
 │   ├── prisma/schema.prisma (53 modelos) + 2 migrations (init + integridade)
 │   ├── scripts/ seed.ts, set-global-config.ts
@@ -59,9 +59,9 @@ os arquivos de serviço/API de cada um.
 
 - **Serviços e profissionais:** os painéis `studio` e `agenda` gravavam serviços, profissionais e estoque em chaves
   antigas de `company_settings`, que o backend do original bloqueia com 409 ("agora é relacional"). Só o `barber`
-  usava os endpoints relacionais. No DRAgenda todos os perfis usam os endpoints relacionais (`/api/agenda/services`,
+  usava os endpoints relacionais. No Studio Time todos os perfis usam os endpoints relacionais (`/api/agenda/services`,
   `/professionals`, `/stock/*`). O bloqueio 409 foi mantido para as chaves antigas.
-- **Segmento:** o backend do original já separava segmentos. No DRAgenda `Company.segment` ∈ `agenda`, `barbearia`,
+- **Segmento:** o backend do original já separava segmentos. No Studio Time `Company.segment` ∈ `agenda`, `barbearia`,
   `studio` e os planos são compartilhados (`PLAN_SEGMENT = 'agenda'`).
 - **Totem:** o router único do original (que escolhe a experiência por segmento, com igreja, clínica, varejo, cantina)
   foi reduzido a uma só experiência. Gate de vínculo, tela ociosa, teclado virtual e runtime foram copiados com os
@@ -121,20 +121,20 @@ Navegador (perfil Barbearia)
    para desenvolvimento.
 2. **Totem novo nasce offline.** Comportamento do original: o administrador precisa colocá-lo online na lista de totens
    antes de vincular o aparelho. A tela de criação diz "Salvar e Ativar", o que sugere o contrário.
-3. **Console de SuperAdmin.** O original tem um painel de SuperAdmin amplo. No DRAgenda ficou só o seed do SuperAdmin e
+3. **Console de SuperAdmin.** O original tem um painel de SuperAdmin amplo. No Studio Time ficou só o seed do SuperAdmin e
    o script `config:set`. Decisão sua: criar um mini-admin ou manter por linha de comando.
 4. **Lembretes de WhatsApp.** Com mais de uma empresa ativa é preciso definir `WHATSAPP_AGENDA_COMPANY_ID` para
    o bot responder; os lembretes automáticos seguem o comportamento do original.
 5. **Bug herdado do original:** os painéis `studio` e `agenda` gravavam serviços e profissionais em chaves bloqueadas
-   pelo backend (409). Corrigido no DRAgenda ao usar só os endpoints relacionais. Não foi corrigido no original.
+   pelo backend (409). Corrigido no Studio Time ao usar só os endpoints relacionais. Não foi corrigido no original.
 6. **Resíduos inertes de outros produtos:**
    - `whatsapp.manager.ts` mantém um atalho de envio automático de relatório que só atua em links com `/dr-obras/`;
-     nunca dispara no DRAgenda.
+     nunca dispara no Studio Time.
    - `totem/offline/segmentPrefetch.ts` mantém ramos de pré-carga de outros segmentos (varejo, igreja); nunca são
      acionados porque a sessão do totem é sempre de agenda.
    - `PublicBookingPage` e `AgendaSitePage` ainda têm alguns textos fixos herdados do Studio sem passar pelo perfil
      (por exemplo o exemplo "Escova + Hidratação" em Serviços). Sem efeito funcional.
-7. **Ícones do PWA:** os ícones `dragenda-192.png` e `dragenda-512.png` são cópias do favicon provisório. Trocar pela
+7. **Ícones do PWA:** os ícones `studiotime-192.png` e `studiotime-512.png` são cópias do favicon provisório. Trocar pela
    arte final antes de publicar.
 8. **Peso do bundle:** `PublicBookingPage` e o painel geram chunks grandes (vite avisa acima de 700 kB).
 

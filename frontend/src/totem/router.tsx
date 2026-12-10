@@ -11,7 +11,7 @@ const AgendaReviewScreen = lazy(() => import('@/totem/agenda/screens/ReviewScree
 
 const lazyScreen = (node: React.ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
 
-// Totem de autoatendimento do DRAgenda. Qualquer perfil (agenda, barbearia, studio) usa a mesma experiência.
+// Totem de autoatendimento do Studio Time. Qualquer perfil (agenda, barbearia, studio) usa a mesma experiência.
 export const totemRoutes: RouteObject[] = [
   { path: '/dev/totem/:companyId/:totemSlug', element: <AndroidTotemDevLinkPage /> },
   {

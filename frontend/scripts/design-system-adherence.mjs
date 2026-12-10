@@ -12,7 +12,7 @@ for (const path of readdirSync(new URL('components/', root), { recursive: true }
   }
 }
 
-const isPublicImport = (name) => name === '@dragenda/design-system' || name === '@/design-system';
+const isPublicImport = (name) => name === '@studiotime/design-system' || name === '@/design-system';
 
 export const adherence = {
   meta: { type: 'suggestion', schema: [], messages: { violation: '{{message}}' } },

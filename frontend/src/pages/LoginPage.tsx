@@ -118,7 +118,7 @@ export function LoginPage() {
         </div>
       </main>
 
-      <aside className="auth-showcase" aria-label="Sobre o DRAgenda">
+      <aside className="auth-showcase" aria-label="Sobre o Studio Time">
         <div className="auth-showcase-content">
           <h2>{theme.headline}</h2>
           {theme.description ? <p>{theme.description}</p> : null}

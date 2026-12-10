@@ -13,9 +13,9 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        // O manifesto do app é o /manifest-dragenda.json (linkado no index.html)
+        // O manifesto do app é o /manifest-studiotime.json (linkado no index.html)
         manifest: false,
-        includeAssets: ['favicon.png', 'pwa/dragenda-192.png', 'pwa/dragenda-512.png'],
+        includeAssets: ['favicon.png', 'pwa/studiotime-192.png', 'pwa/studiotime-512.png'],
         workbox: {
           cleanupOutdatedCaches: true,
           clientsClaim: true,
@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
             {
               urlPattern: ({ url }: any) => url?.pathname?.startsWith('/api/'),
               handler: 'NetworkOnly',
-              options: { cacheName: 'dragenda:api-bypass' },
+              options: { cacheName: 'studiotime:api-bypass' },
             },
           ] as any,
         },

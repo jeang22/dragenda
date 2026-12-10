@@ -6,12 +6,12 @@ import { incrementMetric, logJson } from './observability';
 
 declare global {
   // eslint-disable-next-line no-var
-  var __dragendaPrisma: PrismaClient | undefined;
+  var __studiotimePrisma: PrismaClient | undefined;
   // eslint-disable-next-line no-var
-  var __dragendaPgPool: Pool | undefined;
+  var __studiotimePgPool: Pool | undefined;
 }
 
-const pgPool: Pool = global.__dragendaPgPool ??
+const pgPool: Pool = global.__studiotimePgPool ??
   new Pool({
     connectionString: process.env.DATABASE_URL,
     // O adapter do Prisma envia datas sem fuso (horário UTC). Com a sessão em outro fuso o Postgres
@@ -34,7 +34,7 @@ const adapter = new PrismaPg(pgPool);
 const transactionMaxWaitMs = Math.max(1000, Number(process.env.PRISMA_TRANSACTION_MAX_WAIT_MS || 20_000) || 20_000);
 const transactionTimeoutMs = Math.max(1000, Number(process.env.PRISMA_TRANSACTION_TIMEOUT_MS || 20_000) || 20_000);
 
-export const prisma: PrismaClient = global.__dragendaPrisma ??
+export const prisma: PrismaClient = global.__studiotimePrisma ??
   new PrismaClient({
     adapter,
     transactionOptions: {
@@ -101,6 +101,6 @@ if (!prismaAny.__viaObservabilityInstalled) {
 }
 
 if (process.env.NODE_ENV !== 'production') {
-  global.__dragendaPrisma = prisma;
-  global.__dragendaPgPool = pgPool;
+  global.__studiotimePrisma = prisma;
+  global.__studiotimePgPool = pgPool;
 }

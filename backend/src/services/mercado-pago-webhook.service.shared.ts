@@ -2,7 +2,7 @@ import { appLogger } from '../infra/logger';
 import { getDbPool } from '../database';
 
 /**
- * Webhook do Mercado Pago (cobrança SaaS do plano e assinaturas do clube) (DRAgenda).
+ * Webhook do Mercado Pago (cobrança SaaS do plano e assinaturas do clube) (Studio Time).
  * Este produto só recebe pagamentos da assinatura do próprio plano ('saas_plan');
  * os demais fluxos de pagamento do sistema original (varejo, ingressos, doações,
  * clube de assinatura da agenda) não existem aqui.

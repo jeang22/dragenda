@@ -1,6 +1,6 @@
 export type UiMode = 'light' | 'dark';
 
-export const UI_MODE_KEY = 'dragenda:ui-mode';
+export const UI_MODE_KEY = 'studiotime:ui-mode';
 
 /** Modo salvo; sem escolha, segue a preferência do sistema. */
 export function readUiMode(): UiMode {
@@ -19,5 +19,5 @@ export function saveUiMode(mode: UiMode) {
 
 /** Classes de tema para telas fora do painel (login, cadastro, recuperação de senha). */
 export function authThemeClass() {
-  return `agenda-theme dragenda-design-system auth-shell${readUiMode() === 'dark' ? ' ui-dark' : ''}`;
+  return `agenda-theme studiotime-design-system auth-shell${readUiMode() === 'dark' ? ' ui-dark' : ''}`;
 }

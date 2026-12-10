@@ -1,5 +1,5 @@
 /* Gerado por npm run ds:build a partir de design-system/tokens/colors.css. */
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme):not(.ui-dark){
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme):not(.ui-dark){
   --n-50: 243 244 248;
   --b-50: 238 246 255;
   --n-100: 235 237 243;
@@ -24,7 +24,7 @@
   --b-950: 2 44 94;
   --surface: 255 255 255;
 }
-.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark{
+.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark{
   --surface: 20 24 36;
   --b-600: 11 99 199;
   --b-700: 127 192 254;

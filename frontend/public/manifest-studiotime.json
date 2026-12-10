@@ -1,6 +1,6 @@
 {
-  "name": "DRAgenda",
-  "short_name": "DRAgenda",
+  "name": "Studio Time",
+  "short_name": "Studio Time",
   "description": "Agenda, clientes e financeiro para barbearias, studios e prestadores de serviço.",
   "start_url": "/painel",
   "scope": "/",
@@ -8,7 +8,7 @@
   "background_color": "#ffffff",
   "theme_color": "#111827",
   "icons": [
-    { "src": "/pwa/dragenda-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/pwa/dragenda-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/pwa/studiotime-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa/studiotime-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

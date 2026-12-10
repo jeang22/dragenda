@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, Clock, Check } from 'lucide-react';
 
-export function ServiceDetailModal({ modalService, setModalServiceId, ServiceIcon, setModalAddQty, modalAddQty, addServiceItems }: { modalService: import("@/services/publicAgenda").PublicAgendaService; setModalServiceId: React.Dispatch<React.SetStateAction<string>>; ServiceIcon: React.ForwardRefExoticComponent<Omit<import("s:/DR/DRAgenda/frontend/node_modules/lucide-react/dist/lucide-react").LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>>; setModalAddQty: React.Dispatch<React.SetStateAction<number>>; modalAddQty: number; addServiceItems: (service: import("@/services/publicAgenda").PublicAgendaService, qtyRaw: number) => void }) {
+export function ServiceDetailModal({ modalService, setModalServiceId, ServiceIcon, setModalAddQty, modalAddQty, addServiceItems }: { modalService: import("@/services/publicAgenda").PublicAgendaService; setModalServiceId: React.Dispatch<React.SetStateAction<string>>; ServiceIcon: React.ForwardRefExoticComponent<Omit<import("lucide-react").LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>>; setModalAddQty: React.Dispatch<React.SetStateAction<number>>; modalAddQty: number; addServiceItems: (service: import("@/services/publicAgenda").PublicAgendaService, qtyRaw: number) => void }) {
   return (
 <>{modalService && (
         <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-4 sm:p-6">

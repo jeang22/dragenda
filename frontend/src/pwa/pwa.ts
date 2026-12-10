@@ -5,19 +5,19 @@ export type BeforeInstallPromptEvent = Event & {
 
 declare global {
   // eslint-disable-next-line no-var
-  var __dragendaDeferredInstallPrompt: BeforeInstallPromptEvent | null | undefined;
+  var __studiotimeDeferredInstallPrompt: BeforeInstallPromptEvent | null | undefined;
 }
 
 export function getDeferredInstallPrompt(): BeforeInstallPromptEvent | null {
-  return globalThis.__dragendaDeferredInstallPrompt ?? null;
+  return globalThis.__studiotimeDeferredInstallPrompt ?? null;
 }
 
 export function setDeferredInstallPrompt(ev: BeforeInstallPromptEvent | null) {
-  globalThis.__dragendaDeferredInstallPrompt = ev;
+  globalThis.__studiotimeDeferredInstallPrompt = ev;
 }
 
 export function clearDeferredInstallPrompt() {
-  globalThis.__dragendaDeferredInstallPrompt = null;
+  globalThis.__studiotimeDeferredInstallPrompt = null;
 }
 
 export function isRunningAsPwa(): boolean {

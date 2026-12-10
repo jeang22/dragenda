@@ -4,7 +4,7 @@
  * Uso:
  *   npm run config:set -- <chave> '<json>'
  *
- * Chaves usadas pelo DRAgenda:
+ * Chaves usadas pelo Studio Time:
  *   mercado_pago_split   {"access_token":"...","public_key":"..."}   cobrança do plano
  *   ai_settings          {...}                                          IA (Groq) global
  *   module_login_branding {...}                                         branding opcional da tela de login

@@ -1,6 +1,6 @@
 import { AxiosRequestConfig } from 'axios';
 
-export const AUTH_REQUIRED_EVENT = 'dragenda:authRequired';
+export const AUTH_REQUIRED_EVENT = 'studiotime:authRequired';
 export let lastAuthRequiredAt = 0;
 export const AUTH_REQUIRED_THROTTLE_MS = 15_000;
 export function emitAuthRequired(payload: { status?: number; endpoint: string; method?: AxiosRequestConfig['method'] }) {

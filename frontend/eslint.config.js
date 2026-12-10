@@ -19,8 +19,8 @@ export default [
       'quality/max-lines': ['warn', { max: 350 }], // baseline: see report, back to 'error' at 0
       'quality/no-direct-console': ['error', { logger: 'appLogger from src/utils/logger.ts' }],
       'no-restricted-imports': ['warn', { patterns: [{
-        group: ['@dragenda/design-system/components/**', '**/design-system/components/**'],
-        message: 'Importe pela API pública @dragenda/design-system ou @/design-system.',
+        group: ['@studiotime/design-system/components/**', '**/design-system/components/**'],
+        message: 'Importe pela API pública @studiotime/design-system ou @/design-system.',
       }] }],
     },
   },

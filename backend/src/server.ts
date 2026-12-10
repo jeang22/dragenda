@@ -206,7 +206,7 @@ async function bootstrap() {
     }
 
     app.listen(env.port, env.host, () => {
-      appLogger.log(`🚀 DRAgenda backend rodando em http://${env.host}:${env.port}`);
+      appLogger.log(`🚀 Studio Time backend rodando em http://${env.host}:${env.port}`);
     });
 
     // WhatsApp: reconecta sessões de WhatsApp com auth state salvo quando já existe auth state salvo.

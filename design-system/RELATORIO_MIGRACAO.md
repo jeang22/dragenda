@@ -1,6 +1,6 @@
 # Relatório de migração do design system
 
-Data: 05/11/2026. Projeto: DRAgenda. Origem: dump local `design-system-export` do Claude Design, com identidade DrObras.
+Data: 05/11/2026. Projeto: Studio Time. Origem: dump local `design-system-export` do Claude Design, com identidade DrObras.
 
 Este documento registra a triagem e a integração inicial, quando a adoção visual ainda era optativa. Após a correção solicitada, o kit passou a ser aplicado no frontend; o estado atual e as verificações dessa etapa estão em [RELATORIO_ADOCAO_VISUAL.md](RELATORIO_ADOCAO_VISUAL.md). As decisões e limitações abaixo descrevem a primeira etapa.
 
@@ -23,7 +23,7 @@ O [inventário completo](audit/inventory.json) registra cada arquivo individualm
 | 35 módulos JSX + `icon-data.js` versus `_ds_bundle.js` | Os 36 `sourceHashes` do cabeçalho do bundle coincidem com os primeiros 12 caracteres de SHA-256 dos arquivos-fonte. O bundle inicializa sem erros e expõe 40 entradas, incluindo helpers e dados internos. Nenhuma variante ou estado adicional está só no bundle; foram escolhidos os fontes editáveis e suas declarações. Não há evidência de versões distintas nem de uma versão mais recente. |
 | SVGs versus `icon-data.js` | As 116 geometrias coincidem após normalizar espaços, elementos vazios e remover metadados C2PA apenas para comparação. SVGs são assets autônomos; o mapa de markup é necessário ao componente React. Ambos foram mantidos, com os metadados originais dos SVGs intactos. |
 | `drobras-logo.png` versus `drobras-logo-sm.png` versus `drobras-mascot.png` | A inspeção mostra marca completa em duas resoluções e mascote recortado. São variantes de asset para usos distintos; os três foram preservados. |
-| CSS/tipografia DrObras versus DRAgenda | O export usa Geist, tokens globais e reset de `body`, links e foco. O app usa Schibsted Grotesk, Tailwind e temas por perfil. Decisão conservadora: dependência local com CSS de escopo explícito, sem alterar o entrypoint, rotas ou telas existentes. |
+| CSS/tipografia DrObras versus Studio Time | O export usa Geist, tokens globais e reset de `body`, links e foco. O app usa Schibsted Grotesk, Tailwind e temas por perfil. Decisão conservadora: dependência local com CSS de escopo explícito, sem alterar o entrypoint, rotas ou telas existentes. |
 | Guia versus CSS | O guia cita título de card de 16px, enquanto `--type-card-title` aponta para 20px. `Card` usa diretamente `--text-h3` (16px). Foram mantidos os valores e o código efetivo, sem inventar uma unificação visual. |
 | `DESIGN.md` Google Labs/Stitch | Busca por nome sem distinguir maiúsculas em toda a árvore: nenhum encontrado. Tokens CSS preservados como fonte disponível, sem fabricar um documento de origem. |
 | Config `_adherence.oxlintrc.json` | Preservada integralmente em `lint/`. O frontend não possuía linter. Os seletores de aderência foram integrados ao ESLint por adaptador e testados, em vez de apenas renomear o arquivo ou deixar um comando não funcional. |
@@ -35,8 +35,8 @@ O [inventário completo](audit/inventory.json) registra cada arquivo individualm
 
 ## Integração entregue
 
-- Dependência privada local `@dragenda/design-system`, API pública ESM e declarações TypeScript para componentes e tipos auxiliares.
-- Módulo `frontend/src/design-system/index.ts` para importar a API e o CSS contido em `.dragenda-design-system`.
+- Dependência privada local `@studiotime/design-system`, API pública ESM e declarações TypeScript para componentes e tipos auxiliares.
+- Módulo `frontend/src/design-system/index.ts` para importar a API e o CSS contido em `.studiotime-design-system`.
 - Gerador `frontend/scripts/build-design-system.mjs` para CSS com escopo, runtime e nove scripts demonstrativos. Usa os fontes canônicos, sem recuperar código do bundle descartado.
 - Configuração ESLint no frontend, regras originais preservadas e adaptador para o escopo real do produto. Severidade `warn`, sem impor os tokens DrObras aos componentes legados.
 - Licenças OFL/ISC recuperadas dos repositórios oficiais de [Geist](https://github.com/vercel/geist-font/blob/main/OFL.txt) e [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE); avisos de React/ReactDOM incluídos pelo gerador no runtime.

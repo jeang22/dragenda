@@ -1,8 +1,8 @@
 {
-  "name": "dragenda-backend",
+  "name": "studiotime-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "API do DRAgenda (agendamentos para barbearias, estúdios e serviços)",
+  "description": "API do Studio Time (agendamentos para barbearias, estúdios e serviços)",
   "scripts": {
     "dev": "prisma generate && tsx watch src/server.ts",
     "build": "rimraf dist && prisma generate && tsc",

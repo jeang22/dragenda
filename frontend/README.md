@@ -1,4 +1,4 @@
-# DRAgenda: frontend
+# Studio Time: frontend
 
 SPA React 18 + Vite + Tailwind + react-router 7, instalável como PWA. Contém o painel da empresa, o site
 público de agendamento, as páginas de avaliação e o totem de autoatendimento.
@@ -56,8 +56,8 @@ ou use o app Android.
 
 ## Design system local
 
-`@dragenda/design-system` é instalado de `../design-system`, sem publicação externa. Preserve os dois diretórios ao clonar/copiar o projeto. O kit já está aplicado no login, no layout compartilhado do painel e no dashboard, com Geist e tokens canônicos. A nomenclatura por perfil e a marca configurada pela empresa permanecem disponíveis. `main.tsx` carrega o CSS com escopo e `src/design-system/adoption.css` adapta os componentes existentes; `palette.generated.css` deriva a paleta Tailwind dos tokens em `ds:build`.
+`@studiotime/design-system` é instalado de `../design-system`, sem publicação externa. Preserve os dois diretórios ao clonar/copiar o projeto. O kit já está aplicado no login, no layout compartilhado do painel e no dashboard, com Geist e tokens canônicos. A nomenclatura por perfil e a marca configurada pela empresa permanecem disponíveis. `main.tsx` carrega o CSS com escopo e `src/design-system/adoption.css` adapta os componentes existentes; `palette.generated.css` deriva a paleta Tailwind dos tokens em `ds:build`.
 
-Para componentes novos, importe de `@/design-system` e mantenha-os dentro de `className="dragenda-design-system"` (o layout do painel já fornece esse escopo). Veja [o relatório da adoção visual](../design-system/RELATORIO_ADOCAO_VISUAL.md).
+Para componentes novos, importe de `@/design-system` e mantenha-os dentro de `className="studiotime-design-system"` (o layout do painel já fornece esse escopo). Veja [o relatório da adoção visual](../design-system/RELATORIO_ADOCAO_VISUAL.md).
 
 API, diretrizes, regeneração e limites do lint: [design-system/README.md](../design-system/README.md). Para comparação visual, abra [reference/index.html](../design-system/reference/index.html) no navegador, sem servidor nem CDN.

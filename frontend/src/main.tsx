@@ -5,7 +5,7 @@ import { Toaster } from 'sonner';
 import { router } from './router';
 import { AuthProvider } from './contexts/AuthContext';
 import { CookieBanner } from './components/CookieBanner';
-import '@dragenda/design-system/scoped.css';
+import '@studiotime/design-system/scoped.css';
 import './index.css';
 import './design-system/adoption.css';
 

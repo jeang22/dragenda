@@ -305,7 +305,7 @@ function AgendaLayoutInner() {
   } as CSSProperties;
 
   return (
-    <div style={colorStyle} className={`${ui.profile.themeClass} dragenda-design-system agenda-shell${mode === 'dark' ? ' ui-dark' : ''} flex h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-[var(--panel-page-bg)] text-[var(--panel-text-color)] font-sans relative`}>
+    <div style={colorStyle} className={`${ui.profile.themeClass} studiotime-design-system agenda-shell${mode === 'dark' ? ' ui-dark' : ''} flex h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-[var(--panel-page-bg)] text-[var(--panel-text-color)] font-sans relative`}>
 
       {/* Barra lateral (desktop) */}
       <aside className="agenda-sidebar hidden md:flex md:flex-col w-60 fixed inset-y-0 left-0 z-30 bg-[var(--sb-bg)] border-r border-[var(--sb-border)]">

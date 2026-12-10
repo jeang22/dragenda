@@ -73,7 +73,7 @@ class EmailService {
           rejectUnauthorized: false,
         },
       }),
-      fromName: config.fromName || 'DRAgenda',
+      fromName: config.fromName || 'Studio Time',
     };
   }
 
@@ -147,7 +147,7 @@ class EmailService {
     const cfg = await this.getConfigForKey(key, companyId);
 
     const info = await transporter.sendMail({
-      from: `"${params.fromName || cfg?.fromName || 'DRAgenda'}" <${cfg?.auth?.user}>`,
+      from: `"${params.fromName || cfg?.fromName || 'Studio Time'}" <${cfg?.auth?.user}>`,
       to: params.to,
       subject: params.subject,
       html: params.html,
@@ -211,7 +211,7 @@ class EmailService {
     companyName?: string;
     companyId?: string;
   }): Promise<boolean> {
-    const senderName = params.companyName || 'DRAgenda';
+    const senderName = params.companyName || 'Studio Time';
     
     const html = `
       <!DOCTYPE html>

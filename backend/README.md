@@ -1,4 +1,4 @@
-# DRAgenda: backend
+# Studio Time: backend
 
 API Node/Express (TypeScript) com Prisma 7 sobre PostgreSQL. Atende o painel, o site público de agendamento,
 o totem e o assistente de WhatsApp.

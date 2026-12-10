@@ -6,7 +6,7 @@ import postcss from 'postcss';
 
 const frontend = fileURLToPath(new URL('../', import.meta.url));
 const root = fileURLToPath(new URL('../../design-system/', import.meta.url));
-const scope = '.dragenda-design-system';
+const scope = '.studiotime-design-system';
 const entry = await readFile(resolve(root, 'styles.css'), 'utf8');
 let scoped = '/* Gerado por npm run ds:build; edite os tokens e componentes canônicos. */\n';
 for (const [, path] of entry.matchAll(/@import "([^"]+)"/g)) {
@@ -38,7 +38,7 @@ const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 const palette = shades.flatMap((shade) => [`  --n-${shade}: ${channels(`neutral-${shade}`)};`, `  --b-${shade}: ${channels(`blue-${Math.min(shade, 900)}`)};`]);
 palette.push(`  --surface: ${channels('neutral-0')};`);
 const darkPalette = [`  --surface: ${channels('neutral-900')};`, `  --b-600: ${channels('blue-600')};`, `  --b-700: ${channels('blue-300')};`, `  --b-hover: ${channels('blue-700')};`];
-await writeFile(resolve(frontend, 'src/design-system/palette.generated.css'), `/* Gerado por npm run ds:build a partir de design-system/tokens/colors.css. */\n.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme):not(.ui-dark){\n${palette.join('\n')}\n}\n.dragenda-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark{\n${darkPalette.join('\n')}\n}\n`);
+await writeFile(resolve(frontend, 'src/design-system/palette.generated.css'), `/* Gerado por npm run ds:build a partir de design-system/tokens/colors.css. */\n.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme):not(.ui-dark){\n${palette.join('\n')}\n}\n.studiotime-design-system:is(.agenda-theme, .studio-theme, .barber-theme).ui-dark{\n${darkPalette.join('\n')}\n}\n`);
 
 const runtime = `import React from 'react'; import * as ReactDOM from 'react-dom/client'; import * as DS from ${JSON.stringify(resolve(root, 'index.js'))}; window.React=React; window.ReactDOM=ReactDOM; window.DrObrasDesignSystem_2722c5=DS;`;
 await build({

@@ -1,6 +1,6 @@
 @import './theme.generated.css';
 
-/* Temas dos perfis do DRAgenda.
+/* Temas dos perfis do Studio Time.
    Cada tema é uma classe de escopo (.agenda-theme, .studio-theme, .barber-theme) aplicada no painel,
    no site público e nas telas de acesso. Um tema só define tokens; as regras abaixo do bloco
    "Linguagem comum" valem para os três.

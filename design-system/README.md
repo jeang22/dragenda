@@ -1,17 +1,17 @@
-# Design system do DRAgenda
+# Design system do Studio Time
 
-Kit React resgatado do Claude Design, originalmente criado para o **DrObras**. A marca, os exemplos de obras e os assets de origem foram preservados como referência. O DRAgenda já usa Geist, os tokens do kit, controles arredondados e o novo layout no acesso e no painel. Os perfis Barbearia, Studio e Agenda mantêm sua nomenclatura, recursos, marca da empresa e conteúdo configurável.
+Kit React resgatado do Claude Design, originalmente criado para o **DrObras**. A marca, os exemplos de obras e os assets de origem foram preservados como referência. O Studio Time já usa Geist, os tokens do kit, controles arredondados e o novo layout no acesso e no painel. Os perfis Barbearia, Studio e Agenda mantêm sua nomenclatura, recursos, marca da empresa e conteúdo configurável.
 
 ## Uso no frontend
 
-O frontend instala este diretório como dependência local `@dragenda/design-system` (`file:../design-system`). Clone/copie a raiz inteira: `frontend/` depende do diretório irmão. Não é necessário publicar um pacote.
+O frontend instala este diretório como dependência local `@studiotime/design-system` (`file:../design-system`). Clone/copie a raiz inteira: `frontend/` depende do diretório irmão. Não é necessário publicar um pacote.
 
 ```tsx
 import { Button, Card, Input } from '@/design-system';
 
 export function Formulario() {
   return (
-    <section className="dragenda-design-system" aria-label="Novo agendamento">
+    <section className="studiotime-design-system" aria-label="Novo agendamento">
       <Card title="Agendamento">
         <Input label="Cliente" required />
         <Button icon="calendar">Agendar</Button>
@@ -21,11 +21,11 @@ export function Formulario() {
 }
 ```
 
-O módulo `frontend/src/design-system/index.ts` reexporta a API tipada e carrega `scoped.css`. O CSS só atua dentro de `.dragenda-design-system`, inclusive tokens, reset, links, foco e regras responsivas. Mantenha overlays dentro desse elemento: o kit original não usa portais.
+O módulo `frontend/src/design-system/index.ts` reexporta a API tipada e carrega `scoped.css`. O CSS só atua dentro de `.studiotime-design-system`, inclusive tokens, reset, links, foco e regras responsivas. Mantenha overlays dentro desse elemento: o kit original não usa portais.
 
-Também é possível importar componentes e tipos diretamente de `@dragenda/design-system` e importar `@dragenda/design-system/scoped.css` separadamente. Tipos como `ButtonProps`, `DataTableColumn`, `IconName` e `Tone` estão na API pública. Importe componentes pelo índice; os caminhos internos não fazem parte da API.
+Também é possível importar componentes e tipos diretamente de `@studiotime/design-system` e importar `@studiotime/design-system/scoped.css` separadamente. Tipos como `ButtonProps`, `DataTableColumn`, `IconName` e `Tone` estão na API pública. Importe componentes pelo índice; os caminhos internos não fazem parte da API.
 
-`styles.css` preserva o estilo **global** original, usado apenas nas referências isoladas. Não o importe no entrypoint da SPA: redefine `body`, `a`, foco e variáveis genéricas como `--font-sans`. O entrypoint importa `scoped.css` e a adaptação `frontend/src/design-system/adoption.css`; as classes de escopo são aplicadas pelo layout do painel e por `authThemeClass()`. A marca DrObras não substitui a marca DRAgenda ou a da empresa.
+`styles.css` preserva o estilo **global** original, usado apenas nas referências isoladas. Não o importe no entrypoint da SPA: redefine `body`, `a`, foco e variáveis genéricas como `--font-sans`. O entrypoint importa `scoped.css` e a adaptação `frontend/src/design-system/adoption.css`; as classes de escopo são aplicadas pelo layout do painel e por `authThemeClass()`. A marca DrObras não substitui a marca Studio Time ou a da empresa.
 
 O login usa `Input`, `Button` e `Icon` reais. O painel usa `Topbar` e classes de navegação do kit; o dashboard usa `PageHeader`, `Card`, `KpiCard` e `IconButton`, com dados já carregados pela aplicação. A sidebar é flutuante no desktop, vira uma barra de ícones no tablet e um menu com atalhos inferiores no celular. O modo escuro e as cores personalizadas salvas continuam disponíveis.
 
@@ -74,7 +74,7 @@ Edite os fontes canônicos e regenere os artefatos com `ds:build`. Não edite `s
 
 O frontend não tinha lint configurado. `frontend/eslint.config.js` integra a configuração resgatada via `scripts/design-system-adherence.mjs`, usando ESLint para executar os seletores AST de `no-restricted-syntax` do export. A severidade original `warn` é mantida.
 
-Regras de cores hexadecimais, valores `px`, fontes e variantes atuam nos arquivos que importam o kit por `@dragenda/design-system` ou `@/design-system`; imports nomeados com aliases são reconhecidos. Componentes legados com o mesmo nome não são tratados como componentes deste kit. Imports diretos de internos são sinalizados em todo o frontend. Imports por namespace não recebem validação de variantes pelo adaptador; prefira imports nomeados e mantenha o typecheck.
+Regras de cores hexadecimais, valores `px`, fontes e variantes atuam nos arquivos que importam o kit por `@studiotime/design-system` ou `@/design-system`; imports nomeados com aliases são reconhecidos. Componentes legados com o mesmo nome não são tratados como componentes deste kit. Imports diretos de internos são sinalizados em todo o frontend. Imports por namespace não recebem validação de variantes pelo adaptador; prefira imports nomeados e mantenha o typecheck.
 
 O export gerou listas de props que ignoram atributos DOM herdados, rejeitando usos válidos como `Button onClick`, `Input value` e `Checkbox checked`. Para componentes cujos `.d.ts` herdam atributos nativos, a validação de props fica com TypeScript; as restrições de variantes continuam ativas. Interfaces auxiliares como `DataTableColumn` não são componentes JSX. A regra original `react/forbid-elements` tem lista vazia e não proíbe nenhum elemento. Os metadados `x-omelette` ficam no arquivo original para procedência e não são configuração ESLint.
 
