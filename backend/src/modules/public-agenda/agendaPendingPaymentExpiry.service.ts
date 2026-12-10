@@ -1,7 +1,12 @@
 import { prisma } from '../../infra/prisma';
 import { appLogger } from '../../infra/logger';
+import { paymentService } from '../payments/payments.service';
+import { afterQuoteBookingReleased, confirmQuoteDeposit } from '../agenda-quotes/agendaQuotes.deposit';
+import { sendPublicAgendaBookingConfirmations } from './publicAgenda.booking';
 
 const DEFAULT_TTL_MINUTES = 20;
+/** Sinal de orçamento: o cliente recebeu "o horário fica guardado por 30 minutos". */
+const QUOTE_TTL_MINUTES = 30;
 
 function asObject(value: any): Record<string, any> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -39,7 +44,8 @@ export async function expirePendingAgendaPaymentsTick(opts?: { ttlMinutes?: numb
     const createdOk = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : null;
 
     // If payment.createdAt is missing, fall back to booking.createdAt cutoff.
-    const shouldExpire = createdOk ? createdOk.getTime() <= cutoff.getTime() : row.createdAt.getTime() <= cutoff.getTime();
+    const effectiveCutoff = meta.quoteId ? Date.now() - Math.max(ttlMinutes, QUOTE_TTL_MINUTES) * 60_000 : cutoff.getTime();
+    const shouldExpire = createdOk ? createdOk.getTime() <= effectiveCutoff : row.createdAt.getTime() <= effectiveCutoff;
     if (!shouldExpire) continue;
 
     const nextMeta: any = {
@@ -57,10 +63,15 @@ export async function expirePendingAgendaPaymentsTick(opts?: { ttlMinutes?: numb
     };
 
     // Idempotent safety: only cancel if it is still pending payment.
-    await prisma.agendaTotemBooking.updateMany({
+    const r = await prisma.agendaTotemBooking.updateMany({
       where: { id: row.id, status: 'PENDING_PAYMENT' },
       data: { status: 'CANCELLED', metadata: nextMeta },
     });
+    if (r.count && meta.quoteId) {
+      await afterQuoteBookingReleased(row.companyId, row.id).catch((err) =>
+        appLogger.warn('[agenda] quote release after payment timeout failed', { bookingId: row.id, err: String(err?.message || err) }),
+      );
+    }
 
     expired += 1;
   }
@@ -70,4 +81,41 @@ export async function expirePendingAgendaPaymentsTick(opts?: { ttlMinutes?: numb
   }
 
   return { expired, ttlMinutes };
+}
+
+/**
+ * Confirma agendamentos cujo Pix já caiu, consultando o gateway da própria empresa.
+ * (O webhook do MP só processa pagamentos da conta da plataforma.)
+ */
+export async function confirmPaidPendingBookingsTick(opts?: { limit?: number }) {
+  const rows = await prisma.agendaTotemBooking.findMany({
+    where: { status: 'PENDING_PAYMENT' },
+    take: Math.max(1, Math.min(200, opts?.limit ?? 100)),
+    orderBy: { createdAt: 'desc' },
+    select: { id: true, companyId: true, metadata: true },
+  });
+
+  let confirmed = 0;
+  for (const row of rows) {
+    const meta = asObject(row.metadata);
+    const payment = asObject(meta.payment);
+    if (!payment.paymentId || !payment.provider) continue;
+    try {
+      const status = await paymentService.getPaymentStatus(String(payment.paymentId), payment.provider, row.companyId);
+      if (status !== 'approved') continue;
+      if (meta.quoteId) {
+        await confirmQuoteDeposit({ companyId: row.companyId, bookingId: row.id, origin: 'webhook' });
+      } else {
+        const r = await prisma.agendaTotemBooking.updateMany({
+          where: { id: row.id, status: 'PENDING_PAYMENT' },
+          data: { status: 'CONFIRMED', metadata: { ...meta, payment: { ...payment, status: 'approved', approvedAt: new Date().toISOString() } } },
+        });
+        if (r.count) await sendPublicAgendaBookingConfirmations({ companyId: row.companyId, bookingId: row.id, customerEmail: null });
+      }
+      confirmed += 1;
+    } catch (err: any) {
+      appLogger.warn('[agenda] pending payment status check failed', { bookingId: row.id, err: String(err?.message || err) });
+    }
+  }
+  return { confirmed };
 }

@@ -69,3 +69,29 @@ export function quoteOffer(
 export const quoteNegotiatingReply = () => 'Certo! Vou falar com o tatuador e já te retorno por aqui 🙂';
 export const quoteDeclinedReply = () => 'Tudo bem! Obrigado pelo interesse 🙏 Se mudar de ideia, é só chamar.';
 export const quoteReplyOptions = () => 'Me responde com o número:\n1️⃣ Quero agendar\n2️⃣ Quero conversar sobre o valor\n3️⃣ Não quero';
+
+export function depositManualMessage(depositCents: number, pixKey: string, when: string): string {
+  return [
+    `Reservei ${when} pra você 🙌`,
+    '',
+    `Para confirmar, falta o sinal de ${formatBRL(depositCents)} (abatido do valor total).`,
+    pixKey ? `🔑 Chave Pix: ${pixKey}` : 'O estúdio vai te passar os dados para o Pix.',
+    '',
+    'Depois de pagar, manda o comprovante aqui que o estúdio confere e confirma ✅',
+  ].join('\n');
+}
+
+export function depositAutoMessage(depositCents: number, copyPaste: string, when: string): string {
+  return [
+    `Reservei ${when} pra você 🙌`,
+    '',
+    `Para confirmar, pague o sinal de ${formatBRL(depositCents)} pelo Pix copia e cola abaixo (abatido do valor total).`,
+    'O horário fica guardado por 30 minutos; assim que o pagamento cair eu confirmo aqui ✅',
+  ].join('\n') + `\n\n${copyPaste}`;
+}
+
+export const depositProofReceived = () =>
+  'Recebi! 🙏 O estúdio vai conferir o sinal e eu te confirmo o horário por aqui.';
+
+export const depositReleased = () =>
+  'O horário que estava reservado foi liberado porque o sinal não foi confirmado. Quer escolher outro horário? É só me dizer o dia 😉';

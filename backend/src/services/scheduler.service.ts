@@ -2,7 +2,8 @@ import cron from 'node-cron';
 import { runSaasBillingRenewalsTick } from './saas-billing-renewal.service';
 import { runAgendaWhatsAppBotFollowUpsTick, runAgendaWhatsAppRemindersTick } from '../modules/agenda-whatsapp-automation/agendaWhatsAppAutomation.service';
 import { runAgendaWaitlistOffersTick } from '../modules/agenda-waitlist/agendaWaitlistOffers.service';
-import { expirePendingAgendaPaymentsTick } from '../modules/public-agenda/agendaPendingPaymentExpiry.service';
+import { confirmPaidPendingBookingsTick, expirePendingAgendaPaymentsTick } from '../modules/public-agenda/agendaPendingPaymentExpiry.service';
+import { remindPendingManualDepositsTick } from '../modules/agenda-quotes/agendaQuotes.deposit';
 import { runAvaliacaoMarketingSendTick } from '../modules/avaliacao-marketing/avaliacaoMarketing.worker';
 import { appLogger } from '../infra/logger';
 import '../modules/whatsapp-outbox/whatsappOutbox.handlers';
@@ -53,9 +54,22 @@ export function initScheduledTasks() {
   cron.schedule('* * * * *', async () => {
     await runWithLock('agendaPendingPayments', async () => {
       try {
+        // Confirma o que já foi pago antes de expirar o resto.
+        await confirmPaidPendingBookingsTick();
         await expirePendingAgendaPaymentsTick();
       } catch (error) {
         appLogger.warn('[CRON] agenda pending payments expiry failed', error);
+      }
+    });
+  });
+
+  // Orçamentos: lembra o dono do sinal manual parado há mais de 24h (de hora em hora)
+  cron.schedule('17 * * * *', async () => {
+    await runWithLock('agendaQuoteDepositReminders', async () => {
+      try {
+        await remindPendingManualDepositsTick();
+      } catch (error) {
+        appLogger.warn('[CRON] quote deposit reminders failed', error);
       }
     });
   });

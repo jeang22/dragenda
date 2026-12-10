@@ -5,6 +5,7 @@ import { createAgendaBooking } from '../agenda-bookings/agendaBookings.service';
 import { saveState, clearState } from './agendaWhatsAppAgent.state';
 import { formatDateTimePtBr } from '../../config/timezone';
 import { renderWhatsAppTemplate } from '../agenda-whatsapp-templates/agendaWhatsAppTemplateRenderer';
+import { createQuoteBooking } from '../agenda-quotes/agendaQuotes.deposit';
 
 export async function handleConfirming({ state, text, existingCustomer, companyId, phone, logOutgoing, company, templates }: { state: import("./agendaWhatsAppAgent.types").AgendaWhatsAppConversationState; text: string; existingCustomer: import("./agendaWhatsAppAgent.types").CustomerByPhone | null; companyId: string; phone: string; logOutgoing: (companyId: string, reply: string, mode: "bot" | "agent") => void; company: { name: string; } | null; templates: import("../agenda-whatsapp-templates/agendaWhatsAppTemplates.service").AgendaWhatsAppTemplatesConfig }): Promise<AgendaWhatsAppAgentResult | null> {
     const ms = state.data.multiService;
@@ -89,6 +90,31 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
         });
       }
       const startsAt = new Date(state.data.startsAt);
+
+      if (state.data.quoteId && !state.data.rescheduleFromBookingId) {
+        const q = await createQuoteBooking({
+          companyId,
+          phone,
+          quoteId: state.data.quoteId,
+          startsAt,
+          customerName: state.data.customerName || null,
+          serviceLabel: state.data.serviceLabel || 'Sessão de tatuagem',
+          professionalLabel: state.data.professionalLabel || null,
+        });
+        if (!q.ok && q.conflict) {
+          state.step = 'collecting';
+          state.data.time = null;
+          state.data.startsAt = null;
+          await saveState(companyId, phone, state);
+          const reply = 'Esse horário acabou de ser ocupado. Pode me dizer outro horário?';
+          logOutgoing(companyId, reply, 'agent');
+          return { handled: true, companyId, reply };
+        }
+        await clearState(companyId, phone);
+        const reply = q.ok ? q.reply : 'Esse orçamento não está mais disponível para agendar. Vou chamar o estúdio pra te ajudar 🙂';
+        logOutgoing(companyId, reply, 'agent');
+        return { handled: true, companyId, reply };
+      }
 
       const isReschedule = Boolean(state.data.rescheduleFromBookingId);
       const result = isReschedule

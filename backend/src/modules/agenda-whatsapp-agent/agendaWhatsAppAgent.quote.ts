@@ -10,6 +10,25 @@ import { appendQuoteNote, createQuote, getOpenQuote, syncQuoteStage, updateQuote
 import { isRefsDone, parseBodyPart, parseQuoteKind, parseQuoteReply, parseSizeCm } from '../agenda-quotes/agendaQuotes.parse';
 import * as M from '../agenda-quotes/agendaQuotes.messages';
 import { notifyAdminWhatsAppText } from '../whatsapp/whatsappSessionHealth.service';
+import { getAgendaProfessionals } from './agendaWhatsAppAgent.data';
+
+/** Serviço sintético da sessão do orçamento: reaproveita o funil data → horário → confirmação. */
+export const QUOTE_SERVICE_KEY = '__quote__';
+
+export function isQuoteBooking(state: AgendaWhatsAppConversationState) {
+  return Boolean(state.data.quoteId) && state.data.serviceKey === QUOTE_SERVICE_KEY;
+}
+
+/** Lista de serviços com a sessão do orçamento, só enquanto ela está sendo agendada (não mexe no cache). */
+export function withQuoteService(services: AgendaServiceItem[], state: AgendaWhatsAppConversationState): AgendaServiceItem[] {
+  if (!isQuoteBooking(state)) return services;
+  return [...services, {
+    id: QUOTE_SERVICE_KEY,
+    name: state.data.serviceLabel || 'Sessão de tatuagem',
+    durationMinutes: state.data.quoteSessionMinutes || 60,
+    enabledProfessionalIds: state.data.professionalKey ? [state.data.professionalKey] : [],
+  }];
+}
 
 type Ctx = {
   state: AgendaWhatsAppConversationState;
@@ -162,10 +181,34 @@ Responder/novo orçamento: ${panelLink(quote.conversationId)}`).catch(() => unde
   return reply(ctx, M.quoteReplyOptions());
 }
 
-/** Agendamento da 1ª sessão do orçamento aceito (detalhado na etapa de agendamento). */
+/** Orçamento aceito: prepara o funil normal (data → horário) com o tatuador e a duração do orçamento. */
 export async function startQuoteBooking(ctx: Ctx, quote: AgendaQuote): Promise<AgendaWhatsAppAgentResult> {
-  ctx.state.data.quoteId = quote.id;
-  return reply(ctx, 'Oba! Vamos marcar a primeira sessão 🙌');
+  const pro = (await getAgendaProfessionals(ctx.companyId)).find((p) => p.id === quote.professionalKey);
+  const desc = String(quote.description || '').trim();
+  const label = `Sessão 1${quote.sessions && quote.sessions > 1 ? ` de ${quote.sessions}` : ''}${desc ? ` – ${desc.slice(0, 40)}` : ''}`;
+  Object.assign(ctx.state.data, {
+    quoteId: quote.id,
+    serviceKey: QUOTE_SERVICE_KEY,
+    serviceLabel: label,
+    professionalKey: quote.professionalKey,
+    professionalLabel: pro?.name ?? null,
+    anyProfessional: false,
+    quoteSessionMinutes: quote.sessionMinutes || 60,
+    date: null,
+    time: null,
+    startsAt: null,
+    awaitingField: null,
+  });
+  ctx.state.step = 'collecting';
+  const minutes = M.formatDuration(quote.sessionMinutes || 60);
+  return reply(ctx, `Oba! 🙌 Vamos marcar a primeira sessão${pro ? ` com ${pro.name}` : ''} (${minutes}). Qual dia fica melhor pra você?`);
+}
+
+async function handleDepositProof(ctx: Ctx, quote: AgendaQuote): Promise<AgendaWhatsAppAgentResult> {
+  await updateQuote(ctx.companyId, quote.id, { depositProof: { text: ctx.text.slice(0, 500), at: new Date().toISOString() } });
+  const who = quote.customerName || quote.phoneNorm;
+  notifyAdminWhatsAppText(ctx.companyId, `💸 ${who} disse sobre o sinal:\n"${ctx.text}"\n\nConfira e confirme no painel: ${panelLink(quote.conversationId)}`).catch(() => undefined);
+  return reply(ctx, M.depositProofReceived());
 }
 
 /**
@@ -182,7 +225,8 @@ export async function handleQuoteFlow(ctx: Ctx): Promise<AgendaWhatsAppAgentResu
 
   if (quote && ['aguardando_orcamento', 'negociando', 'aguardando_sinal', 'enviado', 'aceito'].includes(quote.status)) {
     if (quote.status === 'enviado') return handleQuoteReply(ctx, quote);
-    if (quote.status === 'aceito') return startQuoteBooking(ctx, quote);
+    if (quote.status === 'aceito') return ctx.state.data.quoteId === quote.id ? null : startQuoteBooking(ctx, quote);
+    if (quote.status === 'aguardando_sinal') return handleDepositProof(ctx, quote);
     await appendQuoteNote(ctx.companyId, quote.id, ctx.text);
     return reply(ctx, M.stillWithArtist());
   }

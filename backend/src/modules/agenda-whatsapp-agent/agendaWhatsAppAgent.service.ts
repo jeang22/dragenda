@@ -17,7 +17,7 @@ import { handleMultiServiceAttendeeNames, handleMultiServiceSameDay, handleMulti
 import { handleMultiServicePick } from './agendaWhatsAppAgent.multiServicePick';
 import { handleServicePricing, handleServiceSelection, handleAnyProfessionalSlot, handleProfessionalPick, handleTimePick } from './agendaWhatsAppAgent.booking';
 import { handleConfirming } from './agendaWhatsAppAgent.confirming';
-import { handleQuoteFlow } from './agendaWhatsAppAgent.quote';
+import { handleQuoteFlow, isQuoteBooking, withQuoteService } from './agendaWhatsAppAgent.quote';
 import { handleWaitlistOfferReply, handleBookingReminderReply, handleHandoffRequest } from './agendaWhatsAppAgent.preflight';
 import { applyMessageToState } from './agendaWhatsAppAgent.stateUpdate';
 import { handleFirstContactWithBooking, handleNameStep, handleListServices, handleChangeDate, handleAskDate } from './agendaWhatsAppAgent.entry';
@@ -245,7 +245,7 @@ export async function handleAgendaWhatsAppIncomingMessage(
     if (handled) return handled;
   }
 
-  const [services, professionals, templates, company] = await Promise.all([
+  const [servicesRaw, professionals, templates, company] = await Promise.all([
     getAgendaServices(companyId),
     getAgendaProfessionals(companyId),
     getAgendaWhatsAppTemplates(companyId),
@@ -254,13 +254,16 @@ export async function handleAgendaWhatsAppIncomingMessage(
 
   // Orçamento sob demanda (tatuagem): triagem antes do funil de serviços.
   {
-    const handled = await handleQuoteFlow({ state, text: originalText, companyId, phone, services, logOutgoing });
+    const handled = await handleQuoteFlow({ state, text: originalText, companyId, phone, services: servicesRaw, logOutgoing });
     if (handled) return handled;
   }
+  // Sessão do orçamento aceito: serviço e tatuador fixos, o funil só escolhe data e horário.
+  const quoteBooking = isQuoteBooking(state);
+  const services = withQuoteService(servicesRaw, state);
 
   // Dúvidas rápidas: valores e lista de serviços.
   // (Evita iniciar o funil de agendamento só para responder preço.)
-  if (services.length && (detectPriceInquiry(text) || detectWantsServicesList(text))) {
+  if (!quoteBooking && services.length && (detectPriceInquiry(text) || detectWantsServicesList(text))) {
     const handled = await handleServicePricing({ state, services, text, logOutgoing, companyId });
     if (handled) return handled;
   }
@@ -269,7 +272,18 @@ export async function handleAgendaWhatsAppIncomingMessage(
     const handled = await handleServiceSelection({ text, services, state, companyId, phone, logOutgoing });
     if (handled) return handled;
   }
-  const { selectedService, availableProfessionals } = applyMessageToState({ state, text, services, professionals });
+  const pinnedPro = quoteBooking ? { key: state.data.professionalKey, label: state.data.professionalLabel } : null;
+  const { selectedService, availableProfessionals } = applyMessageToState({
+    state,
+    text,
+    services: quoteBooking ? services.filter((s) => s.id === state.data.serviceKey) : services,
+    professionals: pinnedPro ? professionals.filter((p) => p.id === pinnedPro.key) : professionals,
+  });
+  if (pinnedPro) {
+    // Trocar a data limpa o profissional; no orçamento ele é sempre o tatuador escolhido pelo dono.
+    state.data.professionalKey = pinnedPro.key;
+    state.data.professionalLabel = pinnedPro.label;
+  }
 
   if (selectedService && state.data.anyProfessional && state.data.date && state.data.time && !state.data.professionalKey) {
     const handled = await handleAnyProfessionalSlot({ state, availableProfessionals, companyId, selectedService, services });

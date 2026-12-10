@@ -46,6 +46,8 @@ export type AgendaWhatsAppConversationState = {
     quoteKind?: 'flash' | null;
     /** Orçamento aceito sendo agendado (1ª sessão). */
     quoteId?: string | null;
+    /** Duração da sessão do orçamento sendo agendada. */
+    quoteSessionMinutes?: number | null;
 
     waitlistOfferEntryId?: string | null;
     waitlistOfferExpiresAt?: string | null;

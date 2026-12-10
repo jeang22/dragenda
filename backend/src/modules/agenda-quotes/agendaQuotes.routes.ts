@@ -4,7 +4,8 @@ import type { Readable } from 'stream';
 import { authenticateToken, type AuthenticatedRequest } from '../../middlewares/auth';
 import { getObject } from '../../utils/r2Client';
 import { getCompanyR2Account } from '../../services/r2Router.service';
-import { getQuoteById, getQuoteForConversation, quoteReferences } from './agendaQuotes.service';
+import { getQuoteById, getQuoteForConversation, quoteBookingIds, quoteReferences } from './agendaQuotes.service';
+import { confirmQuoteDeposit, createNextSession, releaseQuoteDeposit } from './agendaQuotes.deposit';
 import { getDepositSettings, suggestDepositCents } from './agendaQuotes.settings';
 import { canResendQuote } from './agendaQuotes.status';
 import { QuoteError, sendQuoteOffer } from './agendaQuotes.send';
@@ -87,6 +88,54 @@ router.post('/quotes/:id/send', async (req: AuthenticatedRequest, res, next) => 
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
     const quote = await sendQuoteOffer(companyId, id, offerSchema.parse(req.body ?? {}));
     res.json({ success: true, quote });
+  } catch (e) {
+    sendError(res, next, e);
+  }
+});
+
+/** Vaga segura esperando sinal: a última sessão marcada pelo bot. */
+async function pendingDepositBooking(companyId: string, id: string) {
+  const quote = await getQuoteById(companyId, id);
+  if (!quote) throw new QuoteError('Orçamento não encontrado.', 404);
+  const bookingId = quoteBookingIds(quote).at(-1);
+  if (quote.status !== 'aguardando_sinal' || !bookingId) throw new QuoteError('Este orçamento não está esperando sinal.', 409);
+  return bookingId;
+}
+
+router.post('/quotes/:id/deposit-received', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    forbidIfReadOnly(req);
+    const companyId = getCompanyIdFromAuth(req);
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const r = await confirmQuoteDeposit({ companyId, bookingId: await pendingDepositBooking(companyId, id), origin: 'owner' });
+    res.json({ success: true, ...r, quote: await getQuoteById(companyId, id) });
+  } catch (e) {
+    sendError(res, next, e);
+  }
+});
+
+router.post('/quotes/:id/release', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    forbidIfReadOnly(req);
+    const companyId = getCompanyIdFromAuth(req);
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const r = await releaseQuoteDeposit({ companyId, bookingId: await pendingDepositBooking(companyId, id), reason: 'owner' });
+    res.json({ success: true, ...r, quote: await getQuoteById(companyId, id) });
+  } catch (e) {
+    sendError(res, next, e);
+  }
+});
+
+router.post('/quotes/:id/sessions', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    forbidIfReadOnly(req);
+    const companyId = getCompanyIdFromAuth(req);
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const { startsAt } = z.object({ startsAt: z.coerce.date() }).parse(req.body ?? {});
+    const r = await createNextSession(companyId, id, startsAt);
+    if (!r.ok && r.reason === 'conflict') throw new QuoteError('Horário indisponível para o tatuador.', 409);
+    if (!r.ok) throw new QuoteError('Só dá para marcar sessões de um orçamento já agendado.', 409);
+    res.json({ success: true, bookingId: r.bookingId, quote: await getQuoteById(companyId, id) });
   } catch (e) {
     sendError(res, next, e);
   }

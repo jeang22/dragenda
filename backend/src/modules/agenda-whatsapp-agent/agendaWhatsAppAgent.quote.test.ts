@@ -26,7 +26,9 @@ vi.mock('../agenda-quotes/agendaQuotes.service', () => ({
   quoteReferences: (q: any) => q.references,
 }));
 
-import { handleQuoteFlow, nextQuoteStep } from './agendaWhatsAppAgent.quote';
+vi.mock('./agendaWhatsAppAgent.data', () => ({ getAgendaProfessionals: async () => [{ id: 'p1', name: 'Nina Traço' }] }));
+
+import { handleQuoteFlow, nextQuoteStep, withQuoteService } from './agendaWhatsAppAgent.quote';
 
 function ctx(text: string, state: any) {
   return { state, text, companyId: 'c1', phone: '558591212124', services: [{ id: 's1', name: 'Fineline pequena' }], logOutgoing: () => undefined };
@@ -109,5 +111,36 @@ describe('triagem de orçamento no bot', () => {
       await handleQuoteFlow(ctx('1', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
       expect(db.quote.status).toBe('aceito');
     });
+
+    it('aceite prepara a 1ª sessão com o tatuador e a duração do orçamento', async () => {
+      db.quote = sent();
+      const state: any = { step: 'collecting', data: { date: '01/01/2027', time: '10:00' }, lastUpdatedAt: '' };
+      const r = await handleQuoteFlow(ctx('1', state));
+      expect(r!.reply).toContain('Nina Traço');
+      expect(r!.reply).toContain('dia');
+      expect(state.data).toMatchObject({ quoteId: 'q1', serviceKey: '__quote__', professionalKey: 'p1', professionalLabel: 'Nina Traço', quoteSessionMinutes: 150, date: null, time: null });
+    });
+  });
+
+  it('orçamento aceito com agendamento em andamento segue o funil normal', async () => {
+    db.quote = { id: 'q1', status: 'aceito', notes: [], references: [] };
+    expect(await handleQuoteFlow(ctx('dia 15', { step: 'collecting', data: { quoteId: 'q1', serviceKey: '__quote__' }, lastUpdatedAt: '' }))).toBeNull();
+  });
+
+  it('serviço do orçamento entra na lista só durante o agendamento dele', () => {
+    const services = [{ id: 's1', name: 'Fineline' }];
+    expect(withQuoteService(services, { data: {} } as any)).toBe(services);
+    const withQuote = withQuoteService(services, { data: { quoteId: 'q1', serviceKey: '__quote__', serviceLabel: 'Sessão 1', professionalKey: 'p1', quoteSessionMinutes: 150 } } as any);
+    expect(withQuote).toHaveLength(2);
+    expect(withQuote[1]).toEqual({ id: '__quote__', name: 'Sessão 1', durationMinutes: 150, enabledProfessionalIds: ['p1'] });
+    expect(services).toHaveLength(1);
+  });
+
+  it('aguardando sinal: guarda o comprovante e avisa o dono', async () => {
+    db.quote = { id: 'q1', status: 'aguardando_sinal', notes: [], references: [], phoneNorm: '8591212124', conversationId: 'conv-1' };
+    const r = await handleQuoteFlow(ctx('paguei o pix', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
+    expect(r!.reply).toContain('conferir');
+    expect(db.quote.depositProof).toMatchObject({ text: 'paguei o pix' });
+    expect(db.notified[0]).toContain('paguei o pix');
   });
 });
