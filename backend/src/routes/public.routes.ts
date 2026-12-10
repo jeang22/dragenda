@@ -90,6 +90,7 @@ const PUBLIC_PRODUCTS: Record<
 	agenda: { product: 'agenda', companySegment: 'agenda', loginModule: 'agenda', loginPath: '/login' },
 	barber: { product: 'barber', companySegment: 'barbearia', loginModule: 'agenda', loginPath: '/login' },
 	barbearia: { product: 'barber', companySegment: 'barbearia', loginModule: 'agenda', loginPath: '/login' },
+	tatuagem: { product: 'tatuagem', companySegment: 'tatuagem', loginModule: 'agenda', loginPath: '/login' },
 	studio: { product: 'studio', companySegment: 'studio', loginModule: 'agenda', loginPath: '/login' },
 };
 

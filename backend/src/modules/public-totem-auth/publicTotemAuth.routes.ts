@@ -590,7 +590,7 @@ function endOfLocalDay(d = new Date()) {
 
 function isAgendaOrAvaliacaoSegment(segment: unknown) {
   const normalized = String(segment || '').trim().toLowerCase();
-  return normalized === 'agenda' || normalized === 'avaliacao' || normalized === 'barbearia' || normalized === 'studio';
+  return normalized === 'agenda' || normalized === 'avaliacao' || normalized === 'barbearia' || normalized === 'studio' || normalized === 'tatuagem';
 }
 
 // POST /api/public/totems/:slug/agenda/checkins/lookup (secure)
@@ -622,7 +622,7 @@ publicTotemAuthRouter.post('/:slug/agenda/checkins/lookup', requireTotemDeviceAu
   }
   if (decoded.companyId !== totem.companyId) return res.status(403).json({ message: 'Empresa inválida.' });
   const segment = String(totem.company?.segment || '').trim().toLowerCase();
-  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio') {
+  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio' && segment !== 'tatuagem') {
     return res.status(403).json({ message: 'Segmento inválido.' });
   }
 
@@ -727,7 +727,7 @@ publicTotemAuthRouter.post('/:slug/agenda/checkins', requireTotemDeviceAuth, asy
   }
   if (decoded.companyId !== totem.companyId) return res.status(403).json({ message: 'Empresa inválida.' });
   const segment = String(totem.company?.segment || '').trim().toLowerCase();
-  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio') {
+  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio' && segment !== 'tatuagem') {
     return res.status(403).json({ message: 'Segmento inválido.' });
   }
 
@@ -882,7 +882,7 @@ publicTotemAuthRouter.post('/:slug/agenda/clients/lookup', requireTotemDeviceAut
   }
   if (decoded.companyId !== totem.companyId) return res.status(403).json({ message: 'Empresa inválida.' });
   const segment = String(totem.company?.segment || '').trim().toLowerCase();
-  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio') {
+  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio' && segment !== 'tatuagem') {
     return res.status(403).json({ message: 'Segmento inválido.' });
   }
 
@@ -952,7 +952,7 @@ publicTotemAuthRouter.post('/:slug/agenda/bookings', requireTotemDeviceAuth, asy
   }
   if (decoded.companyId !== totem.companyId) return res.status(403).json({ message: 'Empresa inválida.' });
   const segment = String(totem.company?.segment || '').trim().toLowerCase();
-  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio') {
+  if (segment !== 'agenda' && segment !== 'barbearia' && segment !== 'studio' && segment !== 'tatuagem') {
     return res.status(403).json({ message: 'Segmento inválido.' });
   }
 

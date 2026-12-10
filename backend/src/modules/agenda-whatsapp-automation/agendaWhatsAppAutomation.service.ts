@@ -31,6 +31,7 @@ export async function runAgendaWhatsAppRemindersTick(): Promise<void> {
           { segment: { equals: 'barbearia', mode: 'insensitive' } },
           { segment: { equals: 'barber', mode: 'insensitive' } },
           { segment: { equals: 'studio', mode: 'insensitive' } },
+          { segment: { equals: 'tatuagem', mode: 'insensitive' } },
         ],
       },
       select: { id: true },

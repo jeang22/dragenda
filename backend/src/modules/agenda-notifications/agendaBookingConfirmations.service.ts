@@ -64,7 +64,7 @@ export async function sendAgendaBookingConfirmationsBatch(params: {
 
   const companyName = String((await getAgendaCompanyDisplayName(companyId)) || branding?.brandName || company?.name || '').trim() || 'Agenda';
   const segment = String(company?.segment || '').trim().toLowerCase();
-  const theme: 'studio' | 'barber' | 'default' = segment === 'studio' ? 'studio' : segment === 'barbearia' || segment === 'barber' ? 'barber' : 'default';
+  const theme: 'studio' | 'barber' | 'default' = segment === 'studio' ? 'studio' : segment === 'barbearia' || segment === 'barber' || segment === 'tatuagem' ? 'barber' : 'default';
 
   const items = sorted.map((b) => {
     const serviceKey = safeText(b.serviceKey);

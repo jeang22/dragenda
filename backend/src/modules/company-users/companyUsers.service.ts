@@ -23,7 +23,7 @@ function normalizeModuleFromSegment(segment: unknown) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-  if (['agenda', 'time', 'agendamento', 'barber', 'barbearia', 'studio'].includes(value)) return 'agenda';
+  if (['agenda', 'time', 'agendamento', 'barber', 'barbearia', 'studio', 'tatuagem'].includes(value)) return 'agenda';
   return value || 'unknown';
 }
 

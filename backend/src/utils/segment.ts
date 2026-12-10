@@ -5,7 +5,7 @@
  *  - studio    → perfil Studio
  * Todos usam as mesmas APIs; o perfil só muda nomenclatura, tema e presets no frontend.
  */
-export const AGENDA_PROFILES = ['agenda', 'barbearia', 'studio'] as const;
+export const AGENDA_PROFILES = ['agenda', 'barbearia', 'studio', 'tatuagem'] as const;
 export type AgendaProfile = (typeof AGENDA_PROFILES)[number];
 
 /** Todos os perfis compartilham os mesmos planos SaaS. */

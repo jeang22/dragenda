@@ -1,4 +1,5 @@
 import { prisma } from '../../infra/prisma';
+import { stageFromEvents, type Stage } from './kanbanStage';
 
 function digitsOnly(raw: unknown) {
   return String(raw || '').replace(/\D+/g, '').trim();
@@ -159,6 +160,14 @@ export async function appendInboxMessage(params: {
     select: { id: true, status: true, assignedToUserId: true, phone: true },
   });
 
+  if (params.lastCustomer) {
+    // Cliente de card encerrado voltou a escrever.
+    await prisma.agendaWhatsAppConversation.updateMany({
+      where: { id: convo.id, stage: { in: ['concluido', 'perdido'] } },
+      data: { stage: 'novo', stageChangedAt: now, lostReason: null },
+    });
+  }
+
   const msg = await prisma.agendaWhatsAppMessage.create({
     data: {
       companyId: params.companyId,
@@ -283,5 +292,70 @@ export async function setInboxConversationStatus(params: {
       lastCustomerMessageAt: true,
       updatedAt: true,
     },
+  });
+}
+
+export async function listKanbanCards(companyId: string) {
+  // shortcut: só as 200 conversas mais recentes e uma consulta de fatos por card; paginar e agrupar se o quadro ficar lento.
+  const rows = await prisma.agendaWhatsAppConversation.findMany({
+    where: { companyId },
+    orderBy: [{ lastMessageAt: { sort: 'desc', nulls: 'last' } }],
+    take: 200,
+    select: {
+      id: true, phone: true, status: true, stage: true, stageChangedAt: true, lostReason: true,
+      lastMessageAt: true, lastMessagePreview: true,
+      messages: { orderBy: { createdAt: 'desc' }, take: 1, select: { direction: true } },
+    },
+  });
+  const now = new Date();
+  return Promise.all(rows.map(async ({ messages, ...row }) => {
+    const tail = row.phone.slice(-8);
+    const [bookings, closed, customer] = await Promise.all([
+      prisma.agendaTotemBooking.findMany({
+        where: { companyId, status: 'CONFIRMED', phone: { endsWith: tail } },
+        select: { createdAt: true, startsAt: true },
+      }),
+      prisma.agendaAttendance.findMany({
+        where: { companyId, status: 'closed', phone: { endsWith: tail }, endedAt: { gt: row.stageChangedAt } },
+        select: { endedAt: true },
+      }),
+      prisma.customer.findFirst({ where: { companyId, phoneNorm: { endsWith: tail } }, select: { name: true } }),
+    ]);
+    const move = stageFromEvents({
+      stage: row.stage, stageChangedAt: row.stageChangedAt, now, bookings,
+      closedAt: closed.flatMap((a) => (a.endedAt ? [a.endedAt] : [])),
+    });
+    if (move) {
+      // Condicional em stageChangedAt: não atropela um movimento manual simultâneo.
+      await prisma.agendaWhatsAppConversation.updateMany({
+        where: { id: row.id, stageChangedAt: row.stageChangedAt },
+        data: { stage: move.stage, stageChangedAt: move.at },
+      });
+    }
+    return {
+      ...row,
+      stage: move?.stage ?? row.stage,
+      stageChangedAt: move?.at ?? row.stageChangedAt,
+      customerName: customer?.name ?? null,
+      lastDirection: messages[0]?.direction ?? null,
+    };
+  }));
+}
+
+export async function setInboxConversationStage(params: {
+  companyId: string;
+  conversationId: string;
+  stage: Stage;
+  lostReason?: string | null;
+}) {
+  await getInboxConversation({ companyId: params.companyId, conversationId: params.conversationId });
+  return prisma.agendaWhatsAppConversation.update({
+    where: { id: params.conversationId },
+    data: {
+      stage: params.stage,
+      stageChangedAt: new Date(),
+      lostReason: params.stage === 'perdido' ? params.lostReason || null : null,
+    },
+    select: { id: true, stage: true, stageChangedAt: true, lostReason: true },
   });
 }

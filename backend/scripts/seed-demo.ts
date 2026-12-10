@@ -54,6 +54,26 @@ const DATASETS: Record<string, Dataset> = {
       { id: 'demo-shampoo', name: 'Shampoo anticaspa', qty: 9, low: 5, cost: 16, sale: 34.9 },
     ],
   },
+  tatuagem: {
+    services: [
+      { id: 'demo-flash', name: 'Flash (até 7 cm)', min: 60, price: 250 },
+      { id: 'demo-fineline', name: 'Fineline pequena', min: 90, price: 350 },
+      { id: 'demo-sessao-tattoo', name: 'Sessão de fechamento', min: 240, price: 1200 },
+      { id: 'demo-retoque', name: 'Retoque', min: 45, price: 100 },
+      { id: 'demo-piercing', name: 'Piercing', min: 30, price: 90 },
+    ],
+    pros: [
+      { id: 'demo-nina', name: 'Nina Traço', specialty: 'Fineline' },
+      { id: 'demo-vitor', name: 'Vitor Sombra', specialty: 'Realismo' },
+      { id: 'demo-kai', name: 'Kai Old School', specialty: 'Tradicional' },
+    ],
+    products: [
+      { id: 'demo-pomada-tattoo', name: 'Pomada cicatrizante', qty: 20, low: 6, cost: 18, sale: 39.9 },
+      { id: 'demo-agulhas', name: 'Agulhas (cx)', qty: 4, low: 6, cost: 80, sale: null },
+      { id: 'demo-tinta', name: 'Tinta preta', qty: 12, low: 4, cost: 90, sale: null },
+      { id: 'demo-filme', name: 'Filme protetor', qty: 15, low: 5, cost: 25, sale: 45 },
+    ],
+  },
   studio: {
     services: [
       { id: 'demo-escova', name: 'Escova modelada', min: 45, price: 70 },

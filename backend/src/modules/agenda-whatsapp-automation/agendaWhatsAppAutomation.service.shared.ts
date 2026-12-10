@@ -17,7 +17,7 @@ export function getBotFollowUp15mMinutes(): number {
 
 export function isBarberOrStudioSegment(segmentRaw: unknown): boolean {
   const s = String(segmentRaw || '').trim().toLowerCase();
-  return s === 'barbearia' || s === 'barber' || s === 'studio';
+  return s === 'barbearia' || s === 'barber' || s === 'studio' || s === 'tatuagem';
 }
 
 export function parseIsoDate(raw: unknown): Date | null {

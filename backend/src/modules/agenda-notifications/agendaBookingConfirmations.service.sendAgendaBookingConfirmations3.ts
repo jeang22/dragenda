@@ -110,7 +110,7 @@ export async function sendAgendaBookingConfirmations(params: {
 
     const companyName = String(companyDisplayName || branding?.brandName || company?.name || '').trim() || 'Agenda';
     const segment = String(company?.segment || '').trim().toLowerCase();
-    const theme: 'studio' | 'barber' | 'default' = segment === 'studio' ? 'studio' : segment === 'barbearia' || segment === 'barber' ? 'barber' : 'default';
+    const theme: 'studio' | 'barber' | 'default' = segment === 'studio' ? 'studio' : segment === 'barbearia' || segment === 'barber' || segment === 'tatuagem' ? 'barber' : 'default';
 
     const whatsappLink = buildWhatsAppLink(branding?.whatsappPhone, branding?.whatsappMessage);
     const date = formatDateBR(booking.startsAt);

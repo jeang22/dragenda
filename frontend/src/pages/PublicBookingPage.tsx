@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { LegalFooter } from '@/components/LegalFooter';
-import { Briefcase, Phone, Flower2, Scissors } from 'lucide-react';
+import { Briefcase, Phone, Flower2, PenTool, Scissors } from 'lucide-react';
 
 import { type PublicAgendaBusyInterval, type PublicAgendaCustomerProfile, type PublicAgendaProfessional, type PublicAgendaService, type PublicAgendaUiConfig, type PublicAgendaWorkingHoursDay } from '@/services/publicAgenda';
 import { getActiveProfile } from '@/agenda/profile/terms';
@@ -53,7 +53,7 @@ function PublicAgendaStudioPage() {
 
   const profileKey = getActiveProfile().key;
   const pp = getActiveProfile().publicPage;
-  const ServiceIcon = profileKey === 'barbearia' ? Scissors : profileKey === 'agenda' ? Briefcase : Flower2;
+  const ServiceIcon = profileKey === 'barbearia' ? Scissors : profileKey === 'agenda' ? Briefcase : profileKey === 'tatuagem' ? PenTool : Flower2;
   const { brandName, aboutEnabled, locationEnabled, heroTopCtaText, heroBadgeText, heroTitleText, heroTitleHighlight, heroSubtitleText, heroPrimaryCtaText, aboutHighlights, galleryEnabled, galleryImages, socialsEnabled, socialLinks, whatsappUrl } = usePageContent({ ui, profileKey });
 
   const [services, setServices] = useState<PublicAgendaService[]>([]);

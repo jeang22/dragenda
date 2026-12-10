@@ -11,10 +11,14 @@ import {
   listInboxConversations,
   listInboxMessages,
   setInboxConversationStatus,
+  listKanbanCards,
+  setInboxConversationStage,
   type InboxConversationStatus,
 } from './agendaWhatsAppInbox.service';
 import { clearAgendaWhatsAppConversationState } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.service';
 import { appLogger } from '../../infra/logger';
+
+import { PRICE_MODE_SETTING_KEY, STAGES, resolvePriceMode } from './kanbanStage';
 
 const router = Router();
 
@@ -54,9 +58,47 @@ async function ensureAgendaCompany(companyId: string) {
     (err as any).statusCode = 403;
     throw err;
   }
+  return segment;
+}
+
+async function getPriceMode(companyId: string) {
+  const segment = await ensureAgendaCompany(companyId);
+  const row = await prisma.companySetting.findUnique({
+    where: { companyId_settingKey: { companyId, settingKey: PRICE_MODE_SETTING_KEY } },
+    select: { configValue: true },
+  });
+  return resolvePriceMode(segment, row?.configValue);
 }
 
 router.use(authenticateToken);
+
+router.get('/whatsapp/kanban', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    const companyId = getCompanyIdFromAuth(req);
+    const mode = await getPriceMode(companyId);
+    const enabled = mode !== 'fixo';
+    // ?modeOnly=1: o menu só precisa saber se o quadro existe.
+    const cards = enabled && !req.query.modeOnly ? await listKanbanCards(companyId) : [];
+    res.json({ success: true, mode, enabled, cards });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.patch('/whatsapp/inbox/conversations/:conversationId/stage', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    const companyId = getCompanyIdFromAuth(req);
+    if ((await getPriceMode(companyId)) === 'fixo') return res.status(403).json({ success: false, message: 'Quadro desativado.' });
+    if (!canWrite(String(req.user?.role || ''))) return res.status(403).json({ success: false, message: 'Acesso negado.' });
+
+    const params = z.object({ conversationId: z.string().uuid() }).parse(req.params);
+    const body = z.object({ stage: z.enum(STAGES), lostReason: z.string().trim().max(300).optional() }).parse(req.body ?? {});
+    const conversation = await setInboxConversationStage({ companyId, conversationId: params.conversationId, ...body });
+    res.json({ success: true, conversation });
+  } catch (e) {
+    next(e);
+  }
+});
 
 router.get('/whatsapp/inbox/conversations', async (req: AuthenticatedRequest, res, next) => {
   try {

@@ -1,0 +1,4 @@
+ALTER TABLE "AgendaWhatsAppConversation"
+  ADD COLUMN "stage" TEXT NOT NULL DEFAULT 'novo',
+  ADD COLUMN "stageChangedAt" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN "lostReason" TEXT;

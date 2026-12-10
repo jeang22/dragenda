@@ -12,7 +12,7 @@ export async function loginModuleUser(module: string, email: string, password: s
 
   const normalizeModuleAlias = (raw: unknown) => {
     const m = String(raw || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (['agenda', 'time', 'agendamento', 'barber', 'barbearia', 'studio'].includes(m)) return 'agenda';
+    if (['agenda', 'time', 'agendamento', 'barber', 'barbearia', 'studio', 'tatuagem'].includes(m)) return 'agenda';
     return m;
   };
 

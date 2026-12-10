@@ -49,7 +49,7 @@ export async function resolveAgendaCompanyId(explicitCompanyId?: string | null):
   if (envCompanyId) return envCompanyId;
 
   const candidates = await prisma.company.findMany({
-    where: { active: true, segment: { in: ['agenda', 'barbearia', 'studio'], mode: 'insensitive' } },
+    where: { active: true, segment: { in: ['agenda', 'barbearia', 'studio', 'tatuagem'], mode: 'insensitive' } },
     select: { id: true },
     take: 2,
   });

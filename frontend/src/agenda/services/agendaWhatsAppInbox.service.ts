@@ -58,3 +58,41 @@ export async function returnBotAgendaWhatsAppInboxConversation(conversationId: s
   const endpoint = `/agenda/whatsapp/inbox/conversations/${encodeURIComponent(conversationId)}/return-bot`;
   return apiCall<{ success: true; conversation: InboxConversation }>({ endpoint, method: 'POST', retry: true });
 }
+
+export const KANBAN_STAGES = [
+  ['novo', 'Novo'],
+  ['coletando_dados', 'Coletando dados'],
+  ['aguardando_orcamento', 'Aguardando orçamento'],
+  ['orcamento_enviado', 'Orçamento enviado'],
+  ['negociando', 'Negociando'],
+  ['aguardando_sinal', 'Aguardando sinal'],
+  ['agendado', 'Agendado'],
+  ['em_andamento', 'Em andamento'],
+  ['concluido', 'Concluído'],
+  ['perdido', 'Perdido'],
+] as const;
+export type KanbanStage = (typeof KANBAN_STAGES)[number][0];
+export type PriceMode = 'fixo' | 'orcamento' | 'misto';
+export const PRICE_MODE_CHANGE_EVENT = 'agenda-price-mode-change';
+
+export type KanbanCard = {
+  id: string;
+  phone: string;
+  customerName: string | null;
+  status: InboxConversationStatus;
+  stage: KanbanStage;
+  stageChangedAt: string;
+  lostReason: string | null;
+  lastMessagePreview: string | null;
+  lastDirection: 'in' | 'out' | null;
+};
+
+export async function getAgendaKanban(params?: { modeOnly?: boolean }) {
+  const endpoint = `/agenda/whatsapp/kanban${params?.modeOnly ? '?modeOnly=1' : ''}`;
+  return apiCall<{ success: true; mode: PriceMode; enabled: boolean; cards: KanbanCard[] }>({ endpoint, method: 'GET', retry: true });
+}
+
+export async function setAgendaKanbanStage(conversationId: string, stage: KanbanStage, lostReason?: string) {
+  const endpoint = `/agenda/whatsapp/inbox/conversations/${encodeURIComponent(conversationId)}/stage`;
+  return apiCall<{ success: true }>({ endpoint, method: 'PATCH', data: { stage, lostReason } });
+}

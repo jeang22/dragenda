@@ -27,5 +27,6 @@ export const BRANDING_KEYS = ['agenda', 'default'] as const;
 export const SIGNUP_PROFILES = [
   { key: 'barber', label: 'Barbearia', hint: 'Barbeiros, cortes e barba' },
   { key: 'studio', label: 'Studio / Salão', hint: 'Estética, beleza e bem-estar' },
+  { key: 'tatuagem', label: 'Tatuagem', hint: 'Estúdios e tatuadores' },
   { key: 'agenda', label: 'Outro serviço', hint: 'Clínicas, consultórios e demais serviços' },
 ] as const;

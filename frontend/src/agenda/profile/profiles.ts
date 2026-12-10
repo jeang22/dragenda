@@ -9,7 +9,7 @@
  *  - pequenos recursos opcionais (feature flags).
  */
 
-export type AgendaProfileKey = 'agenda' | 'barbearia' | 'studio';
+export type AgendaProfileKey = 'agenda' | 'barbearia' | 'studio' | 'tatuagem';
 
 export type AgendaTerms = {
   /** Nome do tipo de negócio: "Estúdio", "Barbearia", "Empresa" */
@@ -193,6 +193,80 @@ export const PROFILES: Record<AgendaProfileKey, AgendaProfile> = {
     features: { botFollowUp15m: true, stockProductCommission: false },
   },
 
+  tatuagem: {
+    key: 'tatuagem',
+    label: 'Tattoo',
+    themeClass: 'barber-theme',
+    storagePrefix: 'tattoo',
+    terms: {
+      business: 'Estúdio',
+      businessLower: 'estúdio',
+      ofBusiness: 'do estúdio',
+      inBusiness: 'no estúdio',
+      ourBusiness: 'nosso estúdio',
+      theBusiness: 'o estúdio',
+      toBusiness: 'ao estúdio',
+      professional: 'Tatuador',
+      professionalLower: 'tatuador',
+      professionals: 'Tatuadores',
+      professionalsLower: 'tatuadores',
+      ofProfessional: 'do tatuador',
+      fallbackBrand: 'Estúdio de Tattoo',
+      exampleBusinessName: 'Black Ink Tattoo',
+      menuDashboard: 'Painel do Estúdio',
+      menuAgenda: 'Agenda',
+      menuServices: 'Serviços',
+      menuProfessionals: 'Tatuadores',
+      menuClients: 'Clientes',
+      menuTeam: 'Equipe',
+      specialistLower: 'tatuador',
+      specialists: 'Tatuadores',
+      ourSpecialists: 'Nossos Tatuadores',
+      aSpecialist: 'um tatuador',
+      theSpecialist: 'o tatuador',
+      selectedSpecialist: 'Tatuador selecionado',
+      anySpecialist: 'qualquer tatuador',
+    },
+    site: {
+      aboutTitle: 'O Estúdio',
+      aboutDescription: 'Tatuagem autoral, com biossegurança e atendimento com hora marcada.',
+      highlights: [
+        { title: 'Arte Autoral', description: 'Cada projeto é desenhado para você, do traço fino ao fechamento.' },
+        { title: 'Biossegurança', description: 'Material descartável e esterilização em todas as sessões.' },
+        { title: 'Orçamento sem Surpresa', description: 'Valor, duração e número de sessões combinados antes de começar.' },
+      ],
+      galleryAltPrefix: 'Tatuagem',
+      galleryUrls: [],
+      exampleSlug: 'black-ink',
+    },
+    publicPage: {
+      heroBadge: 'Sua Próxima Tattoo',
+      heroSubtitle: 'Escolha o serviço, o tatuador e o melhor horário.',
+      aboutTitle: 'Arte na Pele',
+      highlights: [
+        { title: 'Arte Autoral', description: 'Cada projeto é desenhado para você, do traço fino ao fechamento.' },
+        { title: 'Biossegurança', description: 'Material descartável e esterilização em todas as sessões.' },
+        { title: 'Cuidados Pós-sessão', description: 'Orientação de cicatrização e retoque quando necessário.' },
+      ],
+      teamDescription: 'Tatuadores com estilos próprios para tirar a sua ideia do papel.',
+      locationDescription: 'Um estúdio preparado para sessões com conforto e segurança.',
+      heroTitle: 'Sua ideia na pele, com hora marcada.',
+      heroHighlight: 'com hora marcada.',
+      // CC0 (flickr 16058781110, brenkee); o estúdio troca em Site de Agendamento.
+      heroImage: 'https://live.staticflickr.com/7548/16058781110_029032b185_b.jpg',
+      servicesLabel: 'Serviços',
+      serviceWord: 'serviço',
+      serviceWords: 'serviços',
+      footerText: 'Tatuagem autoral, com cuidado do primeiro traço à cicatrização.',
+      clientArea: 'Área do Cliente',
+      welcomeBack: 'Bem-vindo de volta',
+      welcomeSpace: 'Bem-vindo ao seu espaço.',
+      newHere: 'Sou novo aqui',
+      clientId: 'Identificação do Cliente',
+    },
+    features: { botFollowUp15m: true, stockProductCommission: false },
+  },
+
   barbearia: {
     key: 'barbearia',
     label: 'Barbearia',
@@ -344,5 +418,6 @@ export function resolveProfileKey(segment: unknown): AgendaProfileKey {
   const s = String(segment || '').trim().toLowerCase();
   if (s === 'barbearia' || s === 'barber') return 'barbearia';
   if (s === 'studio') return 'studio';
+  if (s === 'tatuagem') return 'tatuagem';
   return 'agenda';
 }

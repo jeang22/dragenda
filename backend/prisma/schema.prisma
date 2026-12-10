@@ -389,6 +389,10 @@ model AgendaWhatsAppConversation {
   lastMessageAt         DateTime?               @db.Timestamptz(6)
   lastMessagePreview    String?
   lastCustomerMessageAt DateTime?               @db.Timestamptz(6)
+  /// Etapa do quadro de atendimento (ver kanbanStage.ts)
+  stage                 String                  @default("novo")
+  stageChangedAt        DateTime                @default(now()) @db.Timestamptz(6)
+  lostReason            String?
   metadata              Json?
   createdAt             DateTime                @default(now()) @db.Timestamptz(6)
   updatedAt             DateTime                @default(now()) @updatedAt @db.Timestamptz(6)

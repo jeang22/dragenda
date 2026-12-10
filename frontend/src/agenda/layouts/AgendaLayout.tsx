@@ -21,6 +21,8 @@ import { WhatsAppConnectionBanner } from '@/agenda/components/WhatsAppConnection
 import { Topbar } from '@/design-system';
 import { PageSkeleton } from '@/shared/motion/PageSkeleton';
 
+import { getAgendaKanban, PRICE_MODE_CHANGE_EVENT } from '@/agenda/services/agendaWhatsAppInbox.service';
+
 import '../profile/theme.css';
 import { T } from '@/agenda/profile/terms';
 import { BRANDING_CHANGE_EVENT, readBrandingFromStorage } from './AgendaLayout.shared';
@@ -115,18 +117,28 @@ function AgendaLayoutInner() {
     [branding?.logo, branding?.name, ui.panelTitle]
   );
 
+  const [hasKanban, setHasKanban] = useState(false);
+  useEffect(() => {
+    const load = () => {
+      getAgendaKanban({ modeOnly: true }).then((r) => setHasKanban(r.enabled)).catch(() => setHasKanban(false));
+    };
+    load();
+    window.addEventListener(PRICE_MODE_CHANGE_EVENT, load);
+    return () => window.removeEventListener(PRICE_MODE_CHANGE_EVENT, load);
+  }, [currentUser?.id]);
+
   const menuSections = useMemo(() => {
     const termMap: Record<string, string> = {
       servicos: ui.terms.servicesPlural,
     };
     return buildAgendaMenu(ui.profile).map((section) => ({
       ...section,
-      items: section.items.map((it) => ({
+      items: section.items.filter((it) => it.id !== 'quadro' || hasKanban).map((it) => ({
         ...it,
         label: termMap[it.id] || it.label,
       })),
     }));
-  }, [ui.terms.servicesPlural, ui.profile]);
+  }, [ui.terms.servicesPlural, ui.profile, hasKanban]);
 
   const pageTitle = useMemo(() => {
     const full = `${location.pathname}${location.search || ''}`;

@@ -15,11 +15,13 @@ import {
 import { fmtDateTime, sourceIcon, statusBadge } from './WhatsAppInboxPage.shared';
 
 export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) {
+  // ?c=<id> vem do quadro: abre a conversa mesmo que esteja fora do filtro.
+  const linkedId = new URLSearchParams(window.location.search).get('c');
   const [status, setStatus] = useState<InboxConversationStatus>('handoff');
   const [loadingList, setLoadingList] = useState(false);
   const [loadingThread, setLoadingThread] = useState(false);
   const [conversations, setConversations] = useState<InboxConversation[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(linkedId);
 
   const [thread, setThread] = useState<{ conversation: InboxConversation; messages: InboxMessage[] } | null>(null);
   const [draft, setDraft] = useState('');
@@ -30,14 +32,20 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
 
   const selected = useMemo(() => {
     if (!selectedId) return null;
-    return conversations.find((c) => c.id === selectedId) || null;
-  }, [conversations, selectedId]);
+    return conversations.find((c) => c.id === selectedId) || (thread?.conversation.id === selectedId ? thread.conversation : null);
+  }, [conversations, selectedId, thread]);
+
+  const visible = useMemo(() => {
+    const digits = searchTerm.replace(/\D/g, '');
+    return digits ? conversations.filter((c) => c.phone.includes(digits)) : conversations;
+  }, [conversations, searchTerm]);
 
   async function refreshList(opts?: { keepSelection?: boolean }) {
     setLoadingList(true);
     try {
       const res = await listAgendaWhatsAppInboxConversations({ status, limit: 60 });
       setConversations(res.conversations || []);
+      if (linkedId && selectedId === linkedId) return;
       if (!opts?.keepSelection) {
         const first = (res.conversations || [])[0];
         if (first?.id) setSelectedId(first.id);
@@ -186,7 +194,7 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
           </div>
 
           <div className="flex-1 overflow-y-auto custom-scrollbar divide-y divide-slate-50">
-            {conversations.length > 0 ? conversations.map((c) => {
+            {visible.length > 0 ? visible.map((c) => {
               const active = c.id === selectedId;
               return (
                 <button

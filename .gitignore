@@ -22,3 +22,8 @@ backend/uploads/
 # sistema
 .DS_Store
 Thumbs.db
+
+# chaves de acesso
+*.key
+*.key.pub
+*.pem

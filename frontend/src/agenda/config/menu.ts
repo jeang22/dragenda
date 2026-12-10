@@ -16,6 +16,7 @@ import {
   Settings,
   Shield,
   Sparkles,
+  SquareKanban,
   Star,
   TicketPercent,
   UserRound,
@@ -34,6 +35,7 @@ const PROFILE_ICONS: Record<
 > = {
   agenda: { dashboard: LayoutDashboard, services: Briefcase, professionals: Users, clients: Users, team: Shield },
   studio: { dashboard: LayoutDashboard, services: Sparkles, professionals: UserRound, clients: Users, team: Users },
+  tatuagem: { dashboard: LayoutDashboard, services: Sparkles, professionals: UserRound, clients: Users, team: Users },
   barbearia: { dashboard: IconChair, services: IconScissors, professionals: IconBeard, clients: Shield, team: IconRazor },
 };
 
@@ -68,6 +70,7 @@ export function buildAgendaMenu(profile: AgendaProfile): AgendaMenuSection[] {
         { id: 'fila', label: 'Fila', path: `${base}/fila`, icon: ListOrdered, module: 'fila' },
         { id: 'atendimento', label: 'Atendimento', path: `${base}/atendimento`, icon: ClipboardCheck, module: 'atendimento' },
         { id: 'conversas', label: 'Conversas', path: `${base}/conversas`, icon: MessageCircle, module: 'conversas' },
+        { id: 'quadro', label: 'Quadro', path: `${base}/quadro`, icon: SquareKanban, module: 'conversas' },
         { id: 'totens', label: 'Totens', path: `${base}/totens`, icon: MonitorSmartphone, module: 'totens' },
         { id: 'marketing', label: 'Marketing', path: `${base}/marketing`, icon: Megaphone, module: 'marketing' },
         { id: 'whatsapp', label: 'WhatsApp', path: `${base}/whatsapp`, icon: MessageCircle, module: 'whatsapp' },

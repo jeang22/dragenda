@@ -17,6 +17,7 @@ const SurveysPage = lazy(() => import('./pages/SurveysPage').then((m) => ({ defa
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
 const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage').then((m) => ({ default: m.WhatsAppPage })));
 const WhatsAppInboxPage = lazy(() => import('@/agenda/pages/WhatsAppInboxPage').then((m) => ({ default: m.WhatsAppInboxPage })));
+const KanbanPage = lazy(() => import('./pages/KanbanPage').then((m) => ({ default: m.KanbanPage })));
 const ConfiguracoesPage = lazy(() => import('./pages/ConfiguracoesPage').then((m) => ({ default: m.ConfiguracoesPage })));
 const CouponsPage = lazy(() => import('./pages/CouponsPage').then((m) => ({ default: m.CouponsPage })));
 const TotemsListPage = lazy(() => import('./pages/TotemsListPage').then((m) => ({ default: m.TotemsListPage })));
@@ -54,6 +55,7 @@ export const agendaRoutes: RouteObject[] = [
       { path: 'clientes', element: <ClientsPage /> },
       { path: 'marketing', element: <MarketingPage /> },
       { path: 'conversas', element: <WhatsAppInboxPage /> },
+      { path: 'quadro', element: <KanbanPage /> },
       { path: 'whatsapp', element: <WhatsAppPage /> },
       { path: 'site', element: <AgendaSitePage /> },
       { path: 'clube', element: <AgendaSubscriptionClubPage /> },

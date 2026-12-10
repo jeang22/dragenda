@@ -1,3 +1,4 @@
+import { PriceModeCard } from '@/agenda/components/PriceModeCard';
 import { useMemo, useState, useEffect } from 'react';
 import { Settings, Building, Palette, Bell, Upload, Loader2, Mail, Bot, ChevronRight, Info, Globe, ShieldCheck, Sparkles, Cloud, CheckCircle2, Menu, X } from 'lucide-react';
 import apiClient from '@/services/apiClient';
@@ -559,6 +560,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
           <div className="flex flex-col w-full max-w-full space-y-6">
             
             {/* Tab: Geral */}
+            {activeTab === 'geral' && <PriceModeCard />}
             {activeTab === 'geral' && (
               <FormCard 
                 title={`Perfil da ${entityLabel}`} 
