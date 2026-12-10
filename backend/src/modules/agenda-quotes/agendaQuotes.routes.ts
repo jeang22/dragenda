@@ -4,7 +4,10 @@ import type { Readable } from 'stream';
 import { authenticateToken, type AuthenticatedRequest } from '../../middlewares/auth';
 import { getObject } from '../../utils/r2Client';
 import { getCompanyR2Account } from '../../services/r2Router.service';
-import { getQuoteById, quoteReferences } from './agendaQuotes.service';
+import { getQuoteById, getQuoteForConversation, quoteReferences } from './agendaQuotes.service';
+import { getDepositSettings, suggestDepositCents } from './agendaQuotes.settings';
+import { canResendQuote } from './agendaQuotes.status';
+import { QuoteError, sendQuoteOffer } from './agendaQuotes.send';
 
 const router = Router();
 
@@ -39,6 +42,53 @@ router.get('/quotes/:id/references/:index', async (req: AuthenticatedRequest, re
     (obj.Body as Readable).pipe(res);
   } catch (e) {
     next(e);
+  }
+});
+
+function forbidIfReadOnly(req: AuthenticatedRequest) {
+  if (!canWrite(String(req.user?.role || ''))) throw new QuoteError('Acesso negado.', 403);
+}
+
+function sendError(res: any, next: any, e: unknown) {
+  if (e instanceof QuoteError) return res.status(e.statusCode).json({ success: false, message: e.message });
+  return next(e);
+}
+
+router.get('/quotes/by-conversation/:conversationId', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    const companyId = getCompanyIdFromAuth(req);
+    const { conversationId } = z.object({ conversationId: z.string().uuid() }).parse(req.params);
+    const [quote, depositSettings] = await Promise.all([getQuoteForConversation(companyId, conversationId), getDepositSettings(companyId)]);
+    res.json({
+      success: true,
+      quote: quote ? { ...quote, referencesCount: quoteReferences(quote).length } : null,
+      canResend: quote ? canResendQuote(quote.status) : false,
+      depositSettings: { ...depositSettings, pixKey: undefined },
+      suggestedDepositCents: quote?.totalPriceCents ? suggestDepositCents(depositSettings, quote.totalPriceCents) : null,
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+
+const offerSchema = z.object({
+  professionalKey: z.string().trim().min(1),
+  totalPriceCents: z.number().int().positive().max(100_000_000),
+  sessions: z.number().int().min(1).max(20),
+  sessionMinutes: z.number().int().min(15).max(720),
+  depositCents: z.number().int().min(0),
+  messageToCustomer: z.string().trim().max(500).optional().nullable(),
+});
+
+router.post('/quotes/:id/send', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    forbidIfReadOnly(req);
+    const companyId = getCompanyIdFromAuth(req);
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const quote = await sendQuoteOffer(companyId, id, offerSchema.parse(req.body ?? {}));
+    res.json({ success: true, quote });
+  } catch (e) {
+    sendError(res, next, e);
   }
 });
 

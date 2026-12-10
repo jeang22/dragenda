@@ -82,3 +82,18 @@ export async function appendQuoteReference(companyId: string, id: string, ref: {
   const references = [...quoteReferences(q), { ...ref, at: new Date().toISOString() }];
   return updateQuote(companyId, id, { references });
 }
+
+/** Telefone completo para enviar mensagem (phoneNorm fica sem o 55). */
+export async function quoteCustomerPhone(q: Pick<AgendaQuote, 'companyId' | 'conversationId' | 'phoneNorm'>): Promise<string> {
+  if (q.conversationId) {
+    const convo = await prisma.agendaWhatsAppConversation.findFirst({ where: { id: q.conversationId, companyId: q.companyId }, select: { phone: true } });
+    if (convo?.phone) return convo.phone;
+  }
+  return q.phoneNorm.length <= 11 ? `55${q.phoneNorm}` : q.phoneNorm;
+}
+
+export async function getQuoteForConversation(companyId: string, conversationId: string): Promise<AgendaQuote | null> {
+  const convo = await prisma.agendaWhatsAppConversation.findFirst({ where: { id: conversationId, companyId }, select: { phone: true } });
+  if (!convo) return null;
+  return getLatestQuoteForPhone(companyId, convo.phone);
+}

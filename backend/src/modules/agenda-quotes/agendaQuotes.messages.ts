@@ -42,3 +42,30 @@ export function ownerSummary(q: AgendaQuote, link: string): string {
     `Orçar no painel: ${link}`,
   ].filter(Boolean).join('\n');
 }
+
+export function quoteOffer(
+  q: Pick<AgendaQuote, 'description' | 'totalPriceCents' | 'sessions' | 'sessionMinutes' | 'depositCents' | 'messageToCustomer'>,
+  professionalLabel: string | null,
+): string {
+  const sessions = q.sessions || 1;
+  const lines = [
+    '💬 Seu orçamento chegou!',
+    '',
+    q.description ? `🎨 ${q.description}` : null,
+    `💰 Valor total: ${formatBRL(q.totalPriceCents || 0)}`,
+    `⏱️ ${sessions} ${sessions === 1 ? 'sessão' : 'sessões'} de ${formatDuration(q.sessionMinutes || 60)}`,
+    professionalLabel ? `👤 Tatuador(a): ${professionalLabel}` : null,
+    q.depositCents ? `📌 Sinal para reservar o horário: ${formatBRL(q.depositCents)} (abatido do valor)` : null,
+    q.messageToCustomer ? `\n${q.messageToCustomer}` : null,
+    '',
+    'Como você quer seguir?',
+    '1️⃣ Quero agendar',
+    '2️⃣ Quero conversar sobre o valor',
+    '3️⃣ Não quero',
+  ];
+  return lines.filter((l) => l !== null).join('\n');
+}
+
+export const quoteNegotiatingReply = () => 'Certo! Vou falar com o tatuador e já te retorno por aqui 🙂';
+export const quoteDeclinedReply = () => 'Tudo bem! Obrigado pelo interesse 🙏 Se mudar de ideia, é só chamar.';
+export const quoteReplyOptions = () => 'Me responde com o número:\n1️⃣ Quero agendar\n2️⃣ Quero conversar sobre o valor\n3️⃣ Não quero';

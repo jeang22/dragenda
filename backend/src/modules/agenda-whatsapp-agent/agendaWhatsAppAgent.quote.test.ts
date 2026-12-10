@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({ quote: null as any, priceMode: 'misto' as string, notified: [] as string[] }));
+const db = vi.hoisted(() => ({ quote: null as any, priceMode: 'misto' as string, notified: [] as string[], lostReason: null as string | null }));
 
 vi.mock('../../infra/prisma', () => ({
   prisma: {
@@ -21,6 +21,7 @@ vi.mock('../agenda-quotes/agendaQuotes.service', () => ({
   createQuote: async (p: any) => (db.quote = { id: 'q1', status: 'coletando', description: null, sizeCm: null, bodyPart: null, firstTattoo: null, notes: [], references: [], phoneNorm: '8591212124', conversationId: p.conversationId, customerName: null }),
   updateQuote: async (_c: string, _id: string, patch: any) => (db.quote = { ...db.quote, ...patch }),
   appendQuoteNote: async (_c: string, _id: string, text: string) => (db.quote = { ...db.quote, notes: [...db.quote.notes, { text }] }),
+  syncQuoteStage: async (_q: any, lostReason?: string) => { db.lostReason = lostReason ?? null; },
   quoteNotes: (q: any) => q.notes,
   quoteReferences: (q: any) => q.references,
 }));
@@ -75,5 +76,38 @@ describe('triagem de orçamento no bot', () => {
     const r = await handleQuoteFlow(ctx('esqueci de dizer, quero colorida', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
     expect(r!.reply).toContain('já está com o tatuador');
     expect(db.quote.notes[0].text).toContain('colorida');
+  });
+
+  describe('resposta ao orçamento enviado', () => {
+    const sent = () => ({ id: 'q1', status: 'enviado', notes: [], references: [], phoneNorm: '8591212124', professionalKey: 'p1', sessionMinutes: 150, description: 'Rosa' });
+
+    it('pedir desconto vai para negociação e avisa o dono', async () => {
+      db.quote = sent();
+      const r = await handleQuoteFlow(ctx('tá meio caro, faz por 400?', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
+      expect(db.quote.status).toBe('negociando');
+      expect(r!.reply).toContain('falar com o tatuador');
+      expect(db.notified[0]).toContain('400');
+    });
+
+    it('recusa marca perdido com o motivo', async () => {
+      db.quote = sent();
+      const r = await handleQuoteFlow(ctx('3', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
+      expect(db.quote.status).toBe('recusado');
+      expect(db.lostReason).toBe('3');
+      expect(r!.reply).toContain('Obrigado');
+    });
+
+    it('resposta confusa repete as opções', async () => {
+      db.quote = sent();
+      const r = await handleQuoteFlow(ctx('hmm deixa eu ver', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
+      expect(db.quote.status).toBe('enviado');
+      expect(r!.reply).toContain('1️⃣');
+    });
+
+    it('aceite marca aceito', async () => {
+      db.quote = sent();
+      await handleQuoteFlow(ctx('1', { step: 'collecting', data: {}, lastUpdatedAt: '' }));
+      expect(db.quote.status).toBe('aceito');
+    });
   });
 });

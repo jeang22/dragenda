@@ -6,8 +6,8 @@ import { saveState } from './agendaWhatsAppAgent.state';
 import { detectNo, detectYes, normalizeText } from './agendaWhatsAppAgent.intents';
 import { getSettingValue } from '../agenda-config/agendaConfig.routes.normalizeGoogleReview';
 import { PRICE_MODE_SETTING_KEY, resolvePriceMode, type PriceMode } from '../agenda-whatsapp-inbox/kanbanStage';
-import { appendQuoteNote, createQuote, getOpenQuote, updateQuote } from '../agenda-quotes/agendaQuotes.service';
-import { isRefsDone, parseBodyPart, parseQuoteKind, parseSizeCm } from '../agenda-quotes/agendaQuotes.parse';
+import { appendQuoteNote, createQuote, getOpenQuote, syncQuoteStage, updateQuote } from '../agenda-quotes/agendaQuotes.service';
+import { isRefsDone, parseBodyPart, parseQuoteKind, parseQuoteReply, parseSizeCm } from '../agenda-quotes/agendaQuotes.parse';
 import * as M from '../agenda-quotes/agendaQuotes.messages';
 import { notifyAdminWhatsAppText } from '../whatsapp/whatsappSessionHealth.service';
 
@@ -109,9 +109,7 @@ async function applyToStep(ctx: Ctx, q: AgendaQuote): Promise<AgendaWhatsAppAgen
 
 async function finishTriage(ctx: Ctx, q: AgendaQuote): Promise<AgendaWhatsAppAgentResult> {
   const updated = await updateQuote(ctx.companyId, q.id, { status: 'aguardando_orcamento' });
-  const base = String(env.vitePublicUrl || '').replace(/\/+$/, '');
-  const link = `${base}/painel/conversas${updated.conversationId ? `?c=${updated.conversationId}` : ''}`;
-  notifyAdminWhatsAppText(ctx.companyId, M.ownerSummary(updated, link)).catch(() => undefined);
+  notifyAdminWhatsAppText(ctx.companyId, M.ownerSummary(updated, panelLink(updated.conversationId))).catch(() => undefined);
   ctx.state.data.awaitingField = null;
   return reply(ctx, M.sentToArtist());
 }
@@ -135,6 +133,41 @@ async function startQuote(ctx: Ctx, firstText?: string): Promise<AgendaWhatsAppA
   return reply(ctx, ASK[nextQuoteStep(q)]());
 }
 
+function panelLink(conversationId: string | null) {
+  const base = String(env.vitePublicUrl || '').replace(/\/+$/, '');
+  return `${base}/painel/conversas${conversationId ? `?c=${conversationId}` : ''}`;
+}
+
+async function handleQuoteReply(ctx: Ctx, quote: AgendaQuote): Promise<AgendaWhatsAppAgentResult> {
+  const answer = parseQuoteReply(ctx.text);
+  if (answer === 'accept') {
+    const accepted = await updateQuote(ctx.companyId, quote.id, { status: 'aceito' });
+    return startQuoteBooking(ctx, accepted);
+  }
+  if (answer === 'negotiate') {
+    await appendQuoteNote(ctx.companyId, quote.id, ctx.text);
+    await updateQuote(ctx.companyId, quote.id, { status: 'negociando' });
+    const who = quote.customerName || quote.phoneNorm;
+    notifyAdminWhatsAppText(ctx.companyId, `💬 ${who} quer conversar sobre o orçamento:
+"${ctx.text}"
+
+Responder/novo orçamento: ${panelLink(quote.conversationId)}`).catch(() => undefined);
+    return reply(ctx, M.quoteNegotiatingReply());
+  }
+  if (answer === 'decline') {
+    const declined = await updateQuote(ctx.companyId, quote.id, { status: 'recusado' });
+    await syncQuoteStage(declined, ctx.text.slice(0, 300));
+    return reply(ctx, M.quoteDeclinedReply());
+  }
+  return reply(ctx, M.quoteReplyOptions());
+}
+
+/** Agendamento da 1ª sessão do orçamento aceito (detalhado na etapa de agendamento). */
+export async function startQuoteBooking(ctx: Ctx, quote: AgendaQuote): Promise<AgendaWhatsAppAgentResult> {
+  ctx.state.data.quoteId = quote.id;
+  return reply(ctx, 'Oba! Vamos marcar a primeira sessão 🙌');
+}
+
 /**
  * Funil de orçamento (empresas `misto`/`orcamento`). Retorna null para seguir o funil normal de serviços.
  * O passo vem dos campos do orçamento, não do estado da conversa (que expira em 30 min).
@@ -148,8 +181,8 @@ export async function handleQuoteFlow(ctx: Ctx): Promise<AgendaWhatsAppAgentResu
   if (quote?.status === 'coletando') return applyToStep(ctx, quote);
 
   if (quote && ['aguardando_orcamento', 'negociando', 'aguardando_sinal', 'enviado', 'aceito'].includes(quote.status)) {
-    // Respostas ao orçamento e agendamento entram nas próximas etapas; aqui só registra.
-    if (quote.status === 'enviado' || quote.status === 'aceito') return null;
+    if (quote.status === 'enviado') return handleQuoteReply(ctx, quote);
+    if (quote.status === 'aceito') return startQuoteBooking(ctx, quote);
     await appendQuoteNote(ctx.companyId, quote.id, ctx.text);
     return reply(ctx, M.stillWithArtist());
   }
