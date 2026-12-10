@@ -1,4 +1,5 @@
 import { PriceModeCard } from '@/agenda/components/PriceModeCard';
+import { QuoteDepositCard } from '@/agenda/components/QuoteDepositCard';
 import { useMemo, useState, useEffect } from 'react';
 import { Settings, Building, Palette, Bell, Upload, Loader2, Mail, Bot, ChevronRight, Info, Globe, ShieldCheck, Sparkles, Cloud, CheckCircle2, Menu, X } from 'lucide-react';
 import apiClient from '@/services/apiClient';
@@ -574,6 +575,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
             
             {/* Tab: Geral */}
             {activeTab === 'geral' && <PriceModeCard />}
+            {activeTab === 'geral' && <QuoteDepositCard />}
             {activeTab === 'geral' && (
               <FormCard 
                 title={`Perfil da ${entityLabel}`} 

@@ -13,6 +13,7 @@ import {
   type InboxMessage,
 } from '@/agenda/services/agendaWhatsAppInbox.service';
 import { fmtDateTime, sourceIcon, statusBadge } from './WhatsAppInboxPage.shared';
+import { QuotePanel } from '@/agenda/components/QuotePanel';
 
 export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) {
   // ?c=<id> vem do quadro: abre a conversa mesmo que esteja fora do filtro.
@@ -272,6 +273,8 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
               </div>
             )}
           </header>
+
+          {thread?.conversation?.id && <QuotePanel conversationId={thread.conversation.id} />}
 
           <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar flex flex-col-reverse">
              <div className="space-y-6">

@@ -10,6 +10,9 @@ export type AgendaBooking = {
   status?: string | null;
   notes: string | null;
   createdAt: string;
+  /** Duração própria do agendamento (sessão de orçamento). */
+  durationMinutes?: number | null;
+  serviceLabel?: string | null;
 };
 
 export type AttendanceServiceLineInput = { serviceKey: string; quantity: number };

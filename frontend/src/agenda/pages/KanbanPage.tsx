@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { getAgendaKanban, KANBAN_STAGES, setAgendaKanbanStage, type KanbanCard, type KanbanStage } from '@/agenda/services/agendaWhatsAppInbox.service';
 import { PRODUCT } from '@/config/product';
+import { formatBRL } from '@/agenda/services/agendaQuotes.service';
 
 // 10 etapas não cabem lado a lado: o quadro mostra 4 fases e a etapa exata vai no cartão.
 const PHASES: Array<{ label: string; stages: KanbanStage[] }> = [
@@ -107,6 +108,11 @@ export function KanbanPage() {
                     <div className="flex flex-wrap gap-1 text-[11px]">
                       <span className={`rounded px-1.5 py-0.5 font-medium ${c.stage === 'perdido' ? 'bg-rose-100 text-rose-700' : 'bg-indigo-50 text-indigo-700'}`}>{STAGE_LABEL[c.stage]}</span>
                       {c.status === 'handoff' && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Precisa de humano</span>}
+                      {c.quote?.totalPriceCents ? (
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">
+                          {formatBRL(c.quote.totalPriceCents)}{c.quote.sessions && c.quote.sessions > 1 ? ` · ${c.quote.sessions} sessões` : ''}
+                        </span>
+                      ) : c.quote ? <span className="rounded bg-violet-50 px-1.5 py-0.5 text-violet-700">Orçamento</span> : null}
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
                         {c.lastDirection === 'in' ? 'Vez do estúdio' : 'Vez do cliente'}
                       </span>

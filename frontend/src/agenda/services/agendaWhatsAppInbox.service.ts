@@ -85,6 +85,7 @@ export type KanbanCard = {
   lostReason: string | null;
   lastMessagePreview: string | null;
   lastDirection: 'in' | 'out' | null;
+  quote?: { id: string; status: string; totalPriceCents: number | null; sessions: number | null } | null;
 };
 
 export async function getAgendaKanban(params?: { modeOnly?: boolean }) {

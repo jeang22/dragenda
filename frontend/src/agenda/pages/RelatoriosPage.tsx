@@ -344,7 +344,7 @@ export function RelatoriosPage() {
       if (isCancelledStatus(b?.status)) continue;
       const pid = String(b?.professionalKey || '').trim() || `Sem ${T.professionalLower}`;
       const sid = String(b?.serviceKey || '').trim();
-      const duration = sid ? Number(serviceById.get(sid)?.durationMinutes || 30) : 30;
+      const duration = Number(b?.durationMinutes) || (sid ? Number(serviceById.get(sid)?.durationMinutes || 30) : 30);
       const item = counts.get(pid) || { total: 0, revenue: 0, bookedMinutes: 0 };
       item.total += 1;
       item.bookedMinutes += Math.max(5, Number.isFinite(duration) ? duration : 30);

@@ -6,6 +6,14 @@ import { prisma } from '../../infra/prisma';
 import { listRelationalAttendances } from './agendaAttendance.routes.attendanceRowToRecord';
 import { normalizeAttendances } from './agendaAttendance.routes.normalizeAttendances';
 
+/** Sessão de orçamento: sem serviço, duração e nome vêm do agendamento (só esses dois campos do metadata). */
+function bookingSessionFields(metadata: any) {
+  return {
+    durationMinutes: Number.isInteger(metadata?.durationMinutes) ? metadata.durationMinutes : null,
+    serviceLabel: typeof metadata?.serviceLabel === 'string' ? metadata.serviceLabel : null,
+  };
+}
+
 export function registerBookings4Routes(router: Router) {
 // GET /api/agenda/bookings?date=YYYY-MM-DD
 router.get('/bookings', async (req: AuthenticatedRequest, res, next) => {
@@ -55,6 +63,7 @@ router.get('/bookings', async (req: AuthenticatedRequest, res, next) => {
           status: true,
           notes: true,
           createdAt: true,
+          metadata: true,
         },
       });
     } catch (err) {
@@ -78,6 +87,7 @@ router.get('/bookings', async (req: AuthenticatedRequest, res, next) => {
         startsAt: b.startsAt.toISOString(),
         serviceKey: b.serviceKey,
         professionalKey: b.professionalKey,
+        ...bookingSessionFields(b.metadata),
         status: b.status,
         notes: b.notes,
         createdAt: b.createdAt.toISOString(),
@@ -130,6 +140,7 @@ router.get('/bookings/range', async (req: AuthenticatedRequest, res, next) => {
           status: true,
           notes: true,
           createdAt: true,
+          metadata: true,
         },
       });
     } catch (err) {
@@ -157,6 +168,7 @@ router.get('/bookings/range', async (req: AuthenticatedRequest, res, next) => {
         startsAt: b.startsAt.toISOString(),
         serviceKey: b.serviceKey,
         professionalKey: b.professionalKey,
+        ...bookingSessionFields(b.metadata),
         status: b.status,
         notes: b.notes,
         createdAt: b.createdAt.toISOString(),

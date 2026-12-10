@@ -39,7 +39,11 @@ export async function sendQuoteOffer(companyId: string, quoteId: string, input: 
   const phone = await quoteCustomerPhone(quote);
 
   // Envia antes de gravar: se o WhatsApp estiver fora, o orçamento não fica "enviado" sem ter saído.
-  await whatsappManager.sendText(companyId, phone, text);
+  try {
+    await whatsappManager.sendText(companyId, phone, text);
+  } catch {
+    throw new QuoteError('Não consegui enviar pelo WhatsApp. Confira se o WhatsApp está conectado e tente de novo.', 502);
+  }
   await appendInboxMessage({ companyId, phone, direction: 'out', source: 'human', text, lastCustomer: false });
 
   return updateQuote(companyId, quoteId, {

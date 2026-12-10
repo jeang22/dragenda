@@ -83,8 +83,8 @@ export function AgendaPage() {
     return () => { alive = false; };
   }, []);
   const serviceById = useMemo(() => new Map(allServices.map((s) => [s.id, s] as const)), [allServices]);
-  const bookingDuration = (b: AgendaBooking) => Math.max(15, Number(serviceById.get(String(b.serviceKey || ''))?.durationMinutes) || 30);
-  const bookingServiceName = (b: AgendaBooking) => (b.serviceKey ? serviceById.get(b.serviceKey)?.name || '' : '');
+  const bookingDuration = (b: AgendaBooking) => Math.max(15, Number(b.durationMinutes || serviceById.get(String(b.serviceKey || ''))?.durationMinutes) || 30);
+  const bookingServiceName = (b: AgendaBooking) => (b.serviceKey ? serviceById.get(b.serviceKey)?.name || '' : b.serviceLabel || '');
 
   const openCreateModal = (prefill?: { date?: string; time?: string }) => {
     setCreateOpen(true);
