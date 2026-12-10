@@ -17,6 +17,8 @@ import * as M from './agendaQuotes.messages';
 
 export type DepositMode = 'none' | 'manual' | 'auto';
 const PENDING = ['PENDING_PAYMENT', 'AWAITING_DEPOSIT'];
+/** Mínimo aceito pelo Mercado Pago é 30 min; 1 de folga para a emissão. */
+export const PIX_EXPIRES_MINUTES = 31;
 
 export function depositStatusOverride(mode: DepositMode): string | null {
   if (mode === 'auto') return 'PENDING_PAYMENT';
@@ -146,7 +148,9 @@ async function startAutoDeposit(companyId: string, bookingId: string, depositCen
     description: `Sinal - ${p.serviceLabel} (${when(p.startsAt)})`,
     items: [{ id: 'agenda_booking', title: `Sinal - ${p.serviceLabel}`, description: 'Pagamento de sinal', quantity: 1, unit_price: amount }],
     metadata: { kind: 'agenda_booking', bookingId, paymentMode: 'deposit' },
-  } as any);
+    // Vence antes da vaga cair (QUOTE_TTL_MINUTES = 35): sem Pix pago depois do horário liberado.
+    pixExpiresAt: new Date(Date.now() + PIX_EXPIRES_MINUTES * 60_000),
+  });
   const row = await prisma.agendaTotemBooking.findUnique({ where: { id: bookingId }, select: { metadata: true } });
   await prisma.agendaTotemBooking.update({
     where: { id: bookingId },

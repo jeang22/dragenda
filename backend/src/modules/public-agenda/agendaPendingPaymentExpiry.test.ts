@@ -55,8 +55,8 @@ describe('Pix pendente de agendamento', () => {
     expect(db.status.p).toBe('PENDING_PAYMENT');
   });
 
-  it('sinal de orçamento segura a vaga 30 min e, ao expirar, devolve o cliente para escolher outro horário', async () => {
-    db.rows = [row('young', 25, { quoteId: 'q1' }), row('old', 31, { quoteId: 'q2' })];
+  it('sinal de orçamento segura a vaga 35 min (Pix vence em 31) e, ao expirar, devolve o cliente para escolher outro horário', async () => {
+    db.rows = [row('young', 33, { quoteId: 'q1' }), row('old', 36, { quoteId: 'q2' })];
     await expirePendingAgendaPaymentsTick();
     expect(db.status.young).toBe('PENDING_PAYMENT');
     expect(db.status.old).toBe('CANCELLED');

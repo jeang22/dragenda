@@ -6,6 +6,7 @@ describe('agendaQuotes.status', () => {
     expect(canResendQuote('aguardando_orcamento')).toBe(true);
     expect(canResendQuote('enviado')).toBe(true);
     expect(canResendQuote('negociando')).toBe(true);
+    expect(canResendQuote('aceito')).toBe(true);
     expect(canResendQuote('aguardando_sinal')).toBe(false);
     expect(canResendQuote('agendado')).toBe(false);
   });

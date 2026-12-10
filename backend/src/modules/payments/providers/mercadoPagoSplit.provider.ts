@@ -100,6 +100,7 @@ export class MercadoPagoSplitProvider implements IPaymentProvider {
     // PIX
     if (request.type === 'pix') {
       payload.payment_method_id = 'pix';
+      if (request.pixExpiresAt) payload.date_of_expiration = request.pixExpiresAt.toISOString().replace('Z', '+00:00');
       
       // Adiciona CPF se disponível
       if (request.customer.document) {

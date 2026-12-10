@@ -5,6 +5,7 @@ import { ChevronDown, Loader2 } from 'lucide-react';
 import { getAgendaProfessionals, type AgendaProfessional } from '@/agenda/services/agendaProfessionals.service';
 import {
   QUOTE_STATUS_LABEL,
+  cancelQuote,
   centsToBRLInput,
   confirmQuoteDeposit,
   createQuoteSession,
@@ -118,7 +119,7 @@ export function QuotePanel({ conversationId }: { conversationId: string }) {
     const totalPriceCents = parseBRLToCents(form.price);
     const sessionMinutes = hhmmToMinutes(form.duration);
     const sessions = Number(form.sessions);
-    const depositCents = form.deposit.trim() ? parseBRLToCents(form.deposit) : 0;
+    const depositCents = depositOn && form.deposit.trim() ? parseBRLToCents(form.deposit) : 0;
     if (!form.professionalKey) return toast.error('Escolha o tatuador.');
     if (!totalPriceCents) return toast.error('Informe o valor total.');
     if (!sessionMinutes) return toast.error('Duração da sessão inválida (ex: 2:30).');
@@ -131,6 +132,7 @@ export function QuotePanel({ conversationId }: { conversationId: string }) {
     );
   };
 
+  const depositOn = Boolean(data?.depositSettings?.enabled);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const remainingSessions = (quote.sessions || 1) - quote.bookingIds.length;
 
@@ -170,9 +172,13 @@ export function QuotePanel({ conversationId }: { conversationId: string }) {
               <label className="text-xs font-medium text-slate-600">Valor total (R$)
                 <input className={field} inputMode="decimal" placeholder="450,00" value={form.price} onChange={set('price')} />
               </label>
-              <label className="text-xs font-medium text-slate-600">Sinal (R$)
-                <input className={field} inputMode="decimal" placeholder="0,00" value={form.deposit} onChange={set('deposit')} />
-              </label>
+              {depositOn ? (
+                <label className="text-xs font-medium text-slate-600">Sinal (R$)
+                  <input className={field} inputMode="decimal" placeholder="0,00" value={form.deposit} onChange={set('deposit')} />
+                </label>
+              ) : (
+                <p className="text-xs text-slate-500 self-end pb-2">Sem sinal (ligue em Configurações).</p>
+              )}
               <label className="text-xs font-medium text-slate-600">Sessões
                 <input className={field} type="number" min={1} max={20} value={form.sessions} onChange={set('sessions')} />
               </label>
@@ -188,6 +194,12 @@ export function QuotePanel({ conversationId }: { conversationId: string }) {
             </div>
           )}
 
+          {!['aguardando_sinal', 'agendado', 'recusado', 'cancelado'].includes(quote.status) && (
+            <button type="button" disabled={busy} onClick={() => { if (window.confirm('Cancelar este orçamento? O bot deixa de tratar o pedido.')) void run(() => cancelQuote(quote.id), 'Orçamento cancelado.', 'Erro ao cancelar o orçamento'); }} className="text-xs font-medium text-rose-600 hover:underline disabled:opacity-50">
+              Cancelar orçamento
+            </button>
+          )}
+
           {quote.status === 'aguardando_sinal' && (
             <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
               <p className="text-sm text-amber-900">
@@ -198,9 +210,11 @@ export function QuotePanel({ conversationId }: { conversationId: string }) {
                 <button type="button" disabled={busy} onClick={() => void run(() => confirmQuoteDeposit(quote.id), 'Sinal confirmado. Cliente avisado.', 'Erro ao confirmar o sinal')} className="ui-btn flex-1 min-h-[40px] rounded-xl bg-emerald-600 text-white text-sm font-bold disabled:opacity-50">
                   Sinal recebido
                 </button>
+{quote.depositMode !== 'auto' && (
                 <button type="button" disabled={busy} onClick={() => { if (window.confirm('Liberar o horário? O cliente será avisado para escolher outro.')) void run(() => releaseQuoteSlot(quote.id), 'Horário liberado.', 'Erro ao liberar o horário'); }} className="ui-btn flex-1 min-h-[40px] rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-bold disabled:opacity-50">
                   Liberar vaga
                 </button>
+                )}
               </div>
             </div>
           )}

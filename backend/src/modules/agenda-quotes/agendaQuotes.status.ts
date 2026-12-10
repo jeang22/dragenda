@@ -9,9 +9,9 @@ export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
 const CLOSED: QuoteStatus[] = ['agendado', 'recusado', 'cancelado'];
 export const OPEN_STATUSES: QuoteStatus[] = QUOTE_STATUSES.filter((s) => !CLOSED.includes(s));
 
-/** Reenvio só antes do cliente escolher horário; depois disso o dono cancela o agendamento. */
+/** Reenvio só sem horário marcado; com horário, o dono cancela o agendamento (o orçamento volta a aceito). */
 export function canResendQuote(status: string): boolean {
-  return status === 'aguardando_orcamento' || status === 'enviado' || status === 'negociando';
+  return status === 'aguardando_orcamento' || status === 'enviado' || status === 'negociando' || status === 'aceito';
 }
 
 const STAGE_BY_STATUS: Record<QuoteStatus, Stage> = {

@@ -70,6 +70,7 @@ export class MercadoPagoProvider implements IPaymentProvider {
 
     if (request.type === 'pix') {
       payload.payment_method_id = 'pix';
+      if (request.pixExpiresAt) payload.date_of_expiration = request.pixExpiresAt.toISOString().replace('Z', '+00:00');
       
       if (request.customer.document) {
         payload.payer.identification = {

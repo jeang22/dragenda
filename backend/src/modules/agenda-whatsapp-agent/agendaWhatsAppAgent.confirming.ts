@@ -123,7 +123,8 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
             phone,
             bookingId: String(state.data.rescheduleFromBookingId),
             startsAt,
-            serviceKey: state.data.serviceKey || null,
+            // Sessão de orçamento não tem serviço: a duração vem do próprio agendamento.
+            serviceKey: state.data.serviceKey === '__quote__' ? null : state.data.serviceKey || null,
             professionalKey: state.data.professionalKey || null,
           })
         : await createAgendaBooking({

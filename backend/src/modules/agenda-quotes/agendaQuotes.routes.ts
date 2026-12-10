@@ -4,7 +4,7 @@ import type { Readable } from 'stream';
 import { authenticateToken, type AuthenticatedRequest } from '../../middlewares/auth';
 import { getObject } from '../../utils/r2Client';
 import { getCompanyR2Account } from '../../services/r2Router.service';
-import { getQuoteById, getQuoteForConversation, quoteBookingIds, quoteReferences } from './agendaQuotes.service';
+import { getQuoteById, getQuoteForConversation, quoteBookingIds, quoteReferences, reconcileQuote, syncQuoteStage, updateQuote } from './agendaQuotes.service';
 import { confirmQuoteDeposit, createNextSession, releaseQuoteDeposit } from './agendaQuotes.deposit';
 import { getDepositSettings, suggestDepositCents } from './agendaQuotes.settings';
 import { canResendQuote } from './agendaQuotes.status';
@@ -95,8 +95,9 @@ router.post('/quotes/:id/send', async (req: AuthenticatedRequest, res, next) => 
 
 /** Vaga segura esperando sinal: a última sessão marcada pelo bot. */
 async function pendingDepositBooking(companyId: string, id: string) {
-  const quote = await getQuoteById(companyId, id);
-  if (!quote) throw new QuoteError('Orçamento não encontrado.', 404);
+  const found = await getQuoteById(companyId, id);
+  if (!found) throw new QuoteError('Orçamento não encontrado.', 404);
+  const quote = await reconcileQuote(found);
   const bookingId = quoteBookingIds(quote).at(-1);
   if (quote.status !== 'aguardando_sinal' || !bookingId) throw new QuoteError('Este orçamento não está esperando sinal.', 409);
   return bookingId;
@@ -108,6 +109,7 @@ router.post('/quotes/:id/deposit-received', async (req: AuthenticatedRequest, re
     const companyId = getCompanyIdFromAuth(req);
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
     const r = await confirmQuoteDeposit({ companyId, bookingId: await pendingDepositBooking(companyId, id), origin: 'owner' });
+    if (!r.changed) throw new QuoteError('Este horário não está mais esperando sinal. Atualize a tela.', 409);
     res.json({ success: true, ...r, quote: await getQuoteById(companyId, id) });
   } catch (e) {
     sendError(res, next, e);
@@ -119,7 +121,10 @@ router.post('/quotes/:id/release', async (req: AuthenticatedRequest, res, next) 
     forbidIfReadOnly(req);
     const companyId = getCompanyIdFromAuth(req);
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const quote = await getQuoteById(companyId, id);
+    if (quote?.depositMode === 'auto') throw new QuoteError('Pix automático: o horário é liberado sozinho quando o Pix vence (até 35 min).', 409);
     const r = await releaseQuoteDeposit({ companyId, bookingId: await pendingDepositBooking(companyId, id), reason: 'owner' });
+    if (!r.changed) throw new QuoteError('Este horário não está mais esperando sinal. Atualize a tela.', 409);
     res.json({ success: true, ...r, quote: await getQuoteById(companyId, id) });
   } catch (e) {
     sendError(res, next, e);
@@ -136,6 +141,23 @@ router.post('/quotes/:id/sessions', async (req: AuthenticatedRequest, res, next)
     if (!r.ok && r.reason === 'conflict') throw new QuoteError('Horário indisponível para o tatuador.', 409);
     if (!r.ok) throw new QuoteError('Só dá para marcar sessões de um orçamento já agendado.', 409);
     res.json({ success: true, bookingId: r.bookingId, quote: await getQuoteById(companyId, id) });
+  } catch (e) {
+    sendError(res, next, e);
+  }
+});
+
+/** Encerra o orçamento (cliente desistiu fora do WhatsApp, pedido duplicado...). Sessões já marcadas ficam na agenda. */
+router.post('/quotes/:id/cancel', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    forbidIfReadOnly(req);
+    const companyId = getCompanyIdFromAuth(req);
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const quote = await getQuoteById(companyId, id);
+    if (!quote) throw new QuoteError('Orçamento não encontrado.', 404);
+    if (quote.status === 'aguardando_sinal') throw new QuoteError('Libere a vaga do sinal antes de cancelar o orçamento.', 409);
+    const updated = await updateQuote(companyId, id, { status: 'cancelado' });
+    await syncQuoteStage(updated, 'Orçamento cancelado pelo estúdio');
+    res.json({ success: true, quote: updated });
   } catch (e) {
     sendError(res, next, e);
   }

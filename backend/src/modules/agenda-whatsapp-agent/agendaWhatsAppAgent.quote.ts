@@ -204,6 +204,26 @@ export async function startQuoteBooking(ctx: Ctx, quote: AgendaQuote): Promise<A
   return reply(ctx, `Oba! 🙌 Vamos marcar a primeira sessão${pro ? ` com ${pro.name}` : ''} (${minutes}). Qual dia fica melhor pra você?`);
 }
 
+/** Remarcar sessão de orçamento: a sessão não tem serviço; fixa nome, tatuador e duração do próprio agendamento. */
+async function pinQuoteReschedule(ctx: Ctx) {
+  if (isQuoteBooking(ctx.state)) return;
+  const b = await prisma.agendaTotemBooking.findFirst({
+    where: { id: String(ctx.state.data.rescheduleFromBookingId), companyId: ctx.companyId },
+    select: { id: true, professionalKey: true, metadata: true },
+  });
+  const meta = (b?.metadata && typeof b.metadata === 'object' ? b.metadata : {}) as Record<string, any>;
+  if (!b || !meta.quoteId) return;
+  Object.assign(ctx.state.data, {
+    quoteId: String(meta.quoteId),
+    serviceKey: QUOTE_SERVICE_KEY,
+    serviceLabel: meta.serviceLabel || 'Sessão de tatuagem',
+    professionalKey: b.professionalKey,
+    professionalLabel: meta.professionalLabel ?? null,
+    anyProfessional: false,
+    quoteSessionMinutes: Number(meta.durationMinutes) || 60,
+  });
+}
+
 async function handleDepositProof(ctx: Ctx, quote: AgendaQuote): Promise<AgendaWhatsAppAgentResult> {
   await updateQuote(ctx.companyId, quote.id, { depositProof: { text: ctx.text.slice(0, 500), at: new Date().toISOString() } });
   const who = quote.customerName || quote.phoneNorm;
@@ -218,6 +238,10 @@ async function handleDepositProof(ctx: Ctx, quote: AgendaQuote): Promise<AgendaW
 export async function handleQuoteFlow(ctx: Ctx): Promise<AgendaWhatsAppAgentResult | null> {
   const mode = await getCompanyPriceMode(ctx.companyId);
   if (mode === 'fixo') return null;
+  if (ctx.state.data.rescheduleFromBookingId) {
+    await pinQuoteReschedule(ctx);
+    return null;
+  }
 
   const quote = await getOpenQuote(ctx.companyId, ctx.phone);
 
@@ -249,4 +273,18 @@ export async function handleQuoteFlow(ctx: Ctx): Promise<AgendaWhatsAppAgentResu
 
   ctx.state.data.awaitingField = 'quote_kind';
   return reply(ctx, M.askKind());
+}
+
+/**
+ * Vaga segura esperando sinal: a mensagem do cliente ("paguei", comprovante) é do orçamento, antes de qualquer
+ * outra triagem (a vaga conta como agendamento ativo e cairia no "encontrei um agendamento seu").
+ */
+export async function handleQuoteHoldMessage(p: {
+  companyId: string; phone: string; state: AgendaWhatsAppConversationState | null; text: string;
+  logOutgoing: Ctx['logOutgoing'];
+}): Promise<AgendaWhatsAppAgentResult | null> {
+  const quote = await getOpenQuote(p.companyId, p.phone);
+  if (quote?.status !== 'aguardando_sinal') return null;
+  const state = p.state ?? { step: 'collecting', data: {}, lastUpdatedAt: new Date().toISOString() } as AgendaWhatsAppConversationState;
+  return handleDepositProof({ state, text: p.text, companyId: p.companyId, phone: p.phone, services: [], logOutgoing: p.logOutgoing }, quote);
 }

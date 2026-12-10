@@ -2,6 +2,8 @@ import { apiCall } from '@/utils/api';
 import { API_BASE_URL } from '@/utils/api.bootstrapStoredRefreshToken';
 import { getAuthToken } from '@/services/authStorage';
 
+export { centsToBRLInput, parseBRLToCents } from '@/agenda/utils/money';
+
 export type QuoteStatus =
   | 'coletando' | 'aguardando_orcamento' | 'enviado' | 'negociando' | 'aceito'
   | 'aguardando_sinal' | 'agendado' | 'recusado' | 'cancelado';
@@ -66,6 +68,7 @@ export function sendQuote(id: string, data: {
 }
 
 export const confirmQuoteDeposit = (id: string) => apiCall<QuoteResp>({ endpoint: `/agenda/quotes/${id}/deposit-received`, method: 'POST' });
+export const cancelQuote = (id: string) => apiCall<QuoteResp>({ endpoint: `/agenda/quotes/${id}/cancel`, method: 'POST' });
 export const releaseQuoteSlot = (id: string) => apiCall<QuoteResp>({ endpoint: `/agenda/quotes/${id}/release`, method: 'POST' });
 export const createQuoteSession = (id: string, startsAt: string) =>
   apiCall<QuoteResp>({ endpoint: `/agenda/quotes/${id}/sessions`, method: 'POST', data: { startsAt } });
@@ -78,20 +81,6 @@ export async function fetchQuoteReference(id: string, index: number): Promise<st
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return URL.createObjectURL(await res.blob());
-}
-
-/** "1.234,56" / "1234.56" / "450" → centavos; null se inválido. */
-export function parseBRLToCents(input: string): number | null {
-  const s = String(input || '').replace(/[^\d.,]/g, '');
-  if (!s) return null;
-  const normalized = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s;
-  const n = Number(normalized);
-  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
-}
-
-export function centsToBRLInput(cents: number | null | undefined): string {
-  if (cents == null) return '';
-  return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function formatBRL(cents: number): string {

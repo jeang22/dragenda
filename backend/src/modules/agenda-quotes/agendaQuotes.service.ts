@@ -22,18 +22,56 @@ export function quoteBookingIds(q: Pick<AgendaQuote, 'bookingIds'>): string[] {
   return asArray<string>(q.bookingIds).map(String);
 }
 
+const STALE_MS = 14 * 86_400_000;
+const isCancelled = (status: string | undefined) => !status || status === 'CANCELLED' || status === 'CANCELED';
+
+/**
+ * O orçamento acompanha o agendamento real: a vaga pode ser cancelada/confirmada por caminhos que não
+ * conhecem o orçamento (agenda, bot, site). Também encerra triagem/aceite abandonados.
+ * `bookingStatus`: status por id de agendamento (id ausente = apagado).
+ */
+export function reconcilePatch(
+  q: Pick<AgendaQuote, 'status' | 'bookingIds' | 'updatedAt'>,
+  bookingStatus: Record<string, string>,
+  now = new Date(),
+): Prisma.AgendaQuoteUpdateInput | null {
+  const ids = quoteBookingIds(q);
+  if (q.status === 'aguardando_sinal' && ids.length) {
+    const last = bookingStatus[ids[ids.length - 1]];
+    if (isCancelled(last)) return { status: 'aceito', depositStatus: 'liberado' };
+    if (last === 'CONFIRMED') return { status: 'agendado', depositStatus: 'pago', depositPaidAt: now };
+  }
+  if (q.status === 'agendado' && ids.length && ids.every((id) => isCancelled(bookingStatus[id]))) return { status: 'aceito' };
+  if ((q.status === 'coletando' || q.status === 'aceito') && now.getTime() - q.updatedAt.getTime() > STALE_MS) return { status: 'cancelado' };
+  return null;
+}
+
+export async function reconcileQuote(quote: AgendaQuote): Promise<AgendaQuote> {
+  const ids = quoteBookingIds(quote);
+  const rows = ids.length
+    ? await prisma.agendaTotemBooking.findMany({ where: { companyId: quote.companyId, id: { in: ids } }, select: { id: true, status: true } })
+    : [];
+  const patch = reconcilePatch(quote, Object.fromEntries(rows.map((r) => [r.id, String(r.status)])));
+  return patch ? updateQuote(quote.companyId, quote.id, patch) : quote;
+}
+
+/** Orçamento em andamento do telefone (já reconciliado com o agendamento real). */
 export async function getOpenQuote(companyId: string, phone: string): Promise<AgendaQuote | null> {
-  return prisma.agendaQuote.findFirst({
-    where: { companyId, phoneNorm: normalizePhone(phone), status: { in: OPEN_STATUSES } },
+  const found = await prisma.agendaQuote.findFirst({
+    where: { companyId, phoneNorm: normalizePhone(phone), status: { in: [...OPEN_STATUSES, 'agendado'] } },
     orderBy: { createdAt: 'desc' },
   });
+  if (!found) return null;
+  const quote = await reconcileQuote(found);
+  return (OPEN_STATUSES as string[]).includes(quote.status) ? quote : null;
 }
 
 export async function getLatestQuoteForPhone(companyId: string, phone: string): Promise<AgendaQuote | null> {
-  return prisma.agendaQuote.findFirst({
+  const found = await prisma.agendaQuote.findFirst({
     where: { companyId, phoneNorm: normalizePhone(phone) },
     orderBy: { createdAt: 'desc' },
   });
+  return found ? reconcileQuote(found) : null;
 }
 
 export async function getQuoteById(companyId: string, id: string): Promise<AgendaQuote | null> {

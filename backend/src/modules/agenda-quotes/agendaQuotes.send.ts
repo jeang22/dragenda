@@ -5,6 +5,7 @@ import { getAgendaProfessionals } from '../agenda-whatsapp-agent/agendaWhatsAppA
 import { getQuoteById, quoteCustomerPhone, updateQuote } from './agendaQuotes.service';
 import { canResendQuote } from './agendaQuotes.status';
 import { quoteOffer } from './agendaQuotes.messages';
+import { getDepositSettings } from './agendaQuotes.settings';
 
 export type QuoteOfferInput = {
   professionalKey: string;
@@ -20,7 +21,9 @@ export class QuoteError extends Error {
 }
 
 /** Manda (ou reenvia) o orçamento ao cliente pelo WhatsApp da empresa. */
-export async function sendQuoteOffer(companyId: string, quoteId: string, input: QuoteOfferInput): Promise<AgendaQuote> {
+export async function sendQuoteOffer(companyId: string, quoteId: string, offer: QuoteOfferInput): Promise<AgendaQuote> {
+  // Sinal desligado nas configurações não é cobrado no agendamento; então também não aparece na oferta.
+  const input = (await getDepositSettings(companyId)).enabled ? offer : { ...offer, depositCents: 0 };
   const quote = await getQuoteById(companyId, quoteId);
   if (!quote) throw new QuoteError('Orçamento não encontrado.', 404);
   if (!canResendQuote(quote.status)) throw new QuoteError('O cliente já escolheu horário; cancele o agendamento para mudar o orçamento.', 409);

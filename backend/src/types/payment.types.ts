@@ -75,6 +75,9 @@ export interface CreatePaymentRequest {
   description?: string;
   metadata?: Record<string, unknown>;
   
+  /** Pix: vencimento do código (Mercado Pago aceita de 30 min a 30 dias). */
+  pixExpiresAt?: Date;
+
   // Card payments
   cardToken?: string;
   installments?: number;

@@ -37,15 +37,22 @@ export function parseQuoteKind(text: string): 'flash' | 'custom' | null {
   return null;
 }
 
+const REPLY_PATTERNS: Array<['accept' | 'negotiate' | 'decline', RegExp]> = [
+  ['decline', /\bdesist|deixa pra la|nao tenho (mais )?interesse|nao vou fazer|^nao quero( mais| fazer)?$|^nao,? obrigad/],
+  ['negotiate', /\bcaro\b|desconto|abaixa|negocia|parcel|faz por|consegue por|\bfaz \d/],
+  ['accept', /^sim\b|\bbora\b|fechado|fechou|quero agendar|vamos marcar|pode marcar|aceito|combinado|^ok!*$/],
+];
+
+/** Resposta ao orçamento. Só decide com o número da opção ou uma frase clara de uma categoria só; ambíguo → null (repete as opções). */
 export function parseQuoteReply(text: string): 'accept' | 'negotiate' | 'decline' | null {
-  const n = normalizeText(text);
-  if (/^3\b|\bnao quero\b|desist|deixa pra la|nao vou|nao rola|outra hora|cancela/.test(n)) return 'decline';
-  if (/^2\b|\bcaro\b|desconto|abaixa|menos|negocia|valor|parcel|faz por|consegue por|\bfaz \d/.test(n)) return 'negotiate';
-  if (/^1\b|^sim\b|\bbora\b|fechado|fechou|quero agendar|vamos marcar|pode marcar|aceito|combinado|\bok\b|beleza|show/.test(n)) return 'accept';
-  return null;
+  const n = normalizeText(text).replace(/[!?.,]+$/g, '').trim();
+  const digit = n.match(/^([123])\D*$/);
+  if (digit) return (['accept', 'negotiate', 'decline'] as const)[Number(digit[1]) - 1];
+  const hits = REPLY_PATTERNS.filter(([, re]) => re.test(n)).map(([k]) => k);
+  return hits.length === 1 ? hits[0] : null;
 }
 
 export function isRefsDone(text: string): boolean {
   const n = normalizeText(text);
-  return /^(pronto|so isso|e isso|terminei|acabei|ok|nao tenho|sem referencia|nao|nenhuma|depois mando)\b/.test(n);
+  return /^(pronto|so isso|e isso|terminei|acabei|ok|nao tenho|sem referencia|nenhuma|depois mando)\b|^nao$/.test(n);
 }

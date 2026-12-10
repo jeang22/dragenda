@@ -17,7 +17,7 @@ import { handleMultiServiceAttendeeNames, handleMultiServiceSameDay, handleMulti
 import { handleMultiServicePick } from './agendaWhatsAppAgent.multiServicePick';
 import { handleServicePricing, handleServiceSelection, handleAnyProfessionalSlot, handleProfessionalPick, handleTimePick } from './agendaWhatsAppAgent.booking';
 import { handleConfirming } from './agendaWhatsAppAgent.confirming';
-import { handleQuoteFlow, isQuoteBooking, withQuoteService } from './agendaWhatsAppAgent.quote';
+import { handleQuoteFlow, handleQuoteHoldMessage, isQuoteBooking, withQuoteService } from './agendaWhatsAppAgent.quote';
 import { handleWaitlistOfferReply, handleBookingReminderReply, handleHandoffRequest } from './agendaWhatsAppAgent.preflight';
 import { applyMessageToState } from './agendaWhatsAppAgent.stateUpdate';
 import { handleFirstContactWithBooking, handleNameStep, handleListServices, handleChangeDate, handleAskDate } from './agendaWhatsAppAgent.entry';
@@ -152,6 +152,11 @@ export async function handleAgendaWhatsAppIncomingMessage(
     state = null;
   }
   const existingCustomer = await getCustomerByPhone(companyId, phone);
+
+  {
+    const handled = await handleQuoteHoldMessage({ companyId, phone, state, text: originalText, logOutgoing });
+    if (handled) return handled;
+  }
 
   // Triagem inicial: se já existe agendamento ativo, perguntar se quer tratar dele.
   if (!state && hasBooking && !detectWantsNewBooking(text)) {

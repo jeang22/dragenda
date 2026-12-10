@@ -34,6 +34,20 @@ describe('parse da triagem', () => {
     expect(parseQuoteReply('hmm')).toBeNull();
   });
 
+  it('resposta ambígua não encerra o orçamento', () => {
+    expect(parseQuoteReply('Quero agendar, mas não vou poder essa semana')).not.toBe('decline');
+    expect(parseQuoteReply('não quero pagar tudo de uma vez')).not.toBe('decline');
+    expect(parseQuoteReply('pode ser outra hora?')).toBeNull();
+    expect(parseQuoteReply('fechado! qual o valor do sinal?')).toBe('accept');
+    expect(parseQuoteReply('ok, vou pensar')).toBeNull();
+    expect(parseQuoteReply('desisti, obrigado')).toBe('decline');
+  });
+
+  it('"não sei se essa serve" não encerra as referências', () => {
+    expect(isRefsDone('não sei se essa serve')).toBe(false);
+    expect(isRefsDone('não')).toBe(true);
+  });
+
   it('fim das referências', () => {
     expect(isRefsDone('pronto')).toBe(true);
     expect(isRefsDone('não tenho')).toBe(true);

@@ -5,8 +5,8 @@ import { afterQuoteBookingReleased, confirmQuoteDeposit } from '../agenda-quotes
 import { sendPublicAgendaBookingConfirmations } from './publicAgenda.booking';
 
 const DEFAULT_TTL_MINUTES = 20;
-/** Sinal de orçamento: o cliente recebeu "o horário fica guardado por 30 minutos". */
-const QUOTE_TTL_MINUTES = 30;
+/** Sinal de orçamento: a vaga cai só depois do Pix vencer (31 min), para não haver pagamento sem horário. */
+const QUOTE_TTL_MINUTES = 35;
 
 function asObject(value: any): Record<string, any> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};

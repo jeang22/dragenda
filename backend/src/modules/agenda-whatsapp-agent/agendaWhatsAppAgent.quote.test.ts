@@ -7,6 +7,9 @@ vi.mock('../../infra/prisma', () => ({
     company: { findUnique: async () => ({ segment: 'tatuagem' }) },
     customer: { findFirst: async () => null },
     agendaWhatsAppConversation: { findFirst: async () => ({ id: 'conv-1' }) },
+    agendaTotemBooking: {
+      findFirst: async () => ({ id: 'b9', professionalKey: 'p1', metadata: { quoteId: 'q1', serviceLabel: 'Sessão 2 de 3 – Rosa', professionalLabel: 'Nina Traço', durationMinutes: 180 } }),
+    },
   },
 }));
 vi.mock('../agenda-config/agendaConfig.routes.normalizeGoogleReview', () => ({
@@ -28,7 +31,7 @@ vi.mock('../agenda-quotes/agendaQuotes.service', () => ({
 
 vi.mock('./agendaWhatsAppAgent.data', () => ({ getAgendaProfessionals: async () => [{ id: 'p1', name: 'Nina Traço' }] }));
 
-import { handleQuoteFlow, nextQuoteStep, withQuoteService } from './agendaWhatsAppAgent.quote';
+import { handleQuoteFlow, handleQuoteHoldMessage, nextQuoteStep, withQuoteService } from './agendaWhatsAppAgent.quote';
 
 function ctx(text: string, state: any) {
   return { state, text, companyId: 'c1', phone: '558591212124', services: [{ id: 's1', name: 'Fineline pequena' }], logOutgoing: () => undefined };
@@ -142,5 +145,21 @@ describe('triagem de orçamento no bot', () => {
     expect(r!.reply).toContain('conferir');
     expect(db.quote.depositProof).toMatchObject({ text: 'paguei o pix' });
     expect(db.notified[0]).toContain('paguei o pix');
+  });
+
+  it('com vaga esperando sinal, mensagem sem conversa ativa vai para o orçamento (não para "encontrei um agendamento")', async () => {
+    db.quote = { id: 'q1', status: 'aguardando_sinal', notes: [], references: [], phoneNorm: '8591212124', conversationId: 'conv-1' };
+    const r = await handleQuoteHoldMessage({ companyId: 'c1', phone: '558591212124', state: null, text: 'paguei, segue', logOutgoing: () => undefined });
+    expect(r!.reply).toContain('conferir');
+    db.quote = { id: 'q1', status: 'enviado', notes: [], references: [] };
+    expect(await handleQuoteHoldMessage({ companyId: 'c1', phone: '558591212124', state: null, text: 'oi', logOutgoing: () => undefined })).toBeNull();
+  });
+
+  it('remarcar sessão de orçamento mantém sessão, tatuador e duração (não abre orçamento novo)', async () => {
+    db.quote = null;
+    const state: any = { step: 'collecting', data: { rescheduleFromBookingId: 'b9', serviceKey: null }, lastUpdatedAt: '' };
+    expect(await handleQuoteFlow(ctx('quero mudar pra sexta', state))).toBeNull();
+    expect(state.data).toMatchObject({ serviceKey: '__quote__', serviceLabel: 'Sessão 2 de 3 – Rosa', quoteId: 'q1', professionalKey: 'p1', professionalLabel: 'Nina Traço', quoteSessionMinutes: 180 });
+    expect(db.quote).toBeNull();
   });
 });
