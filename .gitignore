@@ -27,3 +27,6 @@ Thumbs.db
 *.key
 *.key.pub
 *.pem
+
+# contas e senhas (nunca versionar)
+CONTAS.md
