@@ -26,10 +26,13 @@ export type R2CompanyConfig = {
   accessKeyId: string;
   secretAccessKey: string;
 };
-export type GroqCompanyConfig = {
-  enabled: boolean;
+export type AiProvider = 'none' | 'groq' | 'gemini';
+export type AiCompanyConfig = {
+  provider: AiProvider;
   apiKeysText: string;
 };
+export type AiStatus = { lastError: string | null; lastErrorAt: string | null; pausedKeys: number };
+export type AiKeyTestResult = { key: string; ok: boolean; error?: string };
 export interface IgrejaConfig {
   nome: string;
   cnpj: string;

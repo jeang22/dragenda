@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { AGENDA_PANEL_BRANDING_KEY, companySettingUpsert, type AgendaPanelBranding } from '@/domains/company/companySettingsApi';
 import { applyPanelColors, applyPanelLightBrightness, readPanelBrightnessFromStorage, readPanelColorsFromStorage, writePanelColorsToStorage } from '@/shared/panelStyle';
 import { T } from '@/agenda/profile/terms';
-import { ConfigTab, ConfiguracoesPageCopy, GroqCompanyConfig, IgrejaConfig, R2CompanyConfig, SmtpCompanyConfig, SuggestedPalette } from './ConfiguracoesPage.types';
+import { ConfigTab, ConfiguracoesPageCopy, AiCompanyConfig, AiKeyTestResult, AiStatus, IgrejaConfig, R2CompanyConfig, SmtpCompanyConfig, SuggestedPalette } from './ConfiguracoesPage.types';
 import { extractPaletteFromImageFile } from './ConfiguracoesPage.extractPaletteFromImageFile';
 import { FormCard, InputClass, InputWrapper } from './ConfiguracoesPage.shared';
 
@@ -78,11 +78,10 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
     secretAccessKey: '',
   });
 
-  const [groqSaving, setGroqSaving] = useState(false);
-  const [groqConfig, setGroqConfig] = useState<GroqCompanyConfig>({
-    enabled: false,
-    apiKeysText: '',
-  });
+  const [aiConfig, setAiConfig] = useState<AiCompanyConfig>({ provider: 'none', apiKeysText: '' });
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
+  const [aiTesting, setAiTesting] = useState(false);
+  const [aiTestResults, setAiTestResults] = useState<AiKeyTestResult[] | null>(null);
 
   const [panelTheme, setPanelTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark';
@@ -243,16 +242,11 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
       }
 
       try {
-        const resp = await apiClient.get('/api/company/settings/groq_settings');
-        const value = resp?.data?.value || {};
-        const keys = Array.isArray(value?.apiKeys) ? value.apiKeys.map((x: any) => String(x || '').trim()).filter(Boolean) : [];
-        const enabled = Boolean(value?.enabled) && keys.length > 0;
-        setGroqConfig({
-          enabled,
-          apiKeysText: keys.join('\n'),
-        });
+        const resp = await apiClient.get('/api/company/ai');
+        setAiConfig({ provider: resp?.data?.provider || 'none', apiKeysText: (resp?.data?.apiKeys || []).join('\n') });
+        setAiStatus(resp?.data?.status || null);
       } catch {
-        setGroqConfig((prev) => ({ ...prev, enabled: false }));
+        setAiConfig({ provider: 'none', apiKeysText: '' });
       }
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Erro ao carregar configurações');
@@ -261,25 +255,37 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
     }
   };
 
-  const handleSaveGroq = async () => {
-    setGroqSaving(true);
+  const aiKeysFromText = () => aiConfig.apiKeysText.split(/\r?\n/).map((k) => k.trim()).filter(Boolean);
+
+  const handleSaveAi = async () => {
+    if (aiConfig.provider !== 'none' && !aiKeysFromText().length) {
+      toast.error('Informe ao menos 1 chave.');
+      return;
+    }
     try {
-      if (!groqConfig.enabled) {
-        await apiClient.put('/api/company/settings/groq_settings', { value: {} });
-        toast.success('Fallback de IA ativado.');
-        return;
-      }
-      const apiKeys = groqConfig.apiKeysText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      if (!apiKeys.length) {
-        toast.error('Informe ao menos 1 API Key.');
-        return;
-      }
-      await apiClient.put('/api/company/settings/groq_settings', { value: { enabled: true, apiKeys } });
-      toast.success('Configurações de IA salvas!');
+      const resp = await apiClient.put('/api/company/ai', { provider: aiConfig.provider, apiKeys: aiConfig.provider === 'none' ? [] : aiKeysFromText() });
+      setAiConfig({ provider: resp.data.provider, apiKeysText: (resp.data.apiKeys || []).join('\n') });
+      setAiStatus(resp.data.status || null);
+      toast.success(aiConfig.provider === 'none' ? 'IA desligada. O bot segue só com as regras.' : 'IA salva!');
     } catch (error: any) {
-      toast.error('Erro ao salvar IA');
+      toast.error(error?.response?.data?.message || 'Erro ao salvar IA');
+    }
+  };
+
+  const handleTestAi = async () => {
+    if (aiConfig.provider === 'none' || !aiKeysFromText().length) {
+      toast.error('Escolha Groq ou Gemini e informe ao menos 1 chave.');
+      return;
+    }
+    setAiTesting(true);
+    setAiTestResults(null);
+    try {
+      const resp = await apiClient.post('/api/company/ai/test', { provider: aiConfig.provider, apiKeys: aiKeysFromText() });
+      setAiTestResults(resp.data.results || []);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Erro ao testar chaves');
     } finally {
-      setGroqSaving(false);
+      setAiTesting(false);
     }
   };
 
@@ -433,7 +439,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
     { id: 'notificacoes' as ConfigTab, label: 'Alertas', icon: Bell, sub: 'Preferências' },
     { id: 'smtp' as ConfigTab, label: 'E-mail', icon: Mail, sub: 'Envio (SMTP)' },
     { id: 'r2' as ConfigTab, label: 'Storage', icon: Upload, sub: 'Mídia (R2)' },
-    { id: 'ia' as ConfigTab, label: 'IA', icon: Bot, sub: 'Chaves Groq' },
+    { id: 'ia' as ConfigTab, label: 'IA', icon: Bot, sub: 'Groq ou Gemini' },
   ];
 
   const activeTabMeta = useMemo(() => tabs.find((t) => t.id === activeTab) || tabs[0], [activeTab]);
@@ -860,37 +866,90 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
               </FormCard>
             )}
 
-            {/* Tab: IA (Groq) */}
+            {/* Tab: IA */}
             {activeTab === 'ia' && (
-              <FormCard 
-                title="Inteligência Artificial" 
-                description="Gestão de chaves da Groq Cloud para assistentes e relatórios."
+              <FormCard
+                title="Inteligência Artificial"
+                description="O bot do WhatsApp usa a IA só para entender a mensagem do cliente. Horários e preços continuam vindo da agenda. Use a sua própria chave."
                 icon={Bot}
               >
-                <div className="space-y-6 w-full">
-                  <div className={`p-4 md:p-5 rounded-2xl border transition-all min-h-[64px] flex items-center w-full ${groqConfig.enabled ? 'border-indigo-600 bg-indigo-50/30 shadow-sm' : 'border-slate-100 bg-slate-50'}`}>
-                    <label className="flex items-center justify-between cursor-pointer w-full">
-                      <div className="flex items-center gap-4 min-w-0">
-                         <input type="checkbox" checked={groqConfig.enabled} onChange={(e) => setGroqConfig({...groqConfig, enabled: e.target.checked})} className="h-6 w-6 rounded-lg border-slate-300 text-indigo-600 focus:ring-indigo-600 shrink-0" />
-                         <div className="min-w-0 flex-1">
-                           <span className="text-sm md:text-base font-bold text-slate-900 tracking-tight block truncate">Habilitar IA Individual</span>
-                           <p className="text-xs md:text-[11px] font-medium text-slate-500 truncate mt-0.5">Usa limites de rate-limit exclusivos {T.ofBusiness}.</p>
-                         </div>
-                      </div>
-                      {groqConfig.enabled && <Sparkles size={20} className="text-indigo-600 animate-pulse shrink-0 ml-2" />}
-                    </label>
-                  </div>
+                <div className="space-y-5 w-full">
+                  <InputWrapper label="Provedor">
+                    <div className="grid grid-cols-3 gap-2 w-full">
+                      {([
+                        { id: 'none', label: 'Nenhuma' },
+                        { id: 'groq', label: 'Groq' },
+                        { id: 'gemini', label: 'Gemini' },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => { setAiConfig({ ...aiConfig, provider: opt.id }); setAiTestResults(null); }}
+                          className={`h-11 min-h-[44px] rounded-xl border text-sm font-bold transition-all ${aiConfig.provider === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </InputWrapper>
 
-                  {groqConfig.enabled && (
-                    <div className="space-y-4 animate-in slide-in-from-top-2 w-full">
-                      <InputWrapper label="API Keys (uma por linha)" hint="As chaves são alternadas automaticamente em caso de limite atingido.">
-                         <textarea 
-                           className={`${InputClass} min-h-[140px] py-4 font-mono text-sm md:text-xs resize-y`}
-                           value={groqConfig.apiKeysText}
-                           onChange={(e) => setGroqConfig({...groqConfig, apiKeysText: e.target.value})}
-                           placeholder="CHAVE_GROQ"
-                         />
+                  {aiConfig.provider === 'none' && (
+                    <p className="text-sm text-slate-500">Sem IA, o bot entende as mensagens só pelas regras.</p>
+                  )}
+
+                  {aiConfig.provider !== 'none' && (
+                    <div className="space-y-4 w-full">
+                      <InputWrapper
+                        label="Chaves (uma por linha)"
+                        hint="O bot usa o melhor modelo com a 1ª chave; quando ela atinge o limite, passa para a próxima chave, e depois para o próximo modelo."
+                      >
+                        <textarea
+                          className={`${InputClass} min-h-[120px] py-3 font-mono text-sm resize-y`}
+                          value={aiConfig.apiKeysText}
+                          onChange={(e) => { setAiConfig({ ...aiConfig, apiKeysText: e.target.value }); setAiTestResults(null); }}
+                          placeholder={aiConfig.provider === 'groq' ? 'gsk_...' : 'AIza...'}
+                          spellCheck={false}
+                        />
                       </InputWrapper>
+                      <p className="text-xs text-slate-500">
+                        Crie a chave em{' '}
+                        <a
+                          className="font-semibold text-indigo-600 underline"
+                          href={aiConfig.provider === 'groq' ? 'https://console.groq.com/keys' : 'https://aistudio.google.com/apikey'}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {aiConfig.provider === 'groq' ? 'console.groq.com/keys' : 'aistudio.google.com/apikey'}
+                        </a>
+                        .{aiConfig.provider === 'gemini' && ' No plano grátis do Gemini, o Google pode usar as mensagens para melhorar os produtos dele.'}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={handleTestAi}
+                        disabled={aiTesting}
+                        className="h-11 min-h-[44px] px-4 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-slate-300 disabled:opacity-60 inline-flex items-center gap-2"
+                      >
+                        {aiTesting && <Loader2 size={16} className="animate-spin" />} Testar chaves
+                      </button>
+
+                      {aiTestResults && (
+                        <ul className="space-y-1 text-sm" aria-live="polite">
+                          {aiTestResults.map((r) => (
+                            <li key={r.key} className={r.ok ? 'text-emerald-700' : 'text-red-600'}>
+                              <span className="font-mono">{r.key}</span>: {r.ok ? 'funcionando' : r.error}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {aiStatus?.lastError && (
+                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="status">
+                          Último erro da IA: {aiStatus.lastError}
+                          {aiStatus.lastErrorAt && ` (${new Date(aiStatus.lastErrorAt).toLocaleString('pt-BR')})`}.
+                          {' '}Enquanto isso, o bot responde só com as regras.
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -914,7 +973,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
                    onClick={() => {
                      if(activeTab === 'smtp') handleSaveSmtp();
                      else if(activeTab === 'r2') handleSaveR2();
-                     else if(activeTab === 'ia') handleSaveGroq();
+                     else if(activeTab === 'ia') handleSaveAi();
                      else handleSave();
                    }}
                    disabled={saving}
