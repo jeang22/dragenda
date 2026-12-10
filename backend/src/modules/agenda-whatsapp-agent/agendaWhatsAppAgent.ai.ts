@@ -26,6 +26,9 @@ const NO_AI_FIELDS = new Set<AwaitingField>(['name', 'password', 'confirm_name',
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
+// Só sim/não "puro" dispensa a IA: "pode ser umas três e meia" começa com sim mas traz informação.
+const ONLY_CONFIRMATION = /^(?:(?:sim|s|ss|nao|n|isso|ai|mesmo|pode|ser|marcar|confirmar|confirmo|confirmado|ok|okay|claro|certo|beleza|blz|fechado|quero|negativo|obrigado|obrigada|por favor) ?)+$/;
+
 function fromList(value: string | null, list: string[]) {
   const v = normalizeText(String(value || ''));
   return v ? list.find((item) => normalizeText(item) === v) || null : null;
@@ -72,7 +75,7 @@ function buildSystemPrompt(services: string[], professionals: string[], lastBotM
     `Profissionais: ${professionals.join(' | ') || '(nenhum)'}`,
     lastBotMessage ? `Última mensagem do atendente: "${lastBotMessage.slice(0, 400)}"` : '',
     'Responda SÓ um JSON: {"intent": "book|cancel|reschedule|price|services_list|handoff|yes|no|other", "service": nome exato da lista ou null, "professional": nome exato da lista, "any" (sem preferência) ou null, "date": "YYYY-MM-DD" ou null, "time": "HH:MM" (24h) ou null}.',
-    'Regras: nunca invente serviço ou profissional fora das listas; se o pedido for ambíguo entre serviços, use null; "yes"/"no" só quando a mensagem responde à última pergunta do atendente; dia da semana = próxima ocorrência a partir de amanhã; "de tarde" sem hora = null.',
+    'Regras: nunca invente serviço ou profissional fora das listas; se o pedido for ambíguo entre serviços, use null; "yes"/"no" só quando a mensagem responde à última pergunta do atendente e não traz data, hora, serviço nem profissional; dia da semana = próxima ocorrência a partir de amanhã; "de tarde" sem hora = null.',
   ].filter(Boolean).join('\n');
 }
 
@@ -95,7 +98,7 @@ export async function rewriteWithAi(params: {
 }): Promise<string> {
   const { companyId, text } = params;
   if (NO_AI_FIELDS.has(params.awaitingField ?? null)) return text;
-  if (detectYes(text) || detectNo(text) || /^\s*\d{1,2}\s*$/.test(text)) return text;
+  if (((detectYes(text) || detectNo(text)) && ONLY_CONFIRMATION.test(normalizeText(text))) || /^\s*\d{1,2}\s*$/.test(text)) return text;
 
   try {
     const settings = await loadAiSettings(companyId);

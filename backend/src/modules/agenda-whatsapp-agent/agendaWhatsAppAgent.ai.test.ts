@@ -72,6 +72,14 @@ describe('rewriteWithAi', () => {
     for (const text of ['sim', 'não', '2']) expect(await rewriteWithAi({ ...base, text })).toBe(text);
     expect(callAiJson).not.toHaveBeenCalled();
   });
+  it('confirmação curta sem informação: sem chamar IA', async () => {
+    for (const text of ['isso mesmo, pode marcar', 'pode ser', 'não, obrigado']) expect(await rewriteWithAi({ ...base, text })).toBe(text);
+    expect(callAiJson).not.toHaveBeenCalled();
+  });
+  it('"pode ser" seguido de horário por extenso: chama a IA', async () => {
+    callAiJson.mockResolvedValue({ ...empty, intent: 'book', time: '15:30' });
+    expect(await rewriteWithAi({ ...base, text: 'pode ser umas três e meia da tarde' })).toBe('15:30');
+  });
   it('erro da IA: original', async () => {
     callAiJson.mockRejectedValue(new Error('429'));
     expect(await rewriteWithAi(base)).toBe(base.text);
