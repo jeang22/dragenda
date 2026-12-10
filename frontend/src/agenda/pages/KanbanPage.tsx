@@ -5,6 +5,15 @@ import { toast } from 'sonner';
 import { getAgendaKanban, KANBAN_STAGES, setAgendaKanbanStage, type KanbanCard, type KanbanStage } from '@/agenda/services/agendaWhatsAppInbox.service';
 import { PRODUCT } from '@/config/product';
 
+// 10 etapas não cabem lado a lado: o quadro mostra 4 fases e a etapa exata vai no cartão.
+const PHASES: Array<{ label: string; stages: KanbanStage[] }> = [
+  { label: 'Entrada', stages: ['novo', 'coletando_dados'] },
+  { label: 'Orçamento', stages: ['aguardando_orcamento', 'orcamento_enviado', 'negociando'] },
+  { label: 'Agendamento', stages: ['aguardando_sinal', 'agendado', 'em_andamento'] },
+  { label: 'Encerrado', stages: ['concluido', 'perdido'] },
+];
+const STAGE_LABEL = Object.fromEntries(KANBAN_STAGES) as Record<KanbanStage, string>;
+
 function idleFor(iso: string) {
   const min = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
   if (min < 60) return `${min} min`;
@@ -65,16 +74,20 @@ export function KanbanPage() {
   return (
     <div className="p-4 md:p-6">
       <h1 className="text-2xl font-bold text-slate-900 mb-4">Quadro de atendimento</h1>
-      <div className="flex gap-3 overflow-x-auto pb-4 items-start">
-        {KANBAN_STAGES.map(([stage, label]) => {
-          const list = cards.filter((c) => c.stage === stage);
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 items-start">
+        {PHASES.map(({ label, stages }) => {
+          const list = cards.filter((c) => stages.includes(c.stage));
           return (
             <section
-              key={stage}
+              key={label}
               aria-label={label}
               onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => void move(e.dataTransfer.getData('text/plain'), stage)}
-              className="w-64 shrink-0 rounded-xl border border-slate-200 bg-slate-100/70 p-2 min-h-[240px]"
+              onDrop={(e) => {
+                const id = e.dataTransfer.getData('text/plain');
+                // Soltar na mesma fase não muda nada; em outra, vai para a 1ª etapa dela.
+                if (!stages.includes(cards.find((c) => c.id === id)?.stage as KanbanStage)) void move(id, stages[0]);
+              }}
+              className="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-2 min-h-[240px]"
             >
               <h2 className="px-1 py-1 text-sm font-semibold text-slate-700 flex justify-between">
                 {label} <span className="text-slate-400">{list.length}</span>
@@ -92,6 +105,7 @@ export function KanbanPage() {
                     </Link>
                     <p className="text-xs text-slate-500 line-clamp-2">{c.lastMessagePreview || 'Sem mensagens'}</p>
                     <div className="flex flex-wrap gap-1 text-[11px]">
+                      <span className={`rounded px-1.5 py-0.5 font-medium ${c.stage === 'perdido' ? 'bg-rose-100 text-rose-700' : 'bg-indigo-50 text-indigo-700'}`}>{STAGE_LABEL[c.stage]}</span>
                       {c.status === 'handoff' && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Precisa de humano</span>}
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
                         {c.lastDirection === 'in' ? 'Vez do estúdio' : 'Vez do cliente'}
