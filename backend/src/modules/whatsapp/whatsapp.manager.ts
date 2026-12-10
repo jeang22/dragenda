@@ -9,6 +9,7 @@ import {
   patchBaileysSessionHealth,
 } from './whatsappSessionHealth.service';
 import { dispatchWhatsAppInboundMessage } from './whatsappInboundDispatcher.service';
+import { getOpenQuote } from '../agenda-quotes/agendaQuotes.service';
 import { appLogger } from '../../infra/logger';
 import { ConnectionState, WhatsAppRuntimeStatus } from './whatsapp.manager.types';
 import { maskJidForLog, maskPhoneForLog, normalizeJidToPhone } from './whatsapp.manager.maskJidForLog';
@@ -1447,11 +1448,24 @@ export class WhatsAppManager {
                 : undefined;
               if (!inboundText && !media) return;
 
+              // Imagem: baixa para virar referência de orçamento (o dispatcher decide se guarda).
+              let image: { buffer: Buffer; mime: string } | undefined;
+              if (unwrapped?.imageMessage && (await getOpenQuote(companyId, phone).catch(() => null))) {
+                try {
+                  const B = await this.loadBaileys();
+                  const buffer = await (B as any).downloadMediaMessage(msg, 'buffer', {});
+                  if (Buffer.isBuffer(buffer)) image = { buffer, mime: String(unwrapped.imageMessage.mimetype || 'image/jpeg') };
+                } catch (e) {
+                  appLogger.warn('[WhatsAppManager] falha ao baixar imagem', { companyId, error: (e as any)?.message || e });
+                }
+              }
+
               const dispatched = await dispatchWhatsAppInboundMessage({
                 companyId,
                 phone,
                 text: inboundText,
                 media,
+                image,
               });
 
               if (dispatched.reply) {

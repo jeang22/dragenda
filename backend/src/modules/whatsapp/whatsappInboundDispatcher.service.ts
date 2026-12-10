@@ -3,6 +3,8 @@ import { handleAgendaWhatsAppIncomingMessage } from '../agenda-whatsapp-agent/ag
 import { isOptOutText, markOptOut, OPT_OUT_REPLY } from '../whatsapp-outbox/whatsappOptOut';
 import { loadState, isHandoffExpired } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.state';
 import { normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
+import { storeQuoteReference } from '../agenda-quotes/agendaQuotes.media';
+import { getOpenQuote } from '../agenda-quotes/agendaQuotes.service';
 
 export type InboundMedia = 'audio' | 'image' | 'video' | 'document';
 
@@ -20,11 +22,25 @@ export type DispatchInboundInput = {
   text: string;
   /** Mídia sem legenda: o agente não lê, então respondemos pedindo texto. */
   media?: InboundMedia;
+  /** Imagem baixada do WhatsApp: vira referência do orçamento aberto, se houver. */
+  image?: { buffer: Buffer; mime: string };
 };
+
+/** Imagem de referência guardada no orçamento? Resposta curta para o cliente (null = fluxo normal). */
+async function storeReferenceIfQuote(input: DispatchInboundInput): Promise<string | null> {
+  if (!input.image) return null;
+  const result = await storeQuoteReference({ companyId: input.companyId, phone: input.phone, ...input.image }).catch(() => 'no_quote' as const);
+  if (result !== 'stored' && result !== 'no_storage') return null;
+  const quote = await getOpenQuote(input.companyId, input.phone).catch(() => null);
+  return quote?.status === 'coletando'
+    ? 'Recebi a referência 👍 Pode mandar mais ou dizer *pronto* quando terminar.'
+    : 'Recebi a referência 👍 Já anexei ao seu pedido.';
+}
 
 /** Encaminha a mensagem recebida para o assistente da Agenda (inbox + agente + handoff). */
 export async function dispatchWhatsAppInboundMessage(input: DispatchInboundInput): Promise<{ reply: string }> {
-  if (!String(input.text || '').trim() && input.media) return dispatchMediaOnly(input, input.media);
+  const referenceReply = await storeReferenceIfQuote(input);
+  if (!String(input.text || '').trim() && input.media) return dispatchMediaOnly(input, input.media, referenceReply);
 
   await appendInboxMessage({
     companyId: input.companyId,
@@ -80,13 +96,13 @@ export async function dispatchWhatsAppInboundMessage(input: DispatchInboundInput
   return { reply };
 }
 
-async function dispatchMediaOnly(input: DispatchInboundInput, media: InboundMedia): Promise<{ reply: string }> {
+async function dispatchMediaOnly(input: DispatchInboundInput, media: InboundMedia, referenceReply: string | null): Promise<{ reply: string }> {
   await appendInboxMessage({
     companyId: input.companyId,
     phone: input.phone,
     direction: 'in',
     source: 'customer',
-    text: MEDIA_LABEL[media],
+    text: referenceReply ? '[imagem de referência]' : MEDIA_LABEL[media],
     statusAfter: undefined,
     lastCustomer: true,
   });
@@ -95,7 +111,7 @@ async function dispatchMediaOnly(input: DispatchInboundInput, media: InboundMedi
   const state = await loadState(input.companyId, normalizePhone(input.phone)).catch(() => null);
   if (state?.step === 'handoff' && !isHandoffExpired(state)) return { reply: '' };
 
-  const reply = MEDIA_REPLY[media];
+  const reply = referenceReply ?? MEDIA_REPLY[media];
   await appendInboxMessage({
     companyId: input.companyId,
     phone: input.phone,

@@ -113,6 +113,8 @@ export async function uploadBuffer(params: {
   folder?: string;
   filename?: string;
   r2Config?: R2Config;
+  /** Sem ACL pública nem cache público (ex.: fotos de referência de orçamento). */
+  private?: boolean;
 }) {
   const config = resolveR2Config(params.r2Config);
   assertR2Config(config);
@@ -135,8 +137,9 @@ export async function uploadBuffer(params: {
         Key: key,
         Body: params.buffer,
         ContentType: params.contentType || 'application/octet-stream',
-        ACL: 'public-read',
-        CacheControl: 'public, max-age=31536000, immutable', // Cache por 1 ano
+        ...(params.private
+          ? { CacheControl: 'private, max-age=0, no-store' }
+          : { ACL: 'public-read' as const, CacheControl: 'public, max-age=31536000, immutable' }), // Cache por 1 ano
       }),
     );
     recordR2Operation({
