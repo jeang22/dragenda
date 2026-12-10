@@ -115,9 +115,13 @@ export async function authenticateToken(req: AuthenticatedRequest, res: Response
     }
 
     try {
-      const company = await prisma.company.findUnique({ where: { id: companyId }, select: { metadata: true } });
+      const company = await prisma.company.findUnique({ where: { id: companyId }, select: { metadata: true, active: true } });
       if (!company) {
         return next();
+      }
+      // Bloqueio pelo super admin derruba também sessões já abertas.
+      if (company.active === false) {
+        return res.status(403).json({ message: 'Empresa bloqueada. Fale com o suporte.', code: 'COMPANY_BLOCKED' });
       }
 
       const snapshot = getBillingSnapshot(company.metadata as any);
