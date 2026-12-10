@@ -1261,8 +1261,11 @@ export class WhatsAppManager {
           const currentSock = this.sessions.get(companyId);
 
           const getSenderJid = (m: any) => {
+            // Baileys 7: chats com LID trazem o número (PN) em remoteJidAlt/participantAlt.
+            const pnAlt = [m?.key?.participantAlt, m?.key?.remoteJidAlt].find((j) => /@s\.whatsapp\.net$/i.test(String(j || '')));
             return (
               m?.key?.participantPn ||
+              pnAlt ||
               m?.key?.participant ||
               m?.participant ||
               m?.key?.senderPn ||
