@@ -8,6 +8,7 @@ import { idempotencyMiddleware } from '../../middlewares/idempotency';
 import { z } from 'zod';
 import { rescheduleAgendaBooking } from '../agenda-bookings/agendaBookings.service';
 import { normalizeDurationMinutes, addMinutes } from './publicAgenda.format';
+import { bookingDurationMinutes } from '../agenda-bookings/agendaBookings.service.helpers';
 
 export function registerBookingManageRoutes(router: Router) {
 // DELETE /api/public/agenda/:companyId/bookings/:id (cancel)
@@ -154,7 +155,7 @@ router.put('/agenda/:companyId/bookings/:id/reschedule', publicAgendaWriteLimite
       select: { configValue: true },
     });
     const durationMap = buildServiceDurationMap(servicesRow?.configValue);
-    const durationMinutes = normalizeDurationMinutes(row!.serviceKey ? durationMap.get(String(row!.serviceKey).trim()) : 30);
+    const durationMinutes = bookingDurationMinutes(row!, durationMap);
     const nextEndsAt = addMinutes(nextStartsAt, durationMinutes);
 
     const blocksRow = await prisma.companySetting.findUnique({
@@ -181,14 +182,14 @@ router.put('/agenda/:companyId/bookings/:id/reschedule', publicAgendaWriteLimite
             }
           : {}),
       },
-      select: { id: true, startsAt: true, serviceKey: true, professionalKey: true },
+      select: { id: true, startsAt: true, serviceKey: true, professionalKey: true, metadata: true },
     });
 
     const startMs = nextStartsAt.getTime();
     const endMs = nextEndsAt.getTime();
     for (const b of existing) {
       const bStartMs = b.startsAt.getTime();
-      const bDuration = normalizeDurationMinutes(b.serviceKey ? durationMap.get(String(b.serviceKey).trim()) : 30);
+      const bDuration = bookingDurationMinutes(b, durationMap);
       const bEndMs = bStartMs + bDuration * 60000;
       if (startMs < bEndMs && bStartMs < endMs) {
         return res.status(409).json({ success: false, message: 'Horário indisponível.' });

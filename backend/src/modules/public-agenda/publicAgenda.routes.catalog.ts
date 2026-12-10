@@ -7,6 +7,7 @@ import { getServiceSettings } from '../agenda-queue/agendaQueue.service';
 import { normalizeUi } from './publicAgenda.ui';
 import { parseYYYYMMDD, normalizeDurationMinutes } from './publicAgenda.format';
 import { makeDateInAppTimeZone, startOfDayInAppTimeZone, endOfDayInAppTimeZone } from '../../config/timezone';
+import { bookingDurationMinutes } from '../agenda-bookings/agendaBookings.service.helpers';
 
 export function registerCatalogRoutes(router: Router) {
 // GET /api/public/agenda/:companyId/professionals
@@ -167,12 +168,12 @@ router.get('/agenda/:companyId/bookings/busy', async (req, res, next) => {
         startsAt: true,
         serviceKey: true,
         professionalKey: true,
+        metadata: true,
       },
     });
 
     const busy = rows.map((b) => {
-      const key = b.serviceKey != null ? String(b.serviceKey).trim() : '';
-      const durationMinutes = normalizeDurationMinutes(key ? durationMap.get(key) : 30);
+      const durationMinutes = bookingDurationMinutes(b, durationMap);
       const endsAt = new Date(b.startsAt.getTime() + durationMinutes * 60000);
       return {
         bookingId: b.id,

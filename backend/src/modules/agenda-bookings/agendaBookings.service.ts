@@ -3,7 +3,7 @@ import { runDbTransaction } from '../../infra/dbRetry';
 import { incrementMetric } from '../../infra/observability';
 import { RescheduleAgendaBookingParams, RescheduleAgendaBookingResult } from './agendaBookings.service.types';
 import { BOOKING_SERIALIZABLE_MAX_ATTEMPTS } from './agendaBookings.service.schemas';
-import { addMinutes, buildServiceDurationMapForCompany, countRetry, hasBlockConflict, lockBookingResource, lockBookingWindow, normalizeBlocks, normalizeDurationMinutes, normalizePhoneDigits } from './agendaBookings.service.helpers';
+import { addMinutes, bookingDurationMinutes, buildServiceDurationMapForCompany, countRetry, hasBlockConflict, lockBookingResource, lockBookingWindow, normalizeBlocks, normalizeDurationMinutes, normalizePhoneDigits } from './agendaBookings.service.helpers';
 export type { AgendaBookingOrigin, CreateAgendaBookingParams, CreateAgendaBookingResult, RescheduleAgendaBookingParams, RescheduleAgendaBookingResult } from './agendaBookings.service.types';
 export { agendaBookingHardeningSmokeStats } from './agendaBookings.service.helpers';
 export { createAgendaBooking } from './agendaBookings.service.data';
@@ -68,7 +68,8 @@ export async function rescheduleAgendaBooking(params: RescheduleAgendaBookingPar
             : null;
 
         const serviceDurationMap = await buildServiceDurationMapForCompany(tx, companyId);
-        const durationMinutes = normalizeDurationMinutes(nextServiceKey ? serviceDurationMap.get(nextServiceKey) : 30);
+        // Reagendar mantém a duração da sessão de orçamento (metadata.durationMinutes) se houver.
+        const durationMinutes = bookingDurationMinutes({ serviceKey: nextServiceKey, metadata: booking.metadata }, serviceDurationMap);
         const endsAt = addMinutes(startsAt, durationMinutes);
 
         await lockBookingResource(tx, companyId, nextProfessionalKey, startsAt, endsAt);
@@ -98,14 +99,14 @@ export async function rescheduleAgendaBooking(params: RescheduleAgendaBookingPar
                 }
               : {}),
           },
-          select: { id: true, startsAt: true, serviceKey: true, professionalKey: true },
+          select: { id: true, startsAt: true, serviceKey: true, professionalKey: true, metadata: true },
         });
 
         const startMs = startsAt.getTime();
         const endMs = endsAt.getTime();
         for (const b of existing) {
           const bStartMs = b.startsAt.getTime();
-          const bDuration = normalizeDurationMinutes(b.serviceKey ? serviceDurationMap.get(String(b.serviceKey).trim()) : 30);
+          const bDuration = bookingDurationMinutes(b, serviceDurationMap);
           const bEndMs = bStartMs + bDuration * 60000;
           if (startMs < bEndMs && bStartMs < endMs) {
             incrementMetric('agenda_booking_conflicts', { companyId, reason: 'reschedule_overlap' });

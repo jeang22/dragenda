@@ -12,6 +12,8 @@ export type CreateAgendaBookingParams = {
   notes?: string | null;
   totemId?: string | null;
   metadata?: Record<string, any> | null;
+  /** Duração da sessão quando não vem do serviço (orçamento). 5–720 min. */
+  durationMinutesOverride?: number | null;
   origin?: AgendaBookingOrigin;
   statusOverride?: string | null;
 };

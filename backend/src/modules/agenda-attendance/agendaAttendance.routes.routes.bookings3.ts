@@ -10,6 +10,7 @@ import { withSerializableRetry } from './agendaAttendance.routes.withSerializabl
 import { buildServiceDurationMap, normalizeDurationMinutes } from './agendaAttendance.routes.normalizeAttendances';
 import { hasBlockConflictInterval } from './agendaAttendance.routes.hasBlockConflictInterval';
 import { Prisma } from '@prisma/client';
+import { bookingDurationMinutes } from '../agenda-bookings/agendaBookings.service.helpers';
 
 export function registerBookings3Routes(router: Router) {
 // PATCH /api/agenda/bookings/:bookingId
@@ -84,6 +85,7 @@ router.patch('/bookings/:bookingId', idempotencyMiddleware('agenda.booking.resch
               notes: true,
               createdAt: true,
               status: true,
+              metadata: true,
             },
           });
 
@@ -100,7 +102,7 @@ router.patch('/bookings/:bookingId', idempotencyMiddleware('agenda.booking.resch
             select: { configValue: true },
           });
           const durationMap = buildServiceDurationMap(servicesRow?.configValue);
-          const durationMinutes = normalizeDurationMinutes(booking.serviceKey ? durationMap.get(String(booking.serviceKey).trim()) : 30);
+          const durationMinutes = bookingDurationMinutes(booking, durationMap);
           const endsAt = addMinutes(startsAt, durationMinutes);
 
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${bookingLockKey(companyId, startsAt, endsAt)}, 0))`;
@@ -131,14 +133,14 @@ router.patch('/bookings/:bookingId', idempotencyMiddleware('agenda.booking.resch
                   }
                 : {}),
             },
-            select: { id: true, startsAt: true, serviceKey: true, professionalKey: true },
+            select: { id: true, startsAt: true, serviceKey: true, professionalKey: true, metadata: true },
           });
 
           const startMs = startsAt.getTime();
           const endMs = endsAt.getTime();
           for (const b of existing) {
             const bStartMs = b.startsAt.getTime();
-            const bDuration = normalizeDurationMinutes(b.serviceKey ? durationMap.get(String(b.serviceKey).trim()) : 30);
+            const bDuration = bookingDurationMinutes(b, durationMap);
             const bEndMs = bStartMs + bDuration * 60000;
             if (startMs < bEndMs && bStartMs < endMs) {
               const err = new Error('Horário indisponível.');

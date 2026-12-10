@@ -5,7 +5,7 @@ import { prisma } from '../../infra/prisma';
 import { upsertAgendaClient } from '../agenda-crm/agendaCrm';
 import { appLogger } from '../../infra/logger';
 import { CreateAgendaBookingParams, CreateAgendaBookingResult } from './agendaBookings.service.types';
-import { addMinutes, buildServiceDurationMapForCompany, countRetry, hasBlockConflict, lockBookingWindow, normalizeBlocks, normalizeDurationMinutes, normalizeOrigin, normalizePhoneDigits } from './agendaBookings.service.helpers';
+import { addMinutes, bookingDurationMinutes, buildServiceDurationMapForCompany, countRetry, hasBlockConflict, lockBookingWindow, normalizeBlocks, normalizeDurationMinutes, normalizeOrigin, normalizePhoneDigits } from './agendaBookings.service.helpers';
 import { BOOKING_SERIALIZABLE_MAX_ATTEMPTS } from './agendaBookings.service.schemas';
 
 export async function createAgendaBooking(params: CreateAgendaBookingParams): Promise<CreateAgendaBookingResult> {
@@ -26,6 +26,8 @@ export async function createAgendaBooking(params: CreateAgendaBookingParams): Pr
   const notes = params.notes ? String(params.notes).trim() : null;
   const totemId = params.totemId ? String(params.totemId).trim() : null;
   const metadata = params.metadata && typeof params.metadata === 'object' ? params.metadata : undefined;
+  const overrideRaw = Number(params.durationMinutesOverride);
+  const durationOverride = Number.isInteger(overrideRaw) && overrideRaw >= 5 && overrideRaw <= 720 ? overrideRaw : null;
 
   const origin = normalizeOrigin(params.origin);
   const status = params.statusOverride != null && String(params.statusOverride).trim()
@@ -38,7 +40,7 @@ export async function createAgendaBooking(params: CreateAgendaBookingParams): Pr
       await lockBookingWindow(tx, companyId, startsAt, startsAt);
 
         const serviceDurationMap = await buildServiceDurationMapForCompany(tx, companyId);
-        const durationMinutes = normalizeDurationMinutes(serviceKey ? serviceDurationMap.get(serviceKey) : 30);
+        const durationMinutes = bookingDurationMinutes({ serviceKey, metadata: durationOverride ? { durationMinutes: durationOverride } : null }, serviceDurationMap);
         const endsAt = addMinutes(startsAt, durationMinutes);
 
         await lockBookingWindow(tx, companyId, startsAt, endsAt);
@@ -69,14 +71,14 @@ export async function createAgendaBooking(params: CreateAgendaBookingParams): Pr
                 }
               : {}),
           },
-          select: { id: true, startsAt: true, serviceKey: true, professionalKey: true },
+          select: { id: true, startsAt: true, serviceKey: true, professionalKey: true, metadata: true },
         });
 
         const startMs = startsAt.getTime();
         const endMs = endsAt.getTime();
         for (const b of existing) {
           const bStartMs = b.startsAt.getTime();
-          const bDuration = normalizeDurationMinutes(b.serviceKey ? serviceDurationMap.get(String(b.serviceKey).trim()) : 30);
+          const bDuration = bookingDurationMinutes(b, serviceDurationMap);
           const bEndMs = bStartMs + bDuration * 60000;
           if (startMs < bEndMs && bStartMs < endMs) {
             incrementMetric('agenda_booking_conflicts', { companyId, reason: 'overlap' });
@@ -97,6 +99,7 @@ export async function createAgendaBooking(params: CreateAgendaBookingParams): Pr
             notes,
             metadata: {
               ...(metadata || {}),
+              ...(durationOverride ? { durationMinutes: durationOverride } : {}),
               origin: origin.bookingOrigin,
             },
           },

@@ -46,6 +46,19 @@ export function normalizeDurationMinutes(raw: unknown): number {
   if (!Number.isFinite(n) || n <= 0) return 30;
   return Math.max(5, n);
 }
+/** Duração de um agendamento: `metadata.durationMinutes` (sessão de orçamento) vence a duração do serviço. */
+export function bookingDurationMinutes(
+  row: { serviceKey?: string | null; metadata?: unknown },
+  serviceDurationMap: Map<string, number>,
+  fallback = 30,
+): number {
+  const override = Number((row.metadata as { durationMinutes?: unknown } | null | undefined)?.durationMinutes);
+  if (Number.isInteger(override) && override >= 5 && override <= 720) return override;
+  const key = row.serviceKey ? String(row.serviceKey).trim() : '';
+  const fromService = key ? serviceDurationMap.get(key) : undefined;
+  return fromService ?? normalizeDurationMinutes(fallback);
+}
+
 export function buildServiceDurationMap(raw: unknown): Map<string, number> {
   const out = new Map<string, number>();
   const list = Array.isArray(raw) ? (raw as any[]) : [];

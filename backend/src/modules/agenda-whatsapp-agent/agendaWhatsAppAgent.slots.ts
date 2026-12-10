@@ -208,7 +208,7 @@ export async function getAvailableSlots(params: {
       status: { notIn: ['CANCELLED', 'CANCELED'] },
       OR: [{ professionalKey: professional.id }, { professionalKey: null }],
     },
-    select: { startsAt: true, serviceKey: true },
+    select: { startsAt: true, serviceKey: true, metadata: true },
   });
 
   const blocks = await getAgendaBlocks(companyId);
@@ -237,7 +237,8 @@ export async function getAvailableSlots(params: {
     const parts = getPartsInAppTimeZone(b.startsAt);
     const start = parts.hour * 60 + parts.minute;
     const svc = b.serviceKey && serviceMap.get(String(b.serviceKey)) ? serviceMap.get(String(b.serviceKey)) : undefined;
-    const dur = Math.max(0, svc?.durationMinutes || duration || 30);
+    const override = Number((b.metadata as { durationMinutes?: unknown } | null)?.durationMinutes);
+    const dur = Number.isInteger(override) && override >= 5 && override <= 720 ? override : Math.max(0, svc?.durationMinutes || duration || 30);
     return { start, end: start + dur };
   });
 
