@@ -63,7 +63,9 @@ export async function clearState(companyId: string, phone: string) {
   await cacheDel(key);
 }
 export async function clearAgendaWhatsAppConversationState(companyId: string, phone: string) {
-  await clearState(companyId, phone);
+  // O agente guarda o estado pelo telefone normalizado (sem 55); a conversa do inbox guarda com 55.
+  await clearState(companyId, normalizePhone(phone));
+  if (normalizePhone(phone) !== phone) await clearState(companyId, phone);
 }
 export function getBotFollowUp15mMinutes(): number {
   const rawGeneric = String(process.env.AGENDA_WHATSAPP_BOT_FOLLOWUP_MINUTES || '').trim();
