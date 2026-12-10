@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRoutes from '../modules/auth/auth.routes';
 import companyUsersRoutes from '../modules/company-users/companyUsers.routes';
 import adminAuthRoutes from '../modules/superadmin/adminAuth.routes';
+import adminRoutes from '../modules/superadmin/admin.routes';
 import companySettingsRoutes from '../modules/company-settings/companySettings.routes';
 import aiSettingsRoutes from '../modules/company-settings/aiSettings.routes';
 import billingRoutes from './billing.routes';
@@ -41,6 +42,7 @@ const publicMercadoPagoCallbackLimiter = createManagedRateLimit({
 
 router.use('/', authRoutes);
 router.use('/admin', adminAuthRoutes);
+router.use('/admin', adminRoutes); // depois do login: tudo exige token de super admin
 router.use('/billing', billingRoutes); // Billing SaaS (Plano / Assinatura)
 router.use('/company/info', companyInfoRoutes); // Nome, logo e dados da empresa
 router.use('/company/users', companyUsersRoutes);
