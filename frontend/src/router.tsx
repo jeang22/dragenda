@@ -11,6 +11,11 @@ import { AgendaGoogleReviewPage } from '@/pages/AgendaGoogleReviewPage';
 import { totemRoutes } from '@/totem/router';
 import { LEGAL } from '@/config/legal';
 import { LegalPage } from '@/pages/legal/LegalPage';
+import { AdminLayout } from '@/admin/AdminLayout';
+import { AdminLoginPage } from '@/admin/AdminLoginPage';
+import { AdminCompaniesPage } from '@/admin/AdminCompaniesPage';
+import { AdminPlansPage } from '@/admin/AdminPlansPage';
+import { AdminCouponsPage } from '@/admin/AdminCouponsPage';
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to={PRODUCT.basePath} replace /> },
@@ -33,6 +38,19 @@ export const router = createBrowserRouter([
   })),
   { path: '/agenda-review/:companyId/avaliar', element: <AgendaPublicReviewPage /> },
   { path: '/agenda-review/:companyId/google', element: <AgendaGoogleReviewPage /> },
+
+  // Super admin (sessão própria, separada da das empresas)
+  { path: '/admin/login', element: <AdminLoginPage /> },
+  {
+    path: '/admin',
+    element: <AdminLayout />,
+    children: [
+      { index: true, element: <Navigate to="/admin/empresas" replace /> },
+      { path: 'empresas', element: <AdminCompaniesPage /> },
+      { path: 'planos', element: <AdminPlansPage /> },
+      { path: 'cupons', element: <AdminCouponsPage /> },
+    ],
+  },
 
   // Painel (protegido por RequireAuth)
   ...agendaRoutes,
