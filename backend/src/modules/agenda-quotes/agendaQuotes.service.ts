@@ -1,7 +1,7 @@
 import type { AgendaQuote, Prisma } from '@prisma/client';
 import { prisma } from '../../infra/prisma';
 import { normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
-import { OPEN_STATUSES } from './agendaQuotes.status';
+import { OPEN_STATUSES, stageForQuoteStatus } from './agendaQuotes.status';
 
 export type QuoteReference = { key: string; mime: string; at: string };
 export type QuoteNote = { at: string; text: string };
@@ -54,7 +54,19 @@ export async function createQuote(params: { companyId: string; phone: string; co
 export async function updateQuote(companyId: string, id: string, patch: Prisma.AgendaQuoteUpdateInput): Promise<AgendaQuote> {
   const res = await prisma.agendaQuote.updateMany({ where: { companyId, id }, data: patch as Prisma.AgendaQuoteUpdateManyMutationInput });
   if (!res.count) throw new Error('Orçamento não encontrado.');
-  return (await getQuoteById(companyId, id))!;
+  const quote = (await getQuoteById(companyId, id))!;
+  if (typeof patch.status === 'string') await syncQuoteStage(quote);
+  return quote;
+}
+
+/** Leva a etapa do Quadro junto com o status do orçamento (mover à mão depois continua valendo). */
+export async function syncQuoteStage(quote: Pick<AgendaQuote, 'companyId' | 'conversationId' | 'phoneNorm' | 'status'>, lostReason?: string | null) {
+  const stage = stageForQuoteStatus(quote.status);
+  const tail = quote.phoneNorm.slice(-8);
+  await prisma.agendaWhatsAppConversation.updateMany({
+    where: { companyId: quote.companyId, ...(quote.conversationId ? { id: quote.conversationId } : { phone: { endsWith: tail } }) },
+    data: { stage, stageChangedAt: new Date(), ...(stage === 'perdido' ? { lostReason: lostReason ?? null } : {}) },
+  });
 }
 
 export async function appendQuoteNote(companyId: string, id: string, text: string): Promise<AgendaQuote> {

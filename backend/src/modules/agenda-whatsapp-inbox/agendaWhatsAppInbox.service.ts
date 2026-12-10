@@ -310,7 +310,7 @@ export async function listKanbanCards(companyId: string) {
   const now = new Date();
   return Promise.all(rows.map(async ({ messages, ...row }) => {
     const tail = row.phone.slice(-8);
-    const [bookings, closed, customer] = await Promise.all([
+    const [bookings, closed, customer, quote] = await Promise.all([
       prisma.agendaTotemBooking.findMany({
         where: { companyId, status: 'CONFIRMED', phone: { endsWith: tail } },
         select: { createdAt: true, startsAt: true },
@@ -320,6 +320,11 @@ export async function listKanbanCards(companyId: string) {
         select: { endedAt: true },
       }),
       prisma.customer.findFirst({ where: { companyId, phoneNorm: { endsWith: tail } }, select: { name: true } }),
+      prisma.agendaQuote.findFirst({
+        where: { companyId, phoneNorm: { endsWith: tail } },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, status: true, totalPriceCents: true, sessions: true },
+      }),
     ]);
     const move = stageFromEvents({
       stage: row.stage, stageChangedAt: row.stageChangedAt, now, bookings,
@@ -338,6 +343,7 @@ export async function listKanbanCards(companyId: string) {
       stageChangedAt: move?.at ?? row.stageChangedAt,
       customerName: customer?.name ?? null,
       lastDirection: messages[0]?.direction ?? null,
+      quote: quote ?? null,
     };
   }));
 }
