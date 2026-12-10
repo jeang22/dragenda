@@ -40,7 +40,7 @@ async function runMw(mw: any, headers: Record<string, string>, url = '/api/admin
 beforeEach(async () => {
   for (const k of Object.keys(admins)) delete admins[k];
   for (const k of Object.keys(companies)) delete companies[k];
-  admins.a1 = { id: 'a1', email: 'root@x.com', password: await bcrypt.hash('senha-forte-1', 4), active: true };
+  admins.a1 = { id: 'a1', email: 'root@x.com', password: await bcrypt.hash('senha-forte-1', 4), active: true, scope: 'full' };
 });
 
 describe('requireSuperAdmin', () => {
@@ -94,7 +94,41 @@ describe('adminLogin', () => {
   });
 });
 
+describe('escopo do super admin', () => {
+  it('conta installer não entra no admin', async () => {
+    admins.a1.scope = 'installer';
+    const res = fakeRes();
+    await adminLogin({ body: { email: 'root@x.com', password: 'senha-forte-1' } } as any, res);
+    expect(res.statusCode).toBe(401);
+    const r = await runMw(requireSuperAdmin, { authorization: `Bearer ${signAdminToken({ id: 'a1', email: 'root@x.com' })}` });
+    expect(r.res.statusCode).toBe(401);
+  });
+  it('ADMIN_JWT_SECRET igual ao JWT_SECRET é recusado', () => {
+    process.env.ADMIN_JWT_SECRET = 'company-secret';
+    try {
+      expect(() => signAdminToken({ id: 'a1', email: 'root@x.com' })).toThrow();
+    } finally {
+      delete process.env.ADMIN_JWT_SECRET;
+    }
+  });
+});
+
 describe('empresa bloqueada', () => {
+  it('não consegue pagar/usar cupom, mas lê o status da cobrança', async () => {
+    companies.c1 = { metadata: {}, active: false };
+    const t = jwt.sign({ id: 'u1', role: 'company_admin', companyId: 'c1' }, 'company-secret');
+    const post: any = { headers: { authorization: `Bearer ${t}` }, originalUrl: '/api/billing/checkout', url: '/api/billing/checkout', method: 'POST' };
+    const res = fakeRes();
+    let passed = false;
+    await authenticateToken(post, res, () => { passed = true; });
+    expect(passed).toBe(false);
+    expect(res.body.code).toBe('COMPANY_BLOCKED');
+    const get: any = { ...post, method: 'GET', originalUrl: '/api/billing/status', url: '/api/billing/status' };
+    let passedGet = false;
+    await authenticateToken(get, fakeRes(), () => { passedGet = true; });
+    expect(passedGet).toBe(true);
+  });
+
   it('sessão aberta recebe 403 COMPANY_BLOCKED', async () => {
     companies.c1 = { metadata: {}, active: false };
     const t = jwt.sign({ id: 'u1', role: 'company_admin', companyId: 'c1' }, 'company-secret');

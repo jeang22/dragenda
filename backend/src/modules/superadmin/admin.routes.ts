@@ -27,7 +27,10 @@ router.put('/coupons/:id', h((req) => svc.updateCoupon(String(req.params.id), re
 router.get('/companies', h((req) =>
   svc.listCompanies({ q: String(req.query.q || ''), segment: String(req.query.segment || '') || undefined, page: Number(req.query.page) || 1 })
 ));
-router.post('/companies/:id/block', h((req) => svc.setCompanyActive(String(req.params.id), req.body?.active === true)));
+router.post('/companies/:id/block', h((req) => {
+  if (typeof req.body?.active !== 'boolean') throw new svc.AdminError(400, 'Informe active: true ou false.');
+  return svc.setCompanyActive(String(req.params.id), req.body.active);
+}));
 router.post('/companies/:id/plan', h((req) => svc.setCompanyPlan(String(req.params.id), String(req.body?.planId || ''))));
 router.post('/companies/:id/extend', h((req) => svc.extendCompany(String(req.params.id), Number(req.body?.days))));
 

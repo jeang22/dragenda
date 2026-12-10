@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Dialog } from '@/shared/ui/Dialog';
 import { adminApi, brl, dateBR, errorMessage, SEGMENTS, segmentLabel } from './adminApi';
 
-type Situacao = 'teste' | 'ativa' | 'vencida' | 'bloqueada' | 'isenta';
+type Situacao = 'teste' | 'ativa' | 'carencia' | 'vencida' | 'bloqueada' | 'isenta';
 type Company = {
   id: string;
   name: string;
@@ -18,6 +18,7 @@ type Plan = { id: string; name: string; segment: string; monthlyPrice: string; a
 const SITUACAO: Record<Situacao, { label: string; cls: string }> = {
   teste: { label: 'Em teste', cls: 'ui-status-pending' },
   ativa: { label: 'Ativa', cls: 'ui-status-confirmed' },
+  carencia: { label: 'Em carência', cls: 'ui-status-pending' },
   vencida: { label: 'Vencida', cls: 'ui-status-cancelled' },
   bloqueada: { label: 'Bloqueada', cls: 'ui-status-cancelled' },
   isenta: { label: 'Sem cobrança', cls: 'ui-status-done' },
@@ -82,7 +83,7 @@ export function AdminCompaniesPage() {
   };
 
   const c = action?.company;
-  const plansForCompany = c ? plans.filter((p) => p.active && (p.segment === c.segment || p.segment === 'todos')) : [];
+  const plansForCompany = c ? plans.filter((p) => p.active && [c.segment.toLowerCase(), 'todos'].includes(p.segment.toLowerCase())) : [];
   const pages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
   return (
@@ -172,7 +173,7 @@ export function AdminCompaniesPage() {
           {action?.kind === 'plan' && (
             <label className="block">
               <span className="ui-label">Plano</span>
-              <select className="ui-field" name="planId" defaultValue={c?.plan?.id ?? ''} required>
+              <select className="ui-field" name="planId" defaultValue={plansForCompany.some((p) => p.id === c?.plan?.id) ? c?.plan?.id : ''} required>
                 <option value="" disabled>Escolha…</option>
                 {plansForCompany.map((p) => (
                   <option key={p.id} value={p.id}>{p.name} · {brl(p.monthlyPrice)} · {segmentLabel(p.segment)}</option>

@@ -49,8 +49,9 @@ export function AdminCouponsPage() {
       appliesTo: orNull(f.get('appliesTo')),
       segment: orNull(f.get('segment')),
       maxRedemptions: orNull(f.get('maxRedemptions')) === null ? null : Number(f.get('maxRedemptions')),
-      startsAt: orNull(f.get('startsAt')),
-      endsAt: orNull(f.get('endsAt')) && `${f.get('endsAt')}T23:59:59`,
+      // Datas no fuso de Brasília: o cupom vale o dia inteiro aqui.
+      startsAt: orNull(f.get('startsAt')) && `${f.get('startsAt')}T00:00:00-03:00`,
+      endsAt: orNull(f.get('endsAt')) && `${f.get('endsAt')}T23:59:59-03:00`,
       active: f.get('active') === 'on',
     };
     setSaving(true);

@@ -96,6 +96,14 @@ export async function authenticateToken(req: AuthenticatedRequest, res: Response
     // Always allow billing endpoints, so blocked users can pay.
     const originalUrl = String((req as any).originalUrl || req.url || '');
     if (originalUrl.startsWith('/api/billing')) {
+      // Empresa bloqueada só lê o status (para ver o aviso); não paga nem reserva cupom.
+      const billingCompanyId = String(req.user?.companyId || req.user?.company_id || '').trim();
+      if (billingCompanyId && String(req.method || 'GET').toUpperCase() !== 'GET') {
+        const c = await prisma.company.findUnique({ where: { id: billingCompanyId }, select: { active: true } }).catch(() => null);
+        if (c?.active === false) {
+          return res.status(403).json({ message: 'Empresa bloqueada. Fale com o suporte.', code: 'COMPANY_BLOCKED' });
+        }
+      }
       return next();
     }
 

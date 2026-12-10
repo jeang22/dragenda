@@ -1,0 +1,1 @@
+ALTER TABLE "Plan" ALTER COLUMN "segment" SET DEFAULT 'todos';

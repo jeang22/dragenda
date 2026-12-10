@@ -17,7 +17,12 @@ type Plan = {
   _count?: { companies: number };
 };
 
-const numOrNull = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : Number(String(v).replace(',', '.')));
+// Aceita "1.234,56" e "49.90". Texto inválido vira NaN, que o JSON manda como null e a API recusa.
+const numOrNull = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? '').trim();
+  if (s === '') return null;
+  return Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s);
+};
 
 export function AdminPlansPage() {
   const [filter, setFilter] = useState<string>('');
@@ -48,7 +53,7 @@ export function AdminPlansPage() {
       name: f.get('name'),
       segment: f.get('segment'),
       validity: f.get('validity'),
-      monthlyPrice: numOrNull(f.get('monthlyPrice')) ?? 0,
+      monthlyPrice: numOrNull(f.get('monthlyPrice')),
       validityPrice: numOrNull(f.get('validityPrice')),
       userLimit: numOrNull(f.get('userLimit')),
       visible: f.get('visible') === 'on',
@@ -80,7 +85,7 @@ export function AdminPlansPage() {
       <div className="ui-scroll-x">
         <div className="ui-segmented" role="tablist" aria-label="Filtrar por tipo">
           {[{ id: '', label: 'Todos' }, ...SEGMENTS].map((s) => (
-            <button key={s.id} role="tab" aria-selected={filter === s.id} onClick={() => setFilter(s.id)}>
+            <button key={s.id} aria-pressed={filter === s.id} onClick={() => setFilter(s.id)}>
               {s.id === 'todos' ? 'Para todos os tipos' : s.label}
             </button>
           ))}

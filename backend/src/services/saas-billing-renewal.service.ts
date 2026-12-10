@@ -134,7 +134,7 @@ export async function runSaasBillingRenewalsTick() {
   const now = new Date();
 
   const companies = await prisma.company.findMany({
-    where: { saasPlanId: { not: null } },
+    where: { saasPlanId: { not: null }, active: true },
     select: { id: true, name: true, segment: true, saasPlanId: true, metadata: true },
   });
 
