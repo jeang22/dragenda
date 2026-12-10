@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRoutes from '../modules/auth/auth.routes';
 import companyUsersRoutes from '../modules/company-users/companyUsers.routes';
 import companySettingsRoutes from '../modules/company-settings/companySettings.routes';
+import aiSettingsRoutes from '../modules/company-settings/aiSettings.routes';
 import billingRoutes from './billing.routes';
 import { companyInfoRoutes } from '../modules/company-info/company-info.routes';
 import uploadRoutes from './upload.routes';
@@ -42,6 +43,7 @@ router.use('/billing', billingRoutes); // Billing SaaS (Plano / Assinatura)
 router.use('/company/info', companyInfoRoutes); // Nome, logo e dados da empresa
 router.use('/company/users', companyUsersRoutes);
 router.use('/company/settings', companySettingsRoutes);
+router.use('/company/ai', aiSettingsRoutes);
 router.use('/upload', uploadRoutes); // Uploads (R2)
 router.use('/', devicesRoutes); // Totens (CRUD, ativação, mídia)
 router.use('/', totemPagesRoutes); // Páginas dinâmicas do totem

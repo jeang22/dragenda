@@ -37,18 +37,6 @@ function maskR2Settings(value: any): any {
   return next;
 }
 
-function maskGroqSettings(value: any): any {
-  if (!isPlainObject(value)) return value ?? {};
-  const next: any = { ...value };
-  if (Array.isArray(next.apiKeys)) {
-    next.apiKeys = next.apiKeys.map((k: any) => {
-      const s = String(k || '').trim();
-      return s ? MASKED_SECRET : '';
-    }).filter((x: any) => String(x || '').trim());
-  }
-  return next;
-}
-
 function maskSmtpSettings(value: any): any {
   if (!isPlainObject(value)) return value ?? {};
   const next: any = { ...value };
@@ -61,37 +49,6 @@ function maskSmtpSettings(value: any): any {
       if (typeof next.auth[key] === 'string' && next.auth[key].trim()) next.auth[key] = MASKED_SECRET;
     }
   }
-  return next;
-}
-
-function mergeGroqSettings(existing: any, incoming: any): any {
-  if (isEmptyPlainObject(incoming)) return {};
-
-  const base = isPlainObject(existing) ? existing : {};
-  const patch = isPlainObject(incoming) ? incoming : {};
-  const next: any = { ...base, ...patch };
-
-  const existingKeys = Array.isArray(base.apiKeys) ? base.apiKeys.map((x: any) => String(x || '')) : [];
-  const incomingKeys = Array.isArray(patch.apiKeys) ? patch.apiKeys.map((x: any) => String(x || '')) : undefined;
-  if (incomingKeys) {
-    const merged: string[] = [];
-    for (let i = 0; i < incomingKeys.length; i++) {
-      const raw = String(incomingKeys[i] || '').trim();
-      if (!raw) continue;
-      if (raw === MASKED_SECRET) {
-        const prev = String(existingKeys[i] || '').trim();
-        if (prev) merged.push(prev);
-        continue;
-      }
-      merged.push(raw);
-    }
-    next.apiKeys = merged;
-  }
-
-  if (Array.isArray(next.models)) {
-    next.models = next.models.map((x: any) => String(x || '').trim()).filter(Boolean);
-  }
-
   return next;
 }
 
@@ -140,7 +97,7 @@ function mergeSmtpSettings(existing: any, incoming: any): any {
 }
 
 
-function getCompanyIdFromAuth(req: AuthenticatedRequest) {
+export function getCompanyIdFromAuth(req: AuthenticatedRequest) {
   const role = String(req.user?.role || '').trim().toLowerCase();
   const isGlobalAdmin = ['super_admin', 'superadmin', 'master_admin'].includes(role);
 
@@ -163,11 +120,11 @@ function getCompanyIdFromAuth(req: AuthenticatedRequest) {
   throw err;
 }
 
-function canWrite(role: string, settingKey: string) {
+export function canWrite(role: string, settingKey: string) {
   const normalizedRole = String(role || '').trim();
   const normalizedKey = String(settingKey || '').trim();
 
-  // Full access roles (including sensitive settings like smtp/r2/groq)
+  // Full access roles (including sensitive settings like smtp/r2/ai)
   if (
     [
       'admin',
@@ -212,11 +169,9 @@ router.get('/:settingKey', async (req: AuthenticatedRequest, res, next) => {
       value:
         settingKey === 'r2_settings'
           ? maskR2Settings(row?.configValue)
-          : settingKey === 'groq_settings'
-            ? maskGroqSettings(row?.configValue)
-            : settingKey === 'smtp_settings'
-              ? maskSmtpSettings(row?.configValue)
-              : (row?.configValue ?? {}),
+          : settingKey === 'smtp_settings'
+            ? maskSmtpSettings(row?.configValue)
+            : (row?.configValue ?? {}),
       updatedAt: row?.updatedAt ?? null,
     });
   } catch (error) {
@@ -269,14 +224,6 @@ router.put('/:settingKey', async (req: AuthenticatedRequest, res, next) => {
       valueToSave = mergeR2Settings(existing?.configValue, value);
     }
 
-    if (settingKey === 'groq_settings') {
-      const existing = await prisma.companySetting.findUnique({
-        where: { companyId_settingKey: { companyId, settingKey } },
-        select: { configValue: true },
-      });
-      valueToSave = mergeGroqSettings(existing?.configValue, value);
-    }
-
     if (settingKey === 'smtp_settings') {
       const existing = await prisma.companySetting.findUnique({
         where: { companyId_settingKey: { companyId, settingKey } },
@@ -303,11 +250,9 @@ router.put('/:settingKey', async (req: AuthenticatedRequest, res, next) => {
       value:
         settingKey === 'r2_settings'
           ? maskR2Settings(row.configValue)
-          : settingKey === 'groq_settings'
-            ? maskGroqSettings(row.configValue)
-            : settingKey === 'smtp_settings'
-              ? maskSmtpSettings(row.configValue)
-              : row.configValue,
+          : settingKey === 'smtp_settings'
+            ? maskSmtpSettings(row.configValue)
+            : row.configValue,
       updatedAt: row.updatedAt,
     });
   } catch (error) {
