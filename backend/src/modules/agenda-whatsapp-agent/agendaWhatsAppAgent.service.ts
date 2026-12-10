@@ -6,6 +6,7 @@ import { getAgendaWhatsAppMode } from '../agenda-whatsapp-mode/agendaWhatsAppMod
 import { upsertInboxConversation } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
 import { AgendaWhatsAppAgentResult, AgendaWhatsAppConversationState, AgendaWhatsAppIncomingMessage } from './agendaWhatsAppAgent.types';
 import { HANDOFF_PAUSE_MINUTES, addMinutesIso, armBotFollowUp15mIfNeeded, clearState, isHandoffExpired, loadState, saveState, shouldResetConversationState } from './agendaWhatsAppAgent.state';
+import { rewriteWithAi } from './agendaWhatsAppAgent.ai';
 import { detectNo, detectChangeDate, detectChangeProfessional, detectChangeTime, detectGreeting, detectHandoff, detectIntent, detectPriceInquiry, detectThirdParty, detectWantsNewBooking, detectWantsServicesList } from './agendaWhatsAppAgent.intents';
 import { buildConfirmationPrompt, buildMissingFieldsPrompt } from './agendaWhatsAppAgent.messages';
 import { resolvePromptIntent } from './agendaWhatsAppAgent.promptCache';
@@ -29,7 +30,7 @@ export async function handleAgendaWhatsAppIncomingMessage(
   incoming: AgendaWhatsAppIncomingMessage
 ): Promise<AgendaWhatsAppAgentResult> {
   const phone = normalizePhone(incoming.phone);
-  const text = String(incoming.text || '').trim();
+  let text = String(incoming.text || '').trim();
   if (!phone || !text) return { handled: false, reason: 'invalid_payload' };
   const { logIncoming, logOutgoing } = createAgentLoggers({ phone, text });
 
@@ -118,6 +119,14 @@ export async function handleAgendaWhatsAppIncomingMessage(
     }
     return { ...botResult, companyId };
   }
+
+  // Com IA configurada pela empresa, a mensagem vira texto canônico para as regras; sem IA ou com falha, segue igual.
+  text = await rewriteWithAi({
+    companyId,
+    text,
+    awaitingField: preState?.data?.awaitingField ?? null,
+    lastBotMessage: preState?.data?.lastOutboundText ?? null,
+  });
 
   const hasBooking = await hasActiveBookingByPhone(companyId, phone);
   const thirdParty = detectThirdParty(text);
