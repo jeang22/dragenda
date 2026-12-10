@@ -920,18 +920,32 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
                           spellCheck={false}
                         />
                       </InputWrapper>
-                      <p className="text-xs text-slate-500">
-                        Crie a chave em{' '}
-                        <a
-                          className="font-semibold text-indigo-600 underline"
-                          href={aiConfig.provider === 'groq' ? 'https://console.groq.com/keys' : 'https://aistudio.google.com/apikey'}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {aiConfig.provider === 'groq' ? 'console.groq.com/keys' : 'aistudio.google.com/apikey'}
-                        </a>
-                        .{aiConfig.provider === 'gemini' && ' No plano grátis do Gemini, o Google pode usar as mensagens para melhorar os produtos dele.'}
-                      </p>
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                        <p className="font-bold text-slate-800">Como criar sua chave ({aiConfig.provider === 'groq' ? 'Groq' : 'Gemini'})</p>
+                        <ol className="mt-2 list-decimal space-y-1 pl-5">
+                          <li>
+                            Abra{' '}
+                            <a
+                              className="font-semibold text-indigo-600 underline"
+                              href={aiConfig.provider === 'groq' ? 'https://console.groq.com/keys' : 'https://aistudio.google.com/apikey'}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {aiConfig.provider === 'groq' ? 'console.groq.com/keys' : 'aistudio.google.com/apikey'}
+                            </a>{' '}
+                            e entre com sua conta Google{aiConfig.provider === 'groq' ? ' ou e-mail' : ''}.
+                          </li>
+                          <li>Clique em <b>Create API {aiConfig.provider === 'groq' ? 'Key' : 'key'}</b> e dê um nome, como "Studio Time".</li>
+                          <li>Copie a chave na hora (começa com <code>{aiConfig.provider === 'groq' ? 'gsk_' : 'AIza'}</code>).</li>
+                          <li>Cole no campo acima e clique em <b>Testar chaves</b>.</li>
+                          <li>Com o teste OK, salve.</li>
+                        </ol>
+                        <p className="mt-2 text-xs text-slate-500">
+                          Nunca envie sua chave a ninguém.
+                          {aiConfig.provider === 'groq' && ' O limite vale para a conta inteira: duas chaves da mesma conta não somam limite.'}
+                          {aiConfig.provider === 'gemini' && ' No plano grátis do Gemini, o Google pode usar as mensagens para melhorar os produtos dele.'}
+                        </p>
+                      </div>
 
                       <button
                         type="button"
