@@ -6,9 +6,9 @@ export function detectPriceInquiry(text: string) {
   if (!norm) return false;
 
   // "quando é" costuma vir como autocorrect de "quanto é".
-  const hasQuanto = /\b(quanto|qto|qnt)\b/.test(norm);
+  const hasQuanto = /\b(quanto|qto|qnt)\b(?!\s+tempo)/.test(norm);
   const hasQuando = /\bquando\s+(e|é)\b/.test(norm);
-  const hasValueWords = /\b(valor|preco|preço|custa|custam|custo|sai)\b/.test(norm);
+  const hasValueWords = /\b(valor|preco|preço|custa|custam|custo)\b/.test(norm);
   const isDateTimeQuestion = /\b(hoje|amanha|amanhã|depois|dia|data|horario|horário|hora|semana|mes|mês)\b/.test(norm);
 
   if (hasValueWords || hasQuanto) return true;
@@ -86,9 +86,10 @@ export function normalizeText(raw: string) {
 }
 export function detectIntent(text: string) {
   const normalized = text.toLowerCase();
-  if (/(agendar|marcar|agenda|hor[aá]rio)/.test(normalized)) return 'book';
+  // Remarcar/cancelar antes de "book": "cancelar meu horário" contém "horário" e "remarcar" contém "marcar".
   if (/(remarcar|reagendar|remarca|reagenda)/.test(normalized)) return 'reschedule';
   if (/(cancelar|cancela)/.test(normalized)) return 'cancel';
+  if (/(agendar|marcar|agenda|hor[aá]rio)/.test(normalized)) return 'book';
   if (/(pre[cç]o|valor|pagamento|pix|sinal)/.test(normalized)) return 'payment';
   return 'unknown';
 }
@@ -97,11 +98,19 @@ export function detectThirdParty(text: string) {
     text
   );
 }
+/** Só saudação ("oi", "olá, tudo bem?"). Saudação + pedido segue o fluxo normal. */
 export function detectGreeting(text: string) {
-  return /\b(oi|ola|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(text);
+  const norm = normalizeText(text);
+  if (!/\b(oi+|ola|opa|eai|e ai|bom dia|boa tarde|boa noite)\b/.test(norm)) return false;
+  const rest = norm
+    .replace(/\b(oi+|ola|opa|eai|e ai|bom dia|boa tarde|boa noite|tudo bem|td bem|tudo bom|tudo certo|como vai|blz|beleza|pessoal|gente|e)\b/g, ' ')
+    .trim();
+  return rest === '';
 }
 export function detectHandoff(text: string) {
-  return /\b(humano|atendente|pessoa|reclama|cancelar tudo|estou irritado|irritada)\b/i.test(text);
+  return /\b(humano|atendente|falar com (?:uma |um |o |a )?(?:pessoa|alguem|gente|dono|dona|responsavel)|reclama\w*|irritad[oa])\b/.test(
+    normalizeText(text)
+  );
 }
 export function detectWantsNewBooking(text: string) {
   return /\b(novo|novo agendamento|marcar outro|agendar outro|agendar novo|outro horario|outro hor[aá]rio)\b/i.test(text);
@@ -118,14 +127,29 @@ export function detectChangeProfessional(text: string) {
 export function detectChangeTime(text: string) {
   return /\b(trocar|mudar|alterar|corrigir)\s+(o\s+)?hor[aá]rio\b/i.test(text);
 }
+/** Sim e não são exclusivos: "não, pode ser outro dia" é não; "sim, pode cancelar" é sim. */
+function classifyYesNo(text: string): 'yes' | 'no' | null {
+  const n = normalizeText(text);
+  if (!n) return null;
+  if (/^(s|ss|sss)$/.test(n)) return 'yes';
+  if (/^n$/.test(n)) return 'no';
+  if (/\b(nao|negativo)\b/.test(n) && !/^sim\b/.test(n)) return 'no';
+  if (/\bmas\b.*\b(muda|mudar|troca|trocar|altera|alterar|corrige|corrigir|outro|outra)\b/.test(n)) return 'no';
+  if (/\boutr[oa] (dia|data|horario|hora)\b/.test(n)) return 'no';
+  if (/\b(sim|confirmo|confirmar|confirmado|ok|okay|pode ser|pode sim|fechado|beleza|blz|show|isso|bora|perfeito|certo|claro|combinado|positivo|com certeza|uhum|aham)\b/.test(n)) return 'yes';
+  if (/\b(muda|mudar|altera|alterar|corrige|corrigir|troca|trocar|cancela|cancelar)\b/.test(n)) return 'no';
+  return null;
+}
 export function detectYes(text: string) {
-  return /\b(sim|confirmo|ok|pode ser|confirmar|confirmado|fechado|beleza)\b/i.test(text);
+  return classifyYesNo(text) === 'yes';
 }
 export function detectNo(text: string) {
-  return /\b(nao|não|negativo|mudar|alterar|corrigir|cancelar)\b/i.test(text);
+  return classifyYesNo(text) === 'no';
 }
 export function parsePickIndex(text: string) {
-  const m = String(text || '').match(/\b(\d{1,2})\b/);
+  // Ignora horas, datas e quantidades ("o das 14h", "10/12", "2 pessoas").
+  const cleaned = normalizeText(text).replace(/\b\d{1,2}\s*(?:h\b|:|\/|horas?\b|pessoas?\b|dias?\b)\S*/g, ' ');
+  const m = cleaned.match(/\b(\d{1,2})\b/);
   if (!m) return null;
   const n = Number(m[1]);
   if (!Number.isFinite(n) || n <= 0) return null;
@@ -138,7 +162,7 @@ export function extractDateAndTime(text: string) {
   let date: { day: number; month: number; year: number } | null = null;
   if (norm.includes('amanha')) {
     const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setDate(tomorrow.getDate() + (/\bdepois de amanha\b/.test(norm) ? 2 : 1));
     const p = getPartsInAppTimeZone(tomorrow);
     date = { day: p.day, month: p.month, year: p.year };
   } else if (norm.includes('hoje')) {
@@ -162,7 +186,8 @@ export function extractDateAndTime(text: string) {
       [/\bdomingo\b/, 0], [/\bsegunda(?:\s*-?\s*feira)?\b/, 1], [/\bterca(?:\s*-?\s*feira)?\b/, 2],
       [/\bquarta(?:\s*-?\s*feira)?\b/, 3], [/\bquinta(?:\s*-?\s*feira)?\b/, 4], [/\bsexta(?:\s*-?\s*feira)?\b/, 5], [/\bsabado\b/, 6],
     ];
-    const hit = weekdays.find(([re]) => re.test(norm));
+    // "próxima semana" / "semana que vem" sem dia: segunda-feira seguinte.
+    const hit = weekdays.find(([re]) => re.test(norm)) || (/\b(proxima semana|semana que vem)\b/.test(norm) ? [/x/, 1] as [RegExp, number] : undefined);
     if (hit) {
       const todayUtc = Date.UTC(nowParts.year, nowParts.month - 1, nowParts.day);
       const todayDow = new Date(todayUtc).getUTCDay();
@@ -191,8 +216,12 @@ export function extractDateAndTime(text: string) {
 
   let time: { hour: number; minute: number } | null = null;
 
+  // meio dia / meio-dia e meia
+  const meioDia = norm.match(/\bmeio\s*dia(\s*e\s*meia)?\b/);
+  if (meioDia) time = { hour: 12, minute: meioDia[1] ? 30 : 0 };
+
   // 09:30, 9:30, 9h30
-  const hhmm = norm.match(/(\d{1,2})\s*[:h]\s*(\d{1,2})\b/);
+  const hhmm = time ? null : norm.match(/(\d{1,2})\s*[:h]\s*(\d{1,2})\b/);
   if (hhmm) {
     const hour = Number(hhmm[1]);
     const minute = Number(hhmm[2]);
@@ -238,6 +267,35 @@ export function extractDateAndTime(text: string) {
         time = { hour, minute };
       }
     }
+  }
+
+  // "3 da tarde", "10 da manhã"
+  if (!time) {
+    const periodo = norm.match(/\b(\d{1,2})\s+da\s+(manha|tarde|noite)\b/);
+    if (periodo) {
+      const hour = Number(periodo[1]);
+      if (hour >= 0 && hour <= 23) time = { hour, minute: 0 };
+    }
+  }
+
+  // "às 4", "umas 10", "depois das 18": horas de 1 a 7 sem período viram tarde (ninguém marca às 4 da manhã).
+  let bareHour = false;
+  if (!time) {
+    const solta = norm.match(/\b(?:as|umas|depois das|apos as|a partir das|ate as)\s+(\d{1,2})\b(?!\s*[\/:])/);
+    if (solta) {
+      const hour = Number(solta[1]);
+      if (hour >= 0 && hour <= 23) {
+        time = { hour, minute: 0 };
+        bareHour = true;
+      }
+    }
+  }
+
+  if (!time && /\bdepois do almoco\b/.test(norm)) time = { hour: 13, minute: 0 };
+
+  if (time && time.hour < 12) {
+    if (/\bda (tarde|noite)\b/.test(norm)) time = { ...time, hour: time.hour + 12 };
+    else if (bareHour && time.hour >= 1 && time.hour <= 7 && !/\bda manha\b/.test(norm)) time = { ...time, hour: time.hour + 12 };
   }
 
   return { date, time };

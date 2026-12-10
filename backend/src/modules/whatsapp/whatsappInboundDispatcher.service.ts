@@ -1,15 +1,31 @@
 import { appendInboxMessage, upsertInboxConversation } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
 import { handleAgendaWhatsAppIncomingMessage } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.service';
 import { isOptOutText, markOptOut, OPT_OUT_REPLY } from '../whatsapp-outbox/whatsappOptOut';
+import { loadState, isHandoffExpired } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.state';
+import { normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
+
+export type InboundMedia = 'audio' | 'image' | 'video' | 'document';
+
+const MEDIA_LABEL: Record<InboundMedia, string> = { audio: '[áudio]', image: '[imagem]', video: '[vídeo]', document: '[documento]' };
+const MEDIA_REPLY: Record<InboundMedia, string> = {
+  audio: 'Recebi seu áudio, mas ainda não consigo ouvir áudios por aqui. Pode me mandar por texto, por favor?',
+  image: 'Recebi sua imagem! Me conta por texto o que você precisa, por favor?',
+  video: 'Recebi seu vídeo! Me conta por texto o que você precisa, por favor?',
+  document: 'Recebi seu arquivo! Me conta por texto o que você precisa, por favor?',
+};
 
 export type DispatchInboundInput = {
   companyId: string;
   phone: string;
   text: string;
+  /** Mídia sem legenda: o agente não lê, então respondemos pedindo texto. */
+  media?: InboundMedia;
 };
 
 /** Encaminha a mensagem recebida para o assistente da Agenda (inbox + agente + handoff). */
 export async function dispatchWhatsAppInboundMessage(input: DispatchInboundInput): Promise<{ reply: string }> {
+  if (!String(input.text || '').trim() && input.media) return dispatchMediaOnly(input, input.media);
+
   await appendInboxMessage({
     companyId: input.companyId,
     phone: input.phone,
@@ -61,5 +77,33 @@ export async function dispatchWhatsAppInboundMessage(input: DispatchInboundInput
       lastCustomer: false,
     });
   }
+  return { reply };
+}
+
+async function dispatchMediaOnly(input: DispatchInboundInput, media: InboundMedia): Promise<{ reply: string }> {
+  await appendInboxMessage({
+    companyId: input.companyId,
+    phone: input.phone,
+    direction: 'in',
+    source: 'customer',
+    text: MEDIA_LABEL[media],
+    statusAfter: undefined,
+    lastCustomer: true,
+  });
+
+  // Em atendimento humano o bot fica quieto; o atendente vê a mídia no WhatsApp.
+  const state = await loadState(input.companyId, normalizePhone(input.phone)).catch(() => null);
+  if (state?.step === 'handoff' && !isHandoffExpired(state)) return { reply: '' };
+
+  const reply = MEDIA_REPLY[media];
+  await appendInboxMessage({
+    companyId: input.companyId,
+    phone: input.phone,
+    direction: 'out',
+    source: 'bot',
+    text: reply,
+    statusAfter: undefined,
+    lastCustomer: false,
+  });
   return { reply };
 }

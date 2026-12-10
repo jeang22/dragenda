@@ -164,6 +164,12 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
 
     if (detectNo(text)) {
       state.step = 'collecting';
+      // Refaz o horário com o que o cliente ajustar; "outro dia" já descarta data e hora.
+      state.data.startsAt = null;
+      if (/\boutr[oa] (dia|data)\b/i.test(text)) {
+        state.data.date = null;
+        state.data.time = null;
+      }
       await saveState(companyId, phone, state);
       const reply = 'Tudo bem. Me informe o que deseja ajustar (serviço, profissional, data ou horário).';
       logOutgoing(companyId, reply, 'agent');

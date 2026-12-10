@@ -1,5 +1,6 @@
+import { findServiceMatchesLoose } from './agendaWhatsAppAgent.matching';
 import { getAgendaServices, getAgendaProfessionals, getActiveBookingsByPhone } from './agendaWhatsAppAgent.data';
-import { getSaudacaoAgora, detectIntent } from './agendaWhatsAppAgent.intents';
+import { getSaudacaoAgora, detectIntent, detectYes, detectNo } from './agendaWhatsAppAgent.intents';
 import { AgendaWhatsAppConversationState } from './agendaWhatsAppAgent.types';
 import { formatActiveBookingSummary, buildServicesListWithPrices } from './agendaWhatsAppAgent.messages';
 import { saveState } from './agendaWhatsAppAgent.state';
@@ -74,6 +75,12 @@ export async function handleFirstContactWithBooking({ companyId, phone, text, lo
 
 export async function handleNameStep({ text, state, companyId, phone, logOutgoing }: { text: string; state: import("./agendaWhatsAppAgent.types").AgendaWhatsAppConversationState; companyId: string; phone: string; logOutgoing: (companyId: string, reply: string, mode: "bot" | "agent") => void }): Promise<AgendaWhatsAppAgentResult | null> {
     const possibleName = String(text || '').trim();
+    // "sim"/"ok" respondendo à pergunta anterior não é nome.
+    if (detectYes(possibleName) || detectNo(possibleName) || /\d/.test(possibleName)) {
+      const reply = 'Qual é o seu nome completo?';
+      logOutgoing(companyId, reply, 'agent');
+      return { handled: true, companyId, reply };
+    }
     if (possibleName.length >= 3) {
       state.data.customerName = possibleName;
       state.data.awaitingField = 'password';
@@ -85,9 +92,12 @@ export async function handleNameStep({ text, state, companyId, phone, logOutgoin
   return null;
 }
 
-export async function handleListServices({ services, state, companyId, phone, logOutgoing }: { services: import("./agendaWhatsAppAgent.types").AgendaServiceItem[]; state: import("./agendaWhatsAppAgent.types").AgendaWhatsAppConversationState; companyId: string; phone: string; logOutgoing: (companyId: string, reply: string, mode: "bot" | "agent") => void }): Promise<AgendaWhatsAppAgentResult | null> {
-    const list = buildServicesListWithPrices(services, 10);
-    const reply = `Temos estes serviços:\n${list}\n\nQual você deseja?`;
+export async function handleListServices({ services, state, companyId, phone, logOutgoing, text = '' }: { services: import("./agendaWhatsAppAgent.types").AgendaServiceItem[]; state: import("./agendaWhatsAppAgent.types").AgendaWhatsAppConversationState; companyId: string; phone: string; logOutgoing: (companyId: string, reply: string, mode: "bot" | "agent") => void; text?: string }): Promise<AgendaWhatsAppAgentResult | null> {
+    // Pedido ambíguo ("corte"): mostra só os serviços parecidos.
+    const candidates = text ? findServiceMatchesLoose(text, services, { limit: 5 }) : [];
+    const reply = candidates.length >= 2
+      ? `Qual destes você quer?\n${buildServicesListWithPrices(candidates, 5)}`
+      : `Temos estes serviços:\n${buildServicesListWithPrices(services, 10)}\n\nQual você deseja?`;
     state.step = 'collecting';
     state.lastUpdatedAt = new Date().toISOString();
     await saveState(companyId, phone, state);

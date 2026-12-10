@@ -6,7 +6,7 @@ import { getAgendaWhatsAppMode } from '../agenda-whatsapp-mode/agendaWhatsAppMod
 import { upsertInboxConversation } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
 import { AgendaWhatsAppAgentResult, AgendaWhatsAppConversationState, AgendaWhatsAppIncomingMessage } from './agendaWhatsAppAgent.types';
 import { HANDOFF_PAUSE_MINUTES, addMinutesIso, armBotFollowUp15mIfNeeded, clearState, isHandoffExpired, loadState, saveState, shouldResetConversationState } from './agendaWhatsAppAgent.state';
-import { detectChangeDate, detectChangeProfessional, detectChangeTime, detectGreeting, detectHandoff, detectIntent, detectPriceInquiry, detectThirdParty, detectWantsNewBooking, detectWantsServicesList } from './agendaWhatsAppAgent.intents';
+import { detectNo, detectChangeDate, detectChangeProfessional, detectChangeTime, detectGreeting, detectHandoff, detectIntent, detectPriceInquiry, detectThirdParty, detectWantsNewBooking, detectWantsServicesList } from './agendaWhatsAppAgent.intents';
 import { buildConfirmationPrompt, buildMissingFieldsPrompt } from './agendaWhatsAppAgent.messages';
 import { resolvePromptIntent } from './agendaWhatsAppAgent.promptCache';
 import { getAgendaProfessionals, getAgendaServices, getCustomerByPhone, hasActiveBookingByPhone, normalizePhone, resolveAgendaCompanyId } from './agendaWhatsAppAgent.data';
@@ -262,6 +262,12 @@ export async function handleAgendaWhatsAppIncomingMessage(
     }
   }
 
+  // "Não" no "Confirma?" vem antes de pedir nome/cadastro; senão cliente novo nunca consegue recusar.
+  if (state.step === 'confirming' && detectNo(text)) {
+    const handled = await handleConfirming({ state, text, existingCustomer, companyId, phone, logOutgoing, company, templates });
+    if (handled) return handled;
+  }
+
   if (state.data.startsAt && !state.data.customerName && existingCustomer?.name) {
     state.data.customerName = existingCustomer.name;
     state.data.awaitingField = 'confirm_name';
@@ -285,7 +291,7 @@ export async function handleAgendaWhatsAppIncomingMessage(
   }
 
   if (!state.data.serviceKey && services.length) {
-    const handled = await handleListServices({ services, state, companyId, phone, logOutgoing });
+    const handled = await handleListServices({ services, state, companyId, phone, logOutgoing, text });
     if (handled) return handled;
   }
 

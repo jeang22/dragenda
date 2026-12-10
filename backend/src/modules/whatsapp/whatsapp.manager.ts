@@ -1408,7 +1408,7 @@ export class WhatsAppManager {
 
           }
 
-          const hasMedia = !!(unwrapped?.imageMessage || unwrapped?.documentMessage || unwrapped?.audioMessage);
+          const hasMedia = !!(unwrapped?.imageMessage || unwrapped?.documentMessage || unwrapped?.audioMessage || unwrapped?.videoMessage);
 
           // Mesmo sem texto extraído, entramos no fluxo para responder com fallback.
           const shouldProcess = !!String(text || '').trim() || hasMedia;
@@ -1437,12 +1437,18 @@ export class WhatsAppManager {
               appLogger.log(`[WhatsAppManager] Mensagem inbound (Empresa: ${companyId}) de ${fromLog}: ${textLog}`);
 
               const inboundText = safeText;
-              if (!inboundText) return;
+              const media = unwrapped?.audioMessage ? 'audio' as const
+                : unwrapped?.imageMessage ? 'image' as const
+                : unwrapped?.videoMessage ? 'video' as const
+                : unwrapped?.documentMessage ? 'document' as const
+                : undefined;
+              if (!inboundText && !media) return;
 
               const dispatched = await dispatchWhatsAppInboundMessage({
                 companyId,
                 phone,
                 text: inboundText,
+                media,
               });
 
               if (dispatched.reply) {

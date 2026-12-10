@@ -111,28 +111,35 @@ export function tokenize(text: string) {
     .map((t) => t.trim())
     .filter((t) => t.length > 2);
 }
+/** Melhor item pelo texto; empate (ex.: "corte" entre "Corte masculino" e "Corte + barba") devolve null para o bot perguntar. */
 export function findMatchInList(text: string, list: Array<{ id: string; name: string }>) {
   const norm = normalizeText(text);
   if (!norm) return null;
 
   let best: { item: { id: string; name: string }; score: number } | null = null;
+  let tied = false;
   const textTokens = tokenize(text);
 
   for (const item of list) {
     const nameNorm = normalizeText(item.name);
     if (!nameNorm) continue;
-    if (norm.includes(nameNorm)) return item;
 
     const nameTokens = tokenize(item.name);
-    if (!nameTokens.length) continue;
     const hits = textTokens.filter((t) => nameTokens.includes(t)).length;
-    const score = hits / nameTokens.length;
-    if (hits > 0 && (!best || score > best.score)) {
+    // Mais tokens batidos vence ("corte e barba" -> "Corte + barba", não "Barba").
+    let score = hits > 0 ? hits / nameTokens.length + hits * 0.01 : 0;
+    if (norm.includes(nameNorm)) score = Math.max(score, 1) + nameNorm.length * 0.001;
+    if (score <= 0) continue;
+
+    if (!best || score > best.score + 1e-9) {
       best = { item, score };
+      tied = false;
+    } else if (Math.abs(score - best.score) <= 1e-9) {
+      tied = true;
     }
   }
 
-  return best?.item || null;
+  return best && !tied ? best.item : null;
 }
 export function filterProfessionalsByService(service: AgendaServiceItem | null, professionals: AgendaProfessionalItem[]) {
   if (!service) return professionals;
