@@ -35,10 +35,12 @@ export function SignupPage() {
     message: '',
   });
 
-  // Perfil do negócio (define nomenclatura e tema do painel). Pode vir de ?perfil=barber|studio|agenda.
+  // Perfil do negócio (define nomenclatura e tema do painel). Vem marcado por ?perfil=barber|studio|tatuagem|agenda;
+  // sem o link, começa vazio e o cadastro exige escolher.
   const initialProfile = String(searchParams.get('perfil') || '').toLowerCase();
-  const [profile, setProfile] = useState<string>(SIGNUP_PROFILES.some((p) => p.key === initialProfile) ? initialProfile : 'agenda');
-  const backendProduct = profile;
+  const [profile, setProfile] = useState<string>(SIGNUP_PROFILES.some((p) => p.key === initialProfile) ? initialProfile : '');
+  // Planos são os mesmos enquanto nada foi escolhido.
+  const backendProduct = profile || 'agenda';
   const theme = useMemo(() => {
     const base = {
       label: PRODUCT.name,
@@ -209,13 +211,18 @@ export function SignupPage() {
     const password = String(form.password.value || '');
     const confirmPassword = String(form.confirmPassword.value || '');
 
+    if (!profile) {
+      setError('Escolha o tipo de negócio.');
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError('As senhas não conferem.');
       return;
     }
 
     const payload = {
-      product: backendProduct,
+      product: profile,
       companyName: String(form.companyName.value || '').trim(),
       companyId: String(form.companyId?.value || '').trim() || undefined,
       document: String(form.document.value || '').trim(),
@@ -289,7 +296,7 @@ export function SignupPage() {
               <div className="space-y-4 sm:space-y-5">
                 {/* Perfil do negócio */}
                 <div className="space-y-1.5">
-                  <span className="text-sm font-medium text-slate-700">Tipo de negócio</span>
+                  <span className="text-sm font-medium text-slate-700">Tipo de negócio *</span>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Tipo de negócio">
                     {SIGNUP_PROFILES.map((p) => (
                       <button
