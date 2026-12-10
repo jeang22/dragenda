@@ -17,6 +17,12 @@ vi.mock('../../services/ai/aiClient', () => ({
   testAiKeys: (p: string, k: string[]) => testAiKeys(p, k),
 }));
 
+let managed = { included: false, monthlyLimit: 3000, used: 0 };
+vi.mock('../../services/ai/platformAi', () => ({
+  getManagedAi: async () => managed,
+  loadPlatformAi: async () => ({ provider: 'groq', apiKeys: ['gsk_plataforma'], addonPrice: 19.9 }),
+}));
+
 import { getAiHandler, putAiHandler, testAiHandler } from './aiSettings.routes';
 
 function run(handler: any, { role = 'company_admin', body = {} }: { role?: string; body?: any } = {}) {
@@ -74,5 +80,23 @@ describe('/api/company/ai', () => {
   it('GET informa o modo do WhatsApp (IA só age no modo agente)', async () => {
     const res = await run(getAiHandler);
     expect(res.body.whatsappMode).toBe('bot');
+  });
+});
+
+describe('IA do Studio Time na tela da empresa', () => {
+  it('plano sem IA não pode escolher a da plataforma, e a chave nossa nunca aparece', async () => {
+    managed = { included: false, monthlyLimit: 3000, used: 0 };
+    const put = await run(putAiHandler, { body: { provider: 'platform', apiKeys: [] } });
+    expect(put.statusCode).toBe(400);
+    expect(saveAiSettings).not.toHaveBeenCalled();
+    const get = await run(getAiHandler);
+    expect(get.body.platform).toMatchObject({ included: false, ready: true, addonPrice: 19.9 });
+    expect(JSON.stringify(get.body)).not.toContain('plataforma');
+  });
+  it('plano com IA pode escolher sem informar chave', async () => {
+    managed = { included: true, monthlyLimit: 3000, used: 5 };
+    const put = await run(putAiHandler, { body: { provider: 'platform', apiKeys: [] } });
+    expect(put.statusCode).toBe(200);
+    expect(saveAiSettings).toHaveBeenCalledWith('c1', { provider: 'platform', apiKeys: [] });
   });
 });

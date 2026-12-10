@@ -1,3 +1,6 @@
+import { getAiStatus, testAiKeys } from '../../services/ai/aiClient';
+import { maskKey, resolveKeys } from '../../services/ai/aiSettings';
+import { loadPlatformAi, PLATFORM_ROUTER_ID, platformAiSchema, savePlatformAi } from '../../services/ai/platformAi';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 
 import { requireSuperAdmin } from './adminAuth';
@@ -15,6 +18,32 @@ const h = (fn: (req: Request) => Promise<unknown>) => async (req: Request, res: 
     next(err);
   }
 };
+
+const aiView = async () => {
+  const s = await loadPlatformAi();
+  return { provider: s.provider, apiKeys: s.apiKeys.map(maskKey), addonPrice: s.addonPrice, status: getAiStatus(PLATFORM_ROUTER_ID) };
+};
+const parseAi = (body: unknown) => {
+  const parsed = platformAiSchema.safeParse(body ?? {});
+  if (!parsed.success) throw new svc.AdminError(400, 'Dados inválidos.');
+  return parsed.data;
+};
+router.get('/ai', h(aiView));
+router.put('/ai', h(async (req) => {
+  const input = parseAi(req.body);
+  if (input.provider !== 'none' && !resolveKeys(input.apiKeys, (await loadPlatformAi()).apiKeys).length) {
+    throw new svc.AdminError(400, 'Informe ao menos 1 chave válida.');
+  }
+  await savePlatformAi(input);
+  return aiView();
+}));
+router.post('/ai/test', h(async (req) => {
+  const input = parseAi(req.body);
+  if (input.provider === 'none') throw new svc.AdminError(400, 'Escolha Groq ou Gemini.');
+  const keys = resolveKeys(input.apiKeys, (await loadPlatformAi()).apiKeys);
+  const results = await testAiKeys(input.provider, keys);
+  return results.map((r, i) => ({ key: maskKey(keys[i]), ...r }));
+}));
 
 router.get('/plans', h((req) => svc.listPlans(String(req.query.segment || '') || undefined)));
 router.post('/plans', h((req) => svc.createPlan(req.body)));

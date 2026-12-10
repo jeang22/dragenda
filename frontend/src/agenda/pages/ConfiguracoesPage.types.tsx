@@ -26,7 +26,8 @@ export type R2CompanyConfig = {
   accessKeyId: string;
   secretAccessKey: string;
 };
-export type AiProvider = 'none' | 'groq' | 'gemini';
+export type AiProvider = 'none' | 'groq' | 'gemini' | 'platform';
+export type AiPlatformInfo = { included: boolean; ready: boolean; used: number; monthlyLimit: number; addonPrice: number };
 export type AiCompanyConfig = {
   provider: AiProvider;
   apiKeysText: string;

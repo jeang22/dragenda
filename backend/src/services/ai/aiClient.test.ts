@@ -123,3 +123,51 @@ describe('router de chaves', () => {
     }
   });
 });
+
+describe('429: limite por minuto x diário', () => {
+  const quota = (data: unknown, headers: Record<string, string> = {}) =>
+    Object.assign(new Error('HTTP 429'), { response: { status: 429, headers, data } });
+  const firstKey = (provider: 'groq' | 'gemini', inMs: number) => buildAttemptOrder('c1', provider, ['k0', 'k1'], Date.now() + inMs)[0].keyIndex;
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+
+  it('por minuto: a chave volta no minuto seguinte', async () => {
+    post.mockRejectedValueOnce(quota({ error: { message: 'Rate limit reached on tokens per minute (TPM)' } })).mockResolvedValue(okResp);
+    await call();
+    expect(firstKey('groq', 1000)).toBe(1);
+    expect(firstKey('groq', MIN + 1000)).toBe(0);
+    expect(getAiStatus('c1').lastError).toMatch(/por minuto/);
+  });
+
+  it('Groq diário (mensagem TPD) sem retry-after: não volta no minuto seguinte', async () => {
+    post.mockRejectedValueOnce(quota({ error: { message: 'Rate limit reached on tokens per day (TPD)' } })).mockResolvedValue(okResp);
+    await call();
+    expect(firstKey('groq', 5 * MIN)).toBe(1);
+    expect(firstKey('groq', HOUR + MIN)).toBe(0);
+    expect(getAiStatus('c1').lastError).toMatch(/diário/);
+  });
+
+  it('Groq diário (contador de pedidos zerado) respeita o retry-after informado', async () => {
+    post.mockRejectedValueOnce(quota({}, { 'x-ratelimit-remaining-requests': '0', 'retry-after': '7200' })).mockResolvedValue(okResp);
+    await call();
+    expect(firstKey('groq', HOUR)).toBe(1);
+    expect(firstKey('groq', 2 * HOUR + MIN)).toBe(0);
+  });
+
+  it('Gemini diário: só volta à meia-noite do Pacífico', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-10T20:00:00Z') }); // 12:00 no Pacífico
+    post.mockRejectedValueOnce(quota([{ error: { details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel' }] }] } }], { 'retry-after': '30' })).mockResolvedValue(okResp);
+    await callAiJson({ companyId: 'c1', provider: 'gemini', apiKeys: ['k0', 'k1'], system: 's', user: 'u', schema });
+    expect(firstKey('gemini', 11 * HOUR)).toBe(1);
+    expect(firstKey('gemini', 12 * HOUR + MIN)).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('routerId e models próprios: rodízio da plataforma é separado e usa só os modelos dados', async () => {
+    post.mockRejectedValueOnce(quota({})).mockResolvedValue(okResp);
+    await callAiJson({ companyId: 'c9', routerId: 'plataforma', models: ['m1'], provider: 'groq', apiKeys: ['k0', 'k1'], system: 's', user: 'u', schema });
+    expect(attempts()).toEqual(['m1|k0', 'm1|k1']);
+    expect(getAiStatus('plataforma').lastError).toMatch(/429/);
+    expect(getAiStatus('c9').lastError).toBeNull();
+  });
+});

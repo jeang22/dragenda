@@ -23,19 +23,19 @@ beforeEach(() => {
 
 describe('aiSettings', () => {
   it('sem registro: provider none', async () => {
-    expect(await loadAiSettings('c1')).toEqual({ provider: 'none', apiKeys: [] });
+    expect(await loadAiSettings('c1')).toEqual({ provider: 'none', apiKeys: [], configured: false });
   });
 
   it('grava cifrado e lê aberto', async () => {
     await saveAiSettings('c1', { provider: 'groq', apiKeys: ['gsk_aaaa1111', 'gsk_bbbb2222'] });
     expect(JSON.stringify(stored)).not.toContain('gsk_');
-    expect(await loadAiSettings('c1')).toEqual({ provider: 'groq', apiKeys: ['gsk_aaaa1111', 'gsk_bbbb2222'] });
+    expect(await loadAiSettings('c1')).toEqual({ provider: 'groq', apiKeys: ['gsk_aaaa1111', 'gsk_bbbb2222'], configured: true });
   });
 
   it('chave mascarada reaproveita a antiga com os mesmos 4 finais', async () => {
     await saveAiSettings('c1', { provider: 'groq', apiKeys: ['gsk_aaaa1111', 'gsk_bbbb2222'] });
     await saveAiSettings('c1', { provider: 'gemini', apiKeys: [maskKey('gsk_bbbb2222'), 'AIza_new9999'] });
-    expect(await loadAiSettings('c1')).toEqual({ provider: 'gemini', apiKeys: ['gsk_bbbb2222', 'AIza_new9999'] });
+    expect(await loadAiSettings('c1')).toEqual({ provider: 'gemini', apiKeys: ['gsk_bbbb2222', 'AIza_new9999'], configured: true });
   });
 
   it('máscara desconhecida é descartada', async () => {

@@ -12,6 +12,7 @@ type Plan = {
   annualPrice: string | null;
   validityPrice: string | null;
   userLimit: number | null;
+  modules: (Record<string, unknown> & { ai?: { managed?: boolean; monthlyLimit?: number } }) | null;
   visible: boolean;
   active: boolean;
   _count?: { companies: number };
@@ -58,6 +59,11 @@ export function AdminPlansPage() {
       userLimit: numOrNull(f.get('userLimit')),
       visible: f.get('visible') === 'on',
       active: f.get('active') === 'on',
+      // modules é substituído inteiro na API: preserva o que o plano já tem (ex.: dias de teste).
+      modules: {
+        ...(editing !== 'new' ? editing?.modules ?? {} : {}),
+        ai: { managed: f.get('aiManaged') === 'on', monthlyLimit: Number(f.get('aiLimit')) || 3000 },
+      },
     };
     setSaving(true);
     try {
@@ -164,6 +170,15 @@ export function AdminPlansPage() {
             <span className="ui-label">Limite de usuários</span>
             <input className="ui-field" name="userLimit" inputMode="numeric" defaultValue={p?.userLimit ?? ''} placeholder="Sem limite" />
           </label>
+          <div className="grid grid-cols-2 gap-3 items-end">
+            <label className="flex items-center gap-2 text-sm pb-2">
+              <input type="checkbox" name="aiManaged" defaultChecked={p?.modules?.ai?.managed ?? false} /> IA do Studio Time inclusa
+            </label>
+            <label className="block">
+              <span className="ui-label">Mensagens com IA por mês</span>
+              <input className="ui-field" name="aiLimit" type="number" min={1} defaultValue={p?.modules?.ai?.monthlyLimit ?? 3000} />
+            </label>
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="visible" defaultChecked={p?.visible ?? true} /> Aparece no cadastro e na tela de pagamento
           </label>

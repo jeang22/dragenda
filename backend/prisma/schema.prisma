@@ -1102,6 +1102,16 @@ model CompanySetting {
 }
 
 /// Configuração global da plataforma (ai_settings, mercado_pago_split, module_login_branding...)
+// Mensagens atendidas pela IA da plataforma, por empresa e mês.
+model AiUsage {
+  companyId String
+  month     String
+  count     Int    @default(0)
+
+  @@id([companyId, month])
+  @@map("ai_usage")
+}
+
 model global_config {
   id         String   @id @default(dbgenerated("gen_random_uuid()"))
   key        String   @unique

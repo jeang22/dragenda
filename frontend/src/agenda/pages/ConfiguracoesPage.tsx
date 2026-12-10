@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { AGENDA_PANEL_BRANDING_KEY, companySettingUpsert, type AgendaPanelBranding } from '@/domains/company/companySettingsApi';
 import { applyPanelColors, applyPanelLightBrightness, readPanelBrightnessFromStorage, readPanelColorsFromStorage, writePanelColorsToStorage } from '@/shared/panelStyle';
 import { T } from '@/agenda/profile/terms';
-import { ConfigTab, ConfiguracoesPageCopy, AiCompanyConfig, AiKeyTestResult, AiStatus, IgrejaConfig, R2CompanyConfig, SmtpCompanyConfig, SuggestedPalette } from './ConfiguracoesPage.types';
+import { ConfigTab, ConfiguracoesPageCopy, AiCompanyConfig, AiPlatformInfo, AiKeyTestResult, AiStatus, IgrejaConfig, R2CompanyConfig, SmtpCompanyConfig, SuggestedPalette } from './ConfiguracoesPage.types';
 import { extractPaletteFromImageFile } from './ConfiguracoesPage.extractPaletteFromImageFile';
 import { FormCard, InputClass, InputWrapper } from './ConfiguracoesPage.shared';
 
@@ -78,6 +78,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
     secretAccessKey: '',
   });
 
+  const [aiPlatform, setAiPlatform] = useState<AiPlatformInfo | null>(null);
   const [aiConfig, setAiConfig] = useState<AiCompanyConfig>({ provider: 'none', apiKeysText: '' });
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
   const [whatsappMode, setWhatsappMode] = useState<string>('agent');
@@ -247,6 +248,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
         setAiConfig({ provider: resp?.data?.provider || 'none', apiKeysText: (resp?.data?.apiKeys || []).join('\n') });
         setAiStatus(resp?.data?.status || null);
         setWhatsappMode(resp?.data?.whatsappMode || 'agent');
+        setAiPlatform(resp?.data?.platform || null);
       } catch {
         setAiConfig({ provider: 'none', apiKeysText: '' });
       }
@@ -259,13 +261,16 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
 
   const aiKeysFromText = () => aiConfig.apiKeysText.split(/\r?\n/).map((k) => k.trim()).filter(Boolean);
 
+  const usesOwnKeys = aiConfig.provider === 'groq' || aiConfig.provider === 'gemini';
+
   const handleSaveAi = async () => {
-    if (aiConfig.provider !== 'none' && !aiKeysFromText().length) {
+    if (usesOwnKeys && !aiKeysFromText().length) {
       toast.error('Informe ao menos 1 chave.');
       return;
     }
     try {
-      const resp = await apiClient.put('/api/company/ai', { provider: aiConfig.provider, apiKeys: aiConfig.provider === 'none' ? [] : aiKeysFromText() });
+      const resp = await apiClient.put('/api/company/ai', { provider: aiConfig.provider, apiKeys: usesOwnKeys ? aiKeysFromText() : [] });
+      setAiPlatform(resp.data.platform || null);
       setAiConfig({ provider: resp.data.provider, apiKeysText: (resp.data.apiKeys || []).join('\n') });
       setAiStatus(resp.data.status || null);
       toast.success(aiConfig.provider === 'none' ? 'IA desligada. O bot segue só com as regras.' : 'IA salva!');
@@ -275,7 +280,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
   };
 
   const handleTestAi = async () => {
-    if (aiConfig.provider === 'none' || !aiKeysFromText().length) {
+    if (!usesOwnKeys || !aiKeysFromText().length) {
       toast.error('Escolha Groq ou Gemini e informe ao menos 1 chave.');
       return;
     }
@@ -494,7 +499,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
           </p>
         </header>
 
-        <div className="flex flex-col md:grid md:grid-cols-[280px,1fr] gap-6 md:gap-8 w-full max-w-full">
+        <div className="flex flex-col md:grid md:grid-cols-[280px,minmax(0,1fr)] gap-6 md:gap-8 w-full max-w-full">
           
           {/* Overlay Escuro Mobile */}
           {isMobileNavOpen && (
@@ -872,16 +877,17 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
             {activeTab === 'ia' && (
               <FormCard
                 title="Inteligência Artificial"
-                description="O bot do WhatsApp usa a IA só para entender a mensagem do cliente. Horários e preços continuam vindo da agenda. Use a sua própria chave."
+                description="O bot do WhatsApp usa a IA só para entender a mensagem do cliente. Horários e preços continuam vindo da agenda. Use a sua própria chave (grátis) ou a nossa."
                 icon={Bot}
               >
                 <div className="space-y-5 w-full">
                   <InputWrapper label="Provedor">
-                    <div className="grid grid-cols-3 gap-2 w-full">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
                       {([
                         { id: 'none', label: 'Nenhuma' },
                         { id: 'groq', label: 'Groq' },
                         { id: 'gemini', label: 'Gemini' },
+                        { id: 'platform', label: 'IA do Studio Time' },
                       ] as const).map((opt) => (
                         <button
                           key={opt.id}
@@ -906,7 +912,25 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
                     <p className="text-sm text-slate-500">Sem IA, o bot entende as mensagens só pelas regras.</p>
                   )}
 
-                  {aiConfig.provider !== 'none' && (
+                  {aiConfig.provider === 'platform' && aiPlatform && (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 space-y-1">
+                      {aiPlatform.included ? (
+                        <>
+                          <p className="font-bold text-slate-800">Incluída no seu plano, sem configurar nada.</p>
+                          <p>{aiPlatform.used.toLocaleString('pt-BR')} de {aiPlatform.monthlyLimit.toLocaleString('pt-BR')} mensagens com IA usadas este mês.</p>
+                          <p>Ao atingir o limite, o bot segue só com as regras, sem cobrança extra.</p>
+                          {!aiPlatform.ready && <p className="text-amber-700">A IA do Studio Time está indisponível no momento.</p>}
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-bold text-slate-800">Use a nossa IA por + {aiPlatform.addonPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês</p>
+                          <p>Sem criar chave. Disponível nos planos com IA: troque de plano ou fale com o suporte.</p>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {usesOwnKeys && (
                     <div className="space-y-4 w-full">
                       <InputWrapper
                         label="Chaves (uma por linha)"

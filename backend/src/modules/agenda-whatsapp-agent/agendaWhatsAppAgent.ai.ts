@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getPartsInAppTimeZone } from '../../config/timezone';
 import { appLogger } from '../../infra/logger';
 import { callAiJson } from '../../services/ai/aiClient';
-import { loadAiSettings } from '../../services/ai/aiSettings';
+import { resolveAi } from '../../services/ai/platformAi';
 import { getAgendaProfessionals, getAgendaServices } from './agendaWhatsAppAgent.data';
 import { detectNo, detectYes, normalizeText } from './agendaWhatsAppAgent.intents';
 import type { AgendaWhatsAppConversationState } from './agendaWhatsAppAgent.types';
@@ -101,20 +101,23 @@ export async function rewriteWithAi(params: {
   if (((detectYes(text) || detectNo(text)) && ONLY_CONFIRMATION.test(normalizeText(text))) || /^\s*\d{1,2}\s*$/.test(text)) return text;
 
   try {
-    const settings = await loadAiSettings(companyId);
-    if (settings.provider === 'none' || !settings.apiKeys.length) return text;
+    const ai = await resolveAi(companyId);
+    if (!ai) return text;
 
     const [services, professionals] = await Promise.all([getAgendaServices(companyId), getAgendaProfessionals(companyId)]);
     const ctx = { services: services.map((s) => s.name), professionals: professionals.map((p) => p.name) };
     const extraction = await callAiJson({
       companyId,
-      provider: settings.provider,
-      apiKeys: settings.apiKeys,
+      provider: ai.provider,
+      apiKeys: ai.apiKeys,
+      routerId: ai.routerId,
+      models: ai.models,
       system: buildSystemPrompt(ctx.services, ctx.professionals, redact(params.lastBotMessage, params.redactNames)),
       user: text,
       schema: aiExtractionSchema,
       timeoutMs: 6000,
     });
+    await ai.onSuccess?.();
     return toCanonicalText(extraction, ctx) ?? text;
   } catch (err) {
     appLogger.warn('[agenda-whatsapp] ai:fallback_rules', { companyId, err: err instanceof Error ? err.message : String(err) });

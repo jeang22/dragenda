@@ -5,6 +5,7 @@ const LINKS = [
   { to: '/admin/empresas', label: 'Empresas' },
   { to: '/admin/planos', label: 'Planos' },
   { to: '/admin/cupons', label: 'Cupons' },
+  { to: '/admin/ia', label: 'IA' },
 ];
 
 export function AdminLayout() {

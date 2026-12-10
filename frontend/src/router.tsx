@@ -16,6 +16,7 @@ import { AdminLoginPage } from '@/admin/AdminLoginPage';
 import { AdminCompaniesPage } from '@/admin/AdminCompaniesPage';
 import { AdminPlansPage } from '@/admin/AdminPlansPage';
 import { AdminCouponsPage } from '@/admin/AdminCouponsPage';
+import { AdminAiPage } from '@/admin/AdminAiPage';
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to={PRODUCT.basePath} replace /> },
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
       { path: 'empresas', element: <AdminCompaniesPage /> },
       { path: 'planos', element: <AdminPlansPage /> },
       { path: 'cupons', element: <AdminCouponsPage /> },
+      { path: 'ia', element: <AdminAiPage /> },
     ],
   },
 
