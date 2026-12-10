@@ -12,6 +12,8 @@ import { BookingRow } from './agendaWhatsAppAutomation.service.types';
 import { getAgendaServicesMap, isAutoTemplateEnabled } from './agendaWhatsAppAutomation.service.sendReviewLinkWhatsApp';
 import { buildBookingVars, getWhatsappMeta, hasActiveBookingByPhone, runAgendaWhatsAppInactiveNoBookingTick } from './agendaWhatsAppAutomation.service.runAgendaWhatsAppInactiveNoBookingTick';
 import { getBotFollowUp15mMinutes, getReminderWindow, isBarberOrStudioSegment, parseIsoDate } from './agendaWhatsAppAutomation.service.shared';
+import { getAgendaWhatsAppMode } from '../agenda-whatsapp-mode/agendaWhatsAppMode.service';
+import { getOpenQuote } from '../agenda-quotes/agendaQuotes.service';
 export { sendBookingConfirmationWhatsApp } from './agendaWhatsAppAutomation.service.runAgendaWhatsAppInactiveNoBookingTick';
 export { sendReviewLinkWhatsApp } from './agendaWhatsAppAutomation.service.sendReviewLinkWhatsApp.part3';
 
@@ -287,6 +289,23 @@ export async function runAgendaWhatsAppBotFollowUpsTick(): Promise<void> {
                   botFollowUp15mSkipReason: 'has_booking',
                 },
               },
+            });
+            continue;
+          }
+        } catch {
+          // ignore
+        }
+
+        // O lembrete é do modo bot; com o agente ativo ou orçamento em andamento ele atrapalha a conversa.
+        try {
+          const skipReason = (await getAgendaWhatsAppMode(c.id)) === 'agent'
+            ? 'agent_mode'
+            : (await getOpenQuote(c.id, phone)) ? 'open_quote' : null;
+          if (skipReason) {
+            await mergeInboxConversationMetadataByPhone({
+              companyId: c.id,
+              phone,
+              patch: { whatsapp: { botFollowUp15mSkippedAt: new Date().toISOString(), botFollowUp15mSkipReason: skipReason } },
             });
             continue;
           }

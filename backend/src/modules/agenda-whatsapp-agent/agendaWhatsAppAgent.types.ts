@@ -39,7 +39,13 @@ export type AgendaWhatsAppConversationState = {
       | 'multi_service_date'
       | 'multi_service_pick'
       | 'multi_service_attendee_names'
+      | 'quote_kind'
       | null;
+
+    /** Orçamento: cliente escolheu flash (catálogo) na pergunta inicial. */
+    quoteKind?: 'flash' | null;
+    /** Orçamento aceito sendo agendado (1ª sessão). */
+    quoteId?: string | null;
 
     waitlistOfferEntryId?: string | null;
     waitlistOfferExpiresAt?: string | null;

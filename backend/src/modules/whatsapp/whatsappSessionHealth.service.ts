@@ -113,6 +113,17 @@ export async function notifyAdminWhatsAppHandoffRequested(
     (preview ? `Última msg: ${preview}\n` : '') +
     `Acesse o painel: Conversas (Agenda/Barbearia)`;
 
+  return sendAdminNotifyText(companyId, phone, msg);
+}
+
+/** Aviso livre ao WhatsApp de notificação do dono (ex.: pedido de orçamento pronto). */
+export async function notifyAdminWhatsAppText(companyId: string, msg: string) {
+  const phone = await getWhatsAppAdminNotifyPhone(companyId);
+  if (!phone) return { attempted: false, sent: false, reason: 'no_admin_phone' };
+  return sendAdminNotifyText(companyId, phone, msg);
+}
+
+async function sendAdminNotifyText(companyId: string, phone: string, msg: string) {
   try {
     await sendOfficialAlert(phone, msg);
     return { attempted: true, sent: true, method: 'official_alerts' as const };

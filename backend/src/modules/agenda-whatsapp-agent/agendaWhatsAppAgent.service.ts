@@ -17,6 +17,7 @@ import { handleMultiServiceAttendeeNames, handleMultiServiceSameDay, handleMulti
 import { handleMultiServicePick } from './agendaWhatsAppAgent.multiServicePick';
 import { handleServicePricing, handleServiceSelection, handleAnyProfessionalSlot, handleProfessionalPick, handleTimePick } from './agendaWhatsAppAgent.booking';
 import { handleConfirming } from './agendaWhatsAppAgent.confirming';
+import { handleQuoteFlow } from './agendaWhatsAppAgent.quote';
 import { handleWaitlistOfferReply, handleBookingReminderReply, handleHandoffRequest } from './agendaWhatsAppAgent.preflight';
 import { applyMessageToState } from './agendaWhatsAppAgent.stateUpdate';
 import { handleFirstContactWithBooking, handleNameStep, handleListServices, handleChangeDate, handleAskDate } from './agendaWhatsAppAgent.entry';
@@ -250,6 +251,12 @@ export async function handleAgendaWhatsAppIncomingMessage(
     getAgendaWhatsAppTemplates(companyId),
     prisma.company.findUnique({ where: { id: companyId }, select: { name: true } }),
   ]);
+
+  // Orçamento sob demanda (tatuagem): triagem antes do funil de serviços.
+  {
+    const handled = await handleQuoteFlow({ state, text: originalText, companyId, phone, services, logOutgoing });
+    if (handled) return handled;
+  }
 
   // Dúvidas rápidas: valores e lista de serviços.
   // (Evita iniciar o funil de agendamento só para responder preço.)
