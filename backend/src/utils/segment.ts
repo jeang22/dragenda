@@ -8,11 +8,24 @@
 export const AGENDA_PROFILES = ['agenda', 'barbearia', 'studio', 'tatuagem'] as const;
 export type AgendaProfile = (typeof AGENDA_PROFILES)[number];
 
-/** Todos os perfis compartilham os mesmos planos SaaS. */
-export const PLAN_SEGMENT = 'agenda';
+/** Tipo de um plano SaaS: um perfil ou `todos` (vale para qualquer perfil). */
+export const PLAN_SEGMENTS = ['barbearia', 'studio', 'tatuagem', 'agenda', 'todos'] as const;
+export type PlanSegment = (typeof PLAN_SEGMENTS)[number];
 
 export function normalizeSegment(value: unknown): string {
   return String(value || '').trim().toLowerCase();
+}
+
+/** Tipos de plano que uma empresa pode ver/comprar: o dela e `todos`. */
+export function planSegmentsFor(companySegment: unknown): string[] {
+  const s = normalizeSegment(companySegment);
+  return isAgendaSegment(s) ? [s, 'todos'] : ['todos'];
+}
+
+/** Cupom sem tipo (ou `todos`) vale para qualquer empresa; com tipo, só para aquele. */
+export function couponAppliesToSegment(couponSegment: string | null | undefined, companySegment: unknown): boolean {
+  const c = normalizeSegment(couponSegment);
+  return !c || c === 'todos' || c === normalizeSegment(companySegment);
 }
 
 export function isAgendaSegment(value: unknown): boolean {

@@ -11,7 +11,8 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../src/infra/prisma';
 
-const SEGMENT = 'agenda';
+// Planos do seed valem para qualquer tipo de negócio.
+const SEGMENT = 'todos';
 
 async function ensurePlan(name: string, data: { monthlyPrice: number; modules?: Record<string, unknown> }) {
   const existing = await prisma.plan.findFirst({ where: { segment: SEGMENT, name } });

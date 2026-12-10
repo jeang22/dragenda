@@ -6,7 +6,7 @@ import { resolveBillingSnapshot } from './billing.routes.billingActivateCompanyF
 import { addDays, diffDays, extractPixInfoFromGatewayResponse } from './billing.routes.shared';
 import { getDbPool } from '../database';
 import { appLogger } from '../infra/logger';
-import { PLAN_SEGMENT } from '../utils/segment';
+import { planSegmentsFor } from '../utils/segment';
 
 export function registerMpRoutes(router: Router) {
 /**
@@ -131,7 +131,7 @@ router.get('/plans', async (req: AuthenticatedRequest, res) => {
 		if (!company) return res.status(404).json({ success: false, message: 'Empresa não encontrada.' });
 
 		const plans = await prisma.plan.findMany({
-			where: { segment: PLAN_SEGMENT, active: true, visible: true },
+			where: { segment: { in: planSegmentsFor(company.segment) }, active: true, visible: true },
 			orderBy: [{ monthlyPrice: 'asc' }, { createdAt: 'desc' }],
 		});
 		return res.json({ success: true, segment: company.segment, plans });

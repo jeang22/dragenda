@@ -2,7 +2,7 @@ import type { Router } from 'express';
 import { type AuthenticatedRequest } from '../middlewares/auth';
 import { normalizeCouponCode } from './billing.routes.shared';
 import { prisma } from '../infra/prisma';
-import { PLAN_SEGMENT } from '../utils/segment';
+import { couponAppliesToSegment, planSegmentsFor } from '../utils/segment';
 import { resolveBillingSnapshot, computeActiveUntil } from './billing.routes.billingActivateCompanyFromApprovedPayment';
 import { randomUUID } from 'crypto';
 import { appLogger } from '../infra/logger';
@@ -28,7 +28,7 @@ router.post('/apply-coupon', async (req: AuthenticatedRequest, res) => {
 		const company = await prisma.company.findUnique({ where: { id: companyId }, select: { id: true, segment: true, metadata: true } });
 		if (!company) return res.status(404).json({ success: false, message: 'Empresa não encontrada.' });
 
-		const plan = await prisma.plan.findFirst({ where: { id: normalizedPlanId, segment: PLAN_SEGMENT, active: true, visible: true } });
+		const plan = await prisma.plan.findFirst({ where: { id: normalizedPlanId, segment: { in: planSegmentsFor(company.segment) }, active: true, visible: true } });
 		if (!plan) return res.status(404).json({ success: false, message: 'Plano não encontrado para este segmento.' });
 
 		const coupon = await prisma.saasCoupon.findUnique({ where: { code: normalizedCode } });
@@ -51,6 +51,10 @@ router.post('/apply-coupon', async (req: AuthenticatedRequest, res) => {
 
 		if (coupon.appliesTo && String(coupon.appliesTo).toUpperCase() !== planValidity) {
 			return res.status(409).json({ success: false, message: `Cupom não se aplica a este plano (${planValidity}).` });
+		}
+
+		if (!couponAppliesToSegment(coupon.segment, company.segment)) {
+			return res.status(409).json({ success: false, message: 'Cupom não vale para este tipo de negócio.' });
 		}
 
 		if (coupon.maxRedemptions != null) {

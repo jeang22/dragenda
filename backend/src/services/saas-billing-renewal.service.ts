@@ -1,4 +1,4 @@
-import { PLAN_SEGMENT } from '../utils/segment';
+import { planSegmentsFor } from '../utils/segment';
 import { prisma } from '../infra/prisma';
 import { getDbPool } from '../database';
 import { randomUUID } from 'crypto';
@@ -155,7 +155,7 @@ export async function runSaasBillingRenewalsTick() {
     if (!plan) continue;
 
     // Segmento precisa bater (evita cobrança errada)
-    if (String(plan.segment || '') && String(plan.segment) !== PLAN_SEGMENT) continue;
+    if (!planSegmentsFor(c.segment).includes(String(plan.segment || ''))) continue;
 
     const dueAt = getBillingDueAt(c.metadata as any);
     if (!dueAt) continue;

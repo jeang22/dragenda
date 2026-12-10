@@ -1050,6 +1050,8 @@ model SaasCoupon {
   percent        Int
   /// Restringe para qual validade do plano o cupom vale (null = qualquer).
   appliesTo      PlanValidity?          @map("applies_to")
+  /// Tipo de negócio em que o cupom vale (barbearia, studio, tatuagem, agenda); null ou "todos" = qualquer.
+  segment        String?
   maxRedemptions Int?
   active         Boolean                @default(true)
   startsAt       DateTime?              @map("starts_at")

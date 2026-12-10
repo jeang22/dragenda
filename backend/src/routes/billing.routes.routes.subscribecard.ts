@@ -1,7 +1,7 @@
 import type { Router } from 'express';
 import { type AuthenticatedRequest } from '../middlewares/auth';
 import { prisma } from '../infra/prisma';
-import { PLAN_SEGMENT } from '../utils/segment';
+import { planSegmentsFor } from '../utils/segment';
 import { getGlobalMercadoPagoAccessToken } from './billing.routes.getGlobalMercadoPagoAccessToken';
 import { pickBillingCoupon, resolveBillingSnapshot } from './billing.routes.billingActivateCompanyFromApprovedPayment';
 import { applyPercentDiscount, resolveMpRecurringFromValidity } from './billing.routes.shared';
@@ -33,7 +33,7 @@ router.post('/subscribe-card', async (req: AuthenticatedRequest, res) => {
 		if (!company) return res.status(404).json({ success: false, message: 'Empresa não encontrada.' });
 
 		const plan = await prisma.plan.findFirst({
-			where: { id: normalizedPlanId, segment: PLAN_SEGMENT, active: true, visible: true },
+			where: { id: normalizedPlanId, segment: { in: planSegmentsFor(company.segment) }, active: true, visible: true },
 		});
 		if (!plan) return res.status(404).json({ success: false, message: 'Plano não encontrado para este segmento.' });
 

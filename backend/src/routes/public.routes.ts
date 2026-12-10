@@ -5,7 +5,7 @@ import publicMediaRouter from '../modules/public-media/publicMedia.routes';
 import publicAgendaRouter from '../modules/public-agenda/publicAgenda.routes';
 import publicAgendaQueueRouter from '../modules/agenda-queue/agendaQueue.public.routes';
 import { publicTotemAuthRouter } from '../modules/public-totem-auth/publicTotemAuth.routes';
-import { PLAN_SEGMENT } from '../utils/segment';
+import { planSegmentsFor } from '../utils/segment';
 import { publicCompanyInfoRoutes } from '../modules/company-info/company-info.routes';
 import { normalizeCompanyId } from '../utils/companyId';
 import bcrypt from 'bcrypt';
@@ -141,14 +141,14 @@ publicRouter.get('/plans', publicLookupLimiter, async (req, res) => {
 
 		const plans = await prisma.plan.findMany({
 			where: {
-				segment: PLAN_SEGMENT,
+				segment: { in: planSegmentsFor(product.companySegment) },
 				active: true,
 				visible: true,
 			},
 			orderBy: [{ monthlyPrice: 'asc' }, { createdAt: 'desc' }],
 		});
 
-		return res.json({ success: true, product: product.product, segment: PLAN_SEGMENT, plans });
+		return res.json({ success: true, product: product.product, segment: product.companySegment, plans });
 	} catch (error: any) {
 		appLogger.error('[Public] Erro ao listar planos:', error);
 		return res.status(500).json({ success: false, message: error.message || 'Erro ao listar planos.' });
@@ -230,7 +230,7 @@ publicRouter.post('/signup', publicWriteLimiter, async (req, res) => {
 		const candidatePlanId = String(planId || '').trim() || null;
 		const availablePlans = await prisma.plan.findMany({
 			where: {
-				segment: PLAN_SEGMENT,
+				segment: { in: planSegmentsFor(product.companySegment) },
 				active: true,
 				visible: true,
 			},
