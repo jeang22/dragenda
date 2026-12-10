@@ -121,20 +121,27 @@ export async function handleAgendaWhatsAppIncomingMessage(
   }
 
   // Com IA configurada pela empresa, a mensagem vira texto canônico para as regras; sem IA ou com falha, segue igual.
+  const originalText = text;
   text = await rewriteWithAi({
     companyId,
     text,
     awaitingField: preState?.data?.awaitingField ?? null,
     lastBotMessage: preState?.data?.lastOutboundText ?? null,
+    redactNames: [
+      preState?.data?.customerName,
+      ...(preState?.data?.multiService?.picks || []).map((p) => p.customerName),
+      ...(preState?.data?.multiService?.attendees || []).map((a) => a.name),
+    ],
   });
 
   const hasBooking = await hasActiveBookingByPhone(companyId, phone);
   const thirdParty = detectThirdParty(text);
   const promptIntent = resolvePromptIntent({ text, hasBooking, thirdParty });
-  await logPromptStats({ companyId, promptIntent, hasBooking, thirdParty, text, phone });
+  await logPromptStats({ companyId, promptIntent, hasBooking, thirdParty, text: originalText, phone });
 
   if (detectHandoff(text)) {
-    const handled = await handleHandoffRequest({ preState, companyId, phone, text, logOutgoing });
+    // Admin recebe a mensagem real do cliente, não a versão reescrita.
+    const handled = await handleHandoffRequest({ preState, companyId, phone, text: originalText, logOutgoing });
     if (handled) return handled;
   }
 

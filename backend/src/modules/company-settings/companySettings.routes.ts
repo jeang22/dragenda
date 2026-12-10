@@ -145,6 +145,9 @@ export function canWrite(role: string, settingKey: string) {
   return false;
 }
 
+// Segredos de IA só pela rota /api/company/ai (mascara e cifra). groq_settings é legado.
+const AI_SECRET_KEYS = new Set(['groq_settings', 'ai_settings']);
+
 const keySchema = z.string().trim().min(1).max(80).regex(/^[a-z0-9_\-]+$/i);
 
 router.use(authenticateToken);
@@ -156,6 +159,7 @@ router.get('/:settingKey', async (req: AuthenticatedRequest, res, next) => {
   try {
     const companyId = getCompanyIdFromAuth(req);
     const settingKey = keySchema.parse(String(req.params.settingKey));
+    if (AI_SECRET_KEYS.has(settingKey)) return res.status(404).json({ success: false, message: 'Use /api/company/ai.' });
 
     const row = await prisma.companySetting.findUnique({
       where: { companyId_settingKey: { companyId, settingKey } },
@@ -193,6 +197,7 @@ router.put('/:settingKey', async (req: AuthenticatedRequest, res, next) => {
     const role = String(req.user?.role || '');
     const settingKey = keySchema.parse(String(req.params.settingKey));
 
+    if (AI_SECRET_KEYS.has(settingKey)) return res.status(404).json({ success: false, message: 'Use /api/company/ai.' });
     if (!canWrite(role, settingKey)) {
       return res.status(403).json({ success: false, message: 'Acesso negado.' });
     }

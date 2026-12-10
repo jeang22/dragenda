@@ -110,9 +110,15 @@ async function postChat(provider: RealProvider, apiKey: string, model: string, s
   };
 }
 
+// Gemini responde 400 (API_KEY_INVALID) para chave errada, não 401.
+function isInvalidKey400(err: any): boolean {
+  if (Number(err?.response?.status) !== 400) return false;
+  return /api[_ ]key[_ ](not[_ ]valid|invalid)/i.test(JSON.stringify(err?.response?.data ?? ''));
+}
+
 function describeError(err: any): string {
   const status = Number(err?.response?.status || 0);
-  if (status === 401 || status === 403) return `chave inválida (${status})`;
+  if (status === 401 || status === 403 || isInvalidKey400(err)) return `chave inválida (${status})`;
   if (status === 429) return 'limite atingido (429)';
   if (status === 404) return 'modelo indisponível (404)';
   if (status) return `erro ${status}`;
@@ -133,16 +139,20 @@ export async function callAiJson<T>(params: {
   const order = buildAttemptOrder(companyId, provider, apiKeys, Date.now());
   if (!order.length) throw new AiUnavailableError();
 
+  // Prazo total da chamada (não por tentativa): cliente nunca espera mais que isso pela IA.
+  const deadline = Date.now() + (params.timeoutMs ?? 6000);
   let lastErr: unknown = null;
   for (const { model, keyIndex } of order) {
     const key = apiKeys[keyIndex];
     const now = Date.now();
+    const remaining = deadline - now;
+    if (remaining < 500) break;
     // Uma falha anterior nesta chamada pode ter pausado a chave/modelo.
     if (isPaused(r.keys, key, now) || isPaused(r.models, model, now)) continue;
 
     const startedAt = now;
     try {
-      const { content, usage } = await postChat(provider, key, model, params.system, params.user, params.timeoutMs ?? 6000);
+      const { content, usage } = await postChat(provider, key, model, params.system, params.user, remaining);
       const parsed = schema.safeParse(extractJson(content));
       if (!parsed.success) throw new Error(`JSON fora do formato (${model})`);
       recordAiUsage({
@@ -166,7 +176,7 @@ export async function callAiJson<T>(params: {
         const retryAfterS = Number(err?.response?.headers?.['retry-after']);
         const pauseMs = Number.isFinite(retryAfterS) && retryAfterS > 0 ? retryAfterS * 1000 : RATE_LIMIT_PAUSE_MS;
         r.pairs.set(`${key}|${model}`, Date.now() + pauseMs);
-      } else if (status === 401 || status === 403) {
+      } else if (status === 401 || status === 403 || isInvalidKey400(err)) {
         r.keys.set(key, Date.now() + BAD_KEY_PAUSE_MS);
       } else if (status === 404) {
         r.models.set(model, Date.now() + MISSING_MODEL_PAUSE_MS);

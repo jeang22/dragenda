@@ -1,9 +1,18 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
+import { appLogger } from './logger';
+
+let warnedFallback = false;
+
 // Cifra segredos de empresas (ex.: chaves de IA) antes de gravar no banco.
 // Trocar SETTINGS_ENCRYPTION_KEY (ou JWT_SECRET, se ela não existir) invalida os segredos já salvos.
 function key(): Buffer {
-  const raw = String(process.env.SETTINGS_ENCRYPTION_KEY || process.env.JWT_SECRET || '').trim();
+  const own = String(process.env.SETTINGS_ENCRYPTION_KEY || '').trim();
+  if (!own && !warnedFallback) {
+    warnedFallback = true;
+    appLogger.warn('[secretBox] SETTINGS_ENCRYPTION_KEY ausente: usando JWT_SECRET para cifrar segredos.');
+  }
+  const raw = own || String(process.env.JWT_SECRET || '').trim();
   if (!raw) throw new Error('SETTINGS_ENCRYPTION_KEY/JWT_SECRET ausente para cifrar segredos.');
   return createHash('sha256').update(raw).digest();
 }
@@ -21,7 +30,7 @@ export function openSecret(sealed: string): string | null {
   if (!s.startsWith('v1:')) return s;
   const [, iv, tag, data] = s.split(':');
   try {
-    const decipher = createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'base64'));
+    const decipher = createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'base64'), { authTagLength: 16 });
     decipher.setAuthTag(Buffer.from(tag, 'base64'));
     return Buffer.concat([decipher.update(Buffer.from(data, 'base64')), decipher.final()]).toString('utf8');
   } catch {

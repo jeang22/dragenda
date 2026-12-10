@@ -31,19 +31,23 @@ function fromList(value: string | null, list: string[]) {
   return v ? list.find((item) => normalizeText(item) === v) || null : null;
 }
 
-export function toCanonicalText(x: AiExtraction, ctx: { services: string[]; professionals: string[] }): string | null {
-  const service = fromList(x.service, ctx.services);
-  switch (x.intent) {
-    case 'yes': return 'sim';
-    case 'no': return 'não';
-    case 'cancel': return 'quero cancelar';
-    case 'reschedule': return 'quero remarcar';
-    case 'handoff': return 'quero falar com um atendente';
-    case 'services_list': return 'lista de serviços';
-    case 'price': return service ? `quanto custa ${service}` : 'quanto custa';
-  }
+const INTENT_PREFIX: Partial<Record<AiExtraction['intent'], string>> = {
+  cancel: 'quero cancelar',
+  reschedule: 'quero remarcar',
+  price: 'quanto custa',
+  services_list: 'lista de serviços',
+};
 
+export function toCanonicalText(x: AiExtraction, ctx: { services: string[]; professionals: string[] }): string | null {
+  if (x.intent === 'yes') return 'sim';
+  if (x.intent === 'no') return 'não';
+  if (x.intent === 'handoff') return 'quero falar com um atendente';
+
+  const service = fromList(x.service, ctx.services);
+  // Prefixo da intenção + o que foi extraído ("quero remarcar 11/12/2026 15:00" não perde a data).
   const parts: string[] = [];
+  const prefix = INTENT_PREFIX[x.intent];
+  if (prefix) parts.push(prefix);
   if (service) parts.push(service);
   if (x.professional === 'any') parts.push('qualquer um');
   else {
@@ -72,11 +76,22 @@ function buildSystemPrompt(services: string[], professionals: string[], lastBotM
   ].filter(Boolean).join('\n');
 }
 
+function redact(message: string | null, names: Array<string | null | undefined> = []) {
+  let out = message;
+  for (const name of names) {
+    const n = String(name || '').trim();
+    if (out && n.length >= 2) out = out.split(n).join('[cliente]');
+  }
+  return out;
+}
+
 export async function rewriteWithAi(params: {
   companyId: string;
   text: string;
   awaitingField: AwaitingField;
   lastBotMessage: string | null;
+  /** Nomes de clientes que podem estar na última mensagem do bot; saem antes de ir para a IA. */
+  redactNames?: Array<string | null | undefined>;
 }): Promise<string> {
   const { companyId, text } = params;
   if (NO_AI_FIELDS.has(params.awaitingField ?? null)) return text;
@@ -92,7 +107,7 @@ export async function rewriteWithAi(params: {
       companyId,
       provider: settings.provider,
       apiKeys: settings.apiKeys,
-      system: buildSystemPrompt(ctx.services, ctx.professionals, params.lastBotMessage),
+      system: buildSystemPrompt(ctx.services, ctx.professionals, redact(params.lastBotMessage, params.redactNames)),
       user: text,
       schema: aiExtractionSchema,
       timeoutMs: 6000,

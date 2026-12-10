@@ -3,21 +3,24 @@ import { Router, type NextFunction, type Response } from 'express';
 import { authenticateToken, AuthenticatedRequest } from '../../middlewares/auth';
 import { getAiStatus, testAiKeys } from '../../services/ai/aiClient';
 import { aiSettingsInputSchema, AI_SETTINGS_KEY, loadAiSettings, maskKey, saveAiSettings } from '../../services/ai/aiSettings';
+import { getAgendaWhatsAppMode } from '../agenda-whatsapp-mode/agendaWhatsAppMode.service';
 import { canWrite, getCompanyIdFromAuth } from './companySettings.routes';
 
 type Handler = (req: AuthenticatedRequest, res: Response, next: NextFunction) => Promise<unknown>;
 
-const view = (companyId: string, s: { provider: string; apiKeys: string[] }) => ({
+// whatsappMode: a IA só age no modo "agent"; o painel avisa quando não estiver.
+const view = async (companyId: string, s: { provider: string; apiKeys: string[] }) => ({
   success: true,
   provider: s.provider,
   apiKeys: s.apiKeys.map(maskKey),
   status: getAiStatus(companyId),
+  whatsappMode: await getAgendaWhatsAppMode(companyId).catch(() => 'bot'),
 });
 
 export const getAiHandler: Handler = async (req, res, next) => {
   try {
     const companyId = getCompanyIdFromAuth(req);
-    res.json(view(companyId, await loadAiSettings(companyId)));
+    res.json(await view(companyId, await loadAiSettings(companyId)));
   } catch (err) {
     next(err);
   }
@@ -34,7 +37,13 @@ export const putAiHandler: Handler = async (req, res, next) => {
     if (parsed.data.provider !== 'none' && !parsed.data.apiKeys.length) {
       return res.status(400).json({ success: false, message: 'Informe ao menos 1 chave.' });
     }
-    res.json(view(companyId, await saveAiSettings(companyId, parsed.data)));
+    const current = await loadAiSettings(companyId);
+    const saved = await saveAiSettings(companyId, parsed.data);
+    if (saved.provider !== 'none' && !saved.apiKeys.length) {
+      await saveAiSettings(companyId, current); // desfaz: máscaras não casaram com nenhuma chave salva
+      return res.status(400).json({ success: false, message: 'Nenhuma chave válida. Cole as chaves de novo.' });
+    }
+    res.json(await view(companyId, saved));
   } catch (err) {
     next(err);
   }

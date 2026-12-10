@@ -4,13 +4,14 @@ vi.mock('../../infra/prisma', () => ({ prisma: {} }));
 vi.mock('../../services/email.service', () => ({ default: {} }));
 
 const saved: any = { provider: 'groq', apiKeys: ['gsk_secret1234'] };
-const saveAiSettings = vi.fn(async (_c: string, input: any) => input);
+const saveAiSettings = vi.fn(async (_c: string, input: any): Promise<any> => input);
 const testAiKeys = vi.fn(async (_p: string, keys: string[]) => keys.map(() => ({ ok: true })));
 vi.mock('../../services/ai/aiSettings', async (orig) => ({
   ...(await orig<any>()),
   loadAiSettings: vi.fn(async () => saved),
   saveAiSettings: (c: string, i: any) => saveAiSettings(c, i),
 }));
+vi.mock('../agenda-whatsapp-mode/agendaWhatsAppMode.service', () => ({ getAgendaWhatsAppMode: async () => 'bot' }));
 vi.mock('../../services/ai/aiClient', () => ({
   getAiStatus: () => ({ lastError: null, lastErrorAt: null, pausedKeys: 0 }),
   testAiKeys: (p: string, k: string[]) => testAiKeys(p, k),
@@ -62,5 +63,16 @@ describe('/api/company/ai', () => {
       { key: '••••1234', ok: true },
       { key: '••••5678', ok: true },
     ]);
+  });
+
+  it('PUT cujas máscaras não casam com nada: 400 (não salva provedor sem chave)', async () => {
+    saveAiSettings.mockResolvedValueOnce({ provider: 'groq', apiKeys: [] });
+    const res = await run(putAiHandler, { body: { provider: 'groq', apiKeys: ['••••zzzz'] } });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('GET informa o modo do WhatsApp (IA só age no modo agente)', async () => {
+    const res = await run(getAiHandler);
+    expect(res.body.whatsappMode).toBe('bot');
   });
 });

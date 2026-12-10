@@ -46,4 +46,10 @@ describe('aiSettings', () => {
   it('maskKey mostra só os 4 últimos', () => {
     expect(maskKey('gsk_abcdef1234')).toBe('••••1234');
   });
+
+  it('chaves com mesmo final: máscara casa pela posição', async () => {
+    await saveAiSettings('c1', { provider: 'groq', apiKeys: ['gsk_aaaa1111', 'gsk_bbbb1111'] });
+    await saveAiSettings('c1', { provider: 'groq', apiKeys: ['••••1111', '••••1111'] });
+    expect((await loadAiSettings('c1')).apiKeys).toEqual(['gsk_aaaa1111', 'gsk_bbbb1111']);
+  });
 });

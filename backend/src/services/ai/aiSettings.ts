@@ -36,10 +36,15 @@ export async function loadAiSettings(companyId: string): Promise<{ provider: AiP
 export async function saveAiSettings(companyId: string, input: { provider: AiProvider; apiKeys: string[] }) {
   const current = await loadAiSettings(companyId);
   const apiKeys: string[] = [];
-  for (const raw of input.apiKeys.map((k) => k.trim()).filter(Boolean)) {
-    const key = raw.startsWith(MASK) ? current.apiKeys.find((k) => maskKey(k) === raw) : raw;
+  input.apiKeys.map((k) => k.trim()).filter(Boolean).forEach((raw, i) => {
+    // Máscara: mesma posição primeiro (chaves podem ter o mesmo final), depois qualquer uma livre com o mesmo final.
+    const key = !raw.startsWith(MASK)
+      ? raw
+      : maskKey(current.apiKeys[i] ?? '') === raw && !apiKeys.includes(current.apiKeys[i])
+        ? current.apiKeys[i]
+        : current.apiKeys.find((k) => maskKey(k) === raw && !apiKeys.includes(k));
     if (key && !apiKeys.includes(key)) apiKeys.push(key);
-  }
+  });
   const configValue = { provider: input.provider, apiKeys: apiKeys.map(sealSecret) };
   await prisma.companySetting.upsert({
     where: { companyId_settingKey: { companyId, settingKey: AI_SETTINGS_KEY } },

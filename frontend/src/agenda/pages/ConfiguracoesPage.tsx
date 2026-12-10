@@ -80,6 +80,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
 
   const [aiConfig, setAiConfig] = useState<AiCompanyConfig>({ provider: 'none', apiKeysText: '' });
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
+  const [whatsappMode, setWhatsappMode] = useState<string>('agent');
   const [aiTesting, setAiTesting] = useState(false);
   const [aiTestResults, setAiTestResults] = useState<AiKeyTestResult[] | null>(null);
 
@@ -245,6 +246,7 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
         const resp = await apiClient.get('/api/company/ai');
         setAiConfig({ provider: resp?.data?.provider || 'none', apiKeysText: (resp?.data?.apiKeys || []).join('\n') });
         setAiStatus(resp?.data?.status || null);
+        setWhatsappMode(resp?.data?.whatsappMode || 'agent');
       } catch {
         setAiConfig({ provider: 'none', apiKeysText: '' });
       }
@@ -884,7 +886,8 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => { setAiConfig({ ...aiConfig, provider: opt.id }); setAiTestResults(null); }}
+                          // Chaves são de um provedor só: trocar de provedor limpa a lista.
+                          onClick={() => { if (opt.id !== aiConfig.provider) setAiConfig({ provider: opt.id, apiKeysText: '' }); setAiTestResults(null); }}
                           className={`h-11 min-h-[44px] rounded-xl border text-sm font-bold transition-all ${aiConfig.provider === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
                         >
                           {opt.label}
@@ -892,6 +895,12 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
                       ))}
                     </div>
                   </InputWrapper>
+
+                  {aiConfig.provider !== 'none' && whatsappMode !== 'agent' && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="status">
+                      O WhatsApp está no modo "link de agendamento". A IA só é usada quando o atendimento por conversa está ligado.
+                    </div>
+                  )}
 
                   {aiConfig.provider === 'none' && (
                     <p className="text-sm text-slate-500">Sem IA, o bot entende as mensagens só pelas regras.</p>
@@ -935,8 +944,8 @@ export function ConfiguracoesPage(props?: Partial<ConfiguracoesPageCopy>) {
 
                       {aiTestResults && (
                         <ul className="space-y-1 text-sm" aria-live="polite">
-                          {aiTestResults.map((r) => (
-                            <li key={r.key} className={r.ok ? 'text-emerald-700' : 'text-red-600'}>
+                          {aiTestResults.map((r, i) => (
+                            <li key={`${i}-${r.key}`} className={r.ok ? 'text-emerald-700' : 'text-red-600'}>
                               <span className="font-mono">{r.key}</span>: {r.ok ? 'funcionando' : r.error}
                             </li>
                           ))}

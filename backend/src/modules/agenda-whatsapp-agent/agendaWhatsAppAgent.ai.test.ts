@@ -38,6 +38,10 @@ describe('toCanonicalText', () => {
     expect(toCanonicalText({ ...empty, intent: 'services_list' }, ctx)).toBe('lista de serviços');
     expect(toCanonicalText({ ...empty, intent: 'price', service: 'Corte + barba' }, ctx)).toBe('quanto custa Corte + barba');
   });
+  it('intenções mantêm data, hora, serviço e profissional', () => {
+    expect(toCanonicalText({ intent: 'reschedule', service: null, professional: null, date: '2026-12-11', time: '15:00' }, ctx)).toBe('quero remarcar 11/12/2026 15:00');
+    expect(toCanonicalText({ intent: 'price', service: 'Corte masculino', professional: 'Diego Tesoura', date: null, time: null }, ctx)).toBe('quanto custa Corte masculino Diego Tesoura');
+  });
   it('nada extraído: null', () => {
     expect(toCanonicalText(empty, ctx)).toBe(null);
     expect(toCanonicalText({ ...empty, date: 'amanhã', time: '25:00' }, ctx)).toBe(null);
@@ -82,5 +86,11 @@ describe('rewriteWithAi', () => {
   it('IA não extraiu nada: original', async () => {
     callAiJson.mockResolvedValue(empty);
     expect(await rewriteWithAi(base)).toBe(base.text);
+  });
+
+  it('nomes do cliente saem da última mensagem do bot antes de ir para a IA', async () => {
+    callAiJson.mockResolvedValue({ intent: 'yes', service: null, professional: null, date: null, time: null });
+    await rewriteWithAi({ ...base, text: 'pode crer', lastBotMessage: 'Confirma (1) Corte • Maria Silva?', redactNames: ['Maria Silva'] });
+    expect(callAiJson.mock.calls[0][0].system).not.toContain('Maria');
   });
 });

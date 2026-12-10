@@ -99,4 +99,27 @@ describe('router de chaves', () => {
     expect(post.mock.calls[0][0]).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
     expect(post.mock.calls[0][1].model).toBe('gemini-3.8-flash');
   });
+
+  it('Gemini 400 API_KEY_INVALID conta como chave inválida', async () => {
+    post.mockRejectedValueOnce(Object.assign(new Error('400'), { response: { status: 400, headers: {}, data: [{ error: { message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } }] } }))
+      .mockResolvedValue(okResp);
+    await callAiJson({ companyId: 'c1', provider: 'gemini', apiKeys: ['g0', 'g1'], system: 's', user: 'u', schema });
+    expect(getAiStatus('c1').pausedKeys).toBe(1);
+  });
+
+  it('prazo total: para de tentar quando o tempo acaba', async () => {
+    vi.useFakeTimers();
+    try {
+      post.mockImplementation(async () => {
+        vi.advanceTimersByTime(5000);
+        throw Object.assign(new Error('timeout'), { code: 'ECONNABORTED' });
+      });
+      await expect(callAiJson({ companyId: 'c1', provider: 'groq', apiKeys: ['k0', 'k1'], system: 's', user: 'u', schema, timeoutMs: 8000 })).rejects.toThrow();
+      expect(post).toHaveBeenCalledTimes(2);
+      // timeout de cada tentativa nunca passa do que sobra do prazo
+      expect(post.mock.calls[1][2].timeout).toBeLessThanOrEqual(3000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
