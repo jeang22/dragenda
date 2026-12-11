@@ -17,6 +17,8 @@ import { LocationSection } from '@/pages/public-booking/LocationSection';
 import { HeroSection } from '@/pages/public-booking/HeroSection';
 import { TopNavbar } from '@/pages/public-booking/TopNavbar';
 import { StepConfirm } from '@/pages/public-booking/StepConfirm';
+import { StickyBookCta } from '@/pages/public-booking/StickyBookCta';
+import { QuoteRequestModal } from '@/pages/public-booking/QuoteRequestModal';
 import { StepSchedule } from '@/pages/public-booking/StepSchedule';
 import { StepServices } from '@/pages/public-booking/StepServices';
 import { CustomerPanelCard } from '@/pages/public-booking/CustomerPanelCard';
@@ -172,6 +174,9 @@ function PublicAgendaStudioPage() {
       {/* Hero Section */}
       <HeroSection ui={ui} pp={pp} heroBadgeText={heroBadgeText} heroTitleText={heroTitleText} heroTitleHighlight={heroTitleHighlight} heroSubtitleText={heroSubtitleText} scrollToBooking={scrollToBooking} heroPrimaryCtaText={heroPrimaryCtaText} setStep1Tab={setStep1Tab} />
 
+      {/* Celular: serviços logo depois da capa; sobre, galeria e equipe vêm depois. */}
+      <div className="flex flex-col">
+      <div className="order-2 lg:order-1 flex flex-col">
       {/* About Highlights */}
       {aboutEnabled ? (
         <section id="sobre" className="py-24 bg-white relative">
@@ -233,12 +238,18 @@ function PublicAgendaStudioPage() {
 
       {/* Professionals Section */}
       {<TeamSection professionals={professionals} />}
+      </div>
 
       {/* Main Booking Application Section */}
+      <div className="order-1 lg:order-2">
       <BookingSection step={step} ServiceIcon={ServiceIcon} setStep={setStep} error={error} confirmationTopRef={confirmationTopRef} ui={ui} setStep1Tab={setStep1Tab} step1Tab={step1Tab} pp={pp} searchTerm={searchTerm} setSearchTerm={setSearchTerm} categories={categories} setCategoryFilter={setCategoryFilter} categoryFilter={categoryFilter} services={services} selectedServiceCounts={selectedServiceCounts} setModalServiceId={setModalServiceId} items={items} totalPrice={totalPrice} mobilePrimaryButtonBase={mobilePrimaryButtonBase} samePerson={samePerson} setSamePerson={setSamePerson} selectedItemsDetailed={selectedItemsDetailed} getConflictsFor={getConflictsFor} selections={selections} getAvailableSlots={getAvailableSlots} removeItem={removeItem} professionals={professionals} updateSelection={updateSelection} todayString={todayString} openWaitlistModal={openWaitlistModal} waitlistJoinedByItemId={waitlistJoinedByItemId} isConfigurationValid={isConfigurationValid} customerSession={customerSession} authMode={authMode} setAuthMode={setAuthMode} setAuthError={setAuthError} authError={authError} handleCustomerLogout={handleCustomerLogout} authForm={authForm} setAuthForm={setAuthForm} isAuthPasswordValid={isAuthPasswordValid} handleAuthSubmit={handleAuthSubmit} authLoading={authLoading} profilesError={profilesError} profilesLoading={profilesLoading} singleAttendeeProfileId={singleAttendeeProfileId} setSingleAttendeeProfileId={setSingleAttendeeProfileId} setNewProfileTargetItemId={setNewProfileTargetItemId} scrollToNewProfile={scrollToNewProfile} profiles={profiles} isAttendeeAssignmentValid={isAttendeeAssignmentValid} newProfileForm={newProfileForm} setNewProfileForm={setNewProfileForm} resolvedCompanyId={resolvedCompanyId} setProfilesError={setProfilesError} setProfilesLoading={setProfilesLoading} setProfiles={setProfiles} newProfileTargetItemId={newProfileTargetItemId} mobileSecondaryButtonBase={mobileSecondaryButtonBase} bookingPayEnabled={bookingPayEnabled} bookingPayHasAnyMethod={bookingPayHasAnyMethod} singleSelectedDepositEnabled={singleSelectedDepositEnabled} singleSelectedService={singleSelectedService} bookingPayAllowDeposit={bookingPayAllowDeposit} singleDepositAmount={singleDepositAmount} setBookingPayMode={setBookingPayMode} bookingPayMode={bookingPayMode} bookingPayAllowFull={bookingPayAllowFull} bookingPayCanPix={bookingPayCanPix} setBookingPayMethod={setBookingPayMethod} bookingPayMethod={bookingPayMethod} bookingPayCanCard={bookingPayCanCard} bookingPayPayerEmail={bookingPayPayerEmail} setBookingPayPayerEmail={setBookingPayPayerEmail} bookingPayCardNumber={bookingPayCardNumber} setBookingPayCardNumber={setBookingPayCardNumber} bookingPayCardName={bookingPayCardName} setBookingPayCardName={setBookingPayCardName} bookingPayCardExpMonth={bookingPayCardExpMonth} setBookingPayCardExpMonth={setBookingPayCardExpMonth} bookingPayCardExpYear={bookingPayCardExpYear} setBookingPayCardExpYear={setBookingPayCardExpYear} bookingPayCardCvv={bookingPayCardCvv} setBookingPayCardCvv={setBookingPayCardCvv} bookingPayCardDoc={bookingPayCardDoc} setBookingPayCardDoc={setBookingPayCardDoc} lgpdAccepted={lgpdAccepted} setLgpdAccepted={setLgpdAccepted} handleFinalSubmit={handleFinalSubmit} submitting={submitting} />
+      </div>
+      </div>
 
       {/* Location Section */}
       {<LocationSection locationEnabled={locationEnabled} ui={ui} />}
+
+      <StickyBookCta enabled={step === 1 && items.length === 0} label={heroPrimaryCtaText || 'Agendar'} onClick={scrollToBooking} />
 
       {/* Footer */}
       <SiteFooter brandName={brandName} pp={pp} aboutEnabled={aboutEnabled} ui={ui} socialsEnabled={socialsEnabled} socialLinks={socialLinks} />
@@ -263,7 +274,10 @@ function PublicAgendaStudioPage() {
       {<CustomerDrawer customerDrawerOpen={customerDrawerOpen} setCustomerDrawerOpen={setCustomerDrawerOpen} pp={pp} renderCustomerPanelCard={renderCustomerPanelCard} />}
 
       {/* Service Detail Modal */}
-      {<ServiceDetailModal modalService={modalService} setModalServiceId={setModalServiceId} ServiceIcon={ServiceIcon} setModalAddQty={setModalAddQty} modalAddQty={modalAddQty} addServiceItems={addServiceItems} />}
+      {modalService?.quoteOnly ? (
+        <QuoteRequestModal key={modalService.id} companyId={resolvedCompanyId} service={modalService} onClose={() => setModalServiceId(null)} defaultName={customerSession?.customer?.name || ''} defaultPhone={customerSession?.customer?.phone || ''} />
+      ) : null}
+      {<ServiceDetailModal modalService={modalService?.quoteOnly ? null : modalService} setModalServiceId={setModalServiceId} ServiceIcon={ServiceIcon} setModalAddQty={setModalAddQty} modalAddQty={modalAddQty} addServiceItems={addServiceItems} />}
 
       {/* Waitlist Modal */}
       {<WaitlistModal waitlistModalOpen={waitlistModalOpen} waitlistModalItemId={waitlistModalItemId} items={items} selections={selections} services={services} professionals={professionals} waitlistModalAnyProfessional={waitlistModalAnyProfessional} closeWaitlistModal={closeWaitlistModal} waitlistModalError={waitlistModalError} customerSession={customerSession} authError={authError} authMode={authMode} authForm={authForm} setAuthForm={setAuthForm} handleAuthSubmit={handleAuthSubmit} authLoading={authLoading} mobilePrimaryButtonBase={mobilePrimaryButtonBase} setAuthMode={setAuthMode} setAuthError={setAuthError} mobileSecondaryButtonBase={mobileSecondaryButtonBase} setWaitlistModalAnyProfessional={setWaitlistModalAnyProfessional} setWaitlistModalWindow={setWaitlistModalWindow} getDefaultWaitlistWindow={getDefaultWaitlistWindow} waitlistModalWindow={waitlistModalWindow} waitlistModalNotes={waitlistModalNotes} setWaitlistModalNotes={setWaitlistModalNotes} waitlistModalSubmitting={waitlistModalSubmitting} resolvedCompanyId={resolvedCompanyId} setWaitlistModalError={setWaitlistModalError} setWaitlistModalSubmitting={setWaitlistModalSubmitting} setWaitlistJoinedByItemId={setWaitlistJoinedByItemId} />}

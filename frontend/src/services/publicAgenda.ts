@@ -4,7 +4,7 @@ import { PublicAgendaCachedEnvelope, PublicAgendaProfessional, PublicAgendaServi
 import { cacheKey } from './publicAgenda.cacheKey';
 import { TTL_1_DAY, TTL_7_DAYS, normalizeEndpoint, nowMs, publicAgendaInFlight, publicAgendaMemoryCache, safeReadLocalStorage, safeWriteLocalStorage } from './publicAgenda.shared';
 export type { PublicAgendaUiConfig, PublicAgendaService, PublicAgendaWorkingHoursDay, PublicAgendaProfessional, PublicAgendaCustomer, PublicAgendaCustomerProfile, PublicAgendaBusyInterval, PublicAgendaWaitlistEntry, PublicAgendaBooking, PublicAgendaBookingPayment, PublicAgendaSubscriptionClub } from './publicAgenda.types';
-export { createPublicAgendaBooking, createPublicAgendaBookingsBatch, getPublicAgendaBookingPaymentStatus, getPublicAgendaBusy, getPublicAgendaCustomerProfiles, createPublicAgendaCustomerProfile, registerPublicAgendaCustomer, loginPublicAgendaCustomer, getPublicAgendaCustomerMe, createPublicAgendaWaitlistEntry, getPublicAgendaWaitlistMe, cancelPublicAgendaWaitlistEntry, getPublicAgendaBookingsMe } from './publicAgenda.shared';
+export { createPublicAgendaBooking, createPublicAgendaBookingsBatch, getPublicAgendaBookingPaymentStatus, getPublicAgendaBusy, getPublicAgendaCustomerProfiles, createPublicAgendaCustomerProfile, registerPublicAgendaCustomer, loginPublicAgendaCustomer, getPublicAgendaCustomerMe, createPublicAgendaWaitlistEntry, getPublicAgendaWaitlistMe, cancelPublicAgendaWaitlistEntry, getPublicAgendaBookingsMe, createPublicQuoteRequest } from './publicAgenda.shared';
 export { cancelPublicAgendaBooking, reschedulePublicAgendaBooking, getPublicAgendaClub, getPublicAgendaClubMe, subscribePublicAgendaClub, unsubscribePublicAgendaClub } from './publicAgenda.reschedulePublicAgendaBooking';
 
 async function cachedPublicAgendaGet<T>(params: {
@@ -146,7 +146,7 @@ export async function getPublicAgendaUi(companyId: string) {
 
 export async function getPublicAgendaServices(companyId: string) {
   const cid = String(companyId || '').trim();
-  return cachedPublicAgendaGet<{ success: boolean; companyId: string; services: PublicAgendaService[]; updatedAt?: string | null }>({
+  return cachedPublicAgendaGet<{ success: boolean; companyId: string; services: PublicAgendaService[]; priceMode?: 'fixo' | 'orcamento' | 'misto'; updatedAt?: string | null }>({
     companyId: cid,
     resource: 'services',
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/services`,

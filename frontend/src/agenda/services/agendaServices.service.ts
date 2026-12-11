@@ -15,6 +15,9 @@ export type AgendaService = {
 
   enabledProfessionalIds: string[];
 
+  /** Preço depende do desenho: no modo misto o site pede orçamento. */
+  quoteOnly?: boolean;
+
   deposit?:
     | { enabled: false }
     | { enabled: true; type: 'percent'; value: number }

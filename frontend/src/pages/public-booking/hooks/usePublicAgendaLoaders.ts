@@ -60,7 +60,10 @@ export function usePublicAgendaLoaders({ resolvedCompanyId, items, selections, b
         if (!alive) return;
         setUi(uiResp?.ui || {});
         setActiveProfile((uiResp as any)?.profile);
-        const filteredServices = (servicesResp?.services || []).filter((s) => (s?.active ?? true) !== false);
+        const priceMode = servicesResp?.priceMode || 'fixo';
+        const filteredServices = (servicesResp?.services || [])
+          .filter((s) => (s?.active ?? true) !== false)
+          .map((s) => ({ ...s, quoteOnly: priceMode === 'orcamento' || (priceMode === 'misto' && s.quoteOnly === true) }));
         setServices(filteredServices);
         const filteredProfessionals = (professionalsResp?.professionals || []).filter((p) => (p?.active ?? true) !== false);
         setProfessionals(filteredProfessionals);

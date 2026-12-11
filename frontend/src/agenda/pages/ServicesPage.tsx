@@ -1,3 +1,4 @@
+import { useAgendaUi } from '@/agenda/ui/AgendaUiContext';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,6 +28,9 @@ export function ServicesPage() {
   const [draftPrice, setDraftPrice] = useState('');
   const [draftEnabledProfessionals, setDraftEnabledProfessionals] = useState<Record<string, boolean>>({});
   const [draftDepositEnabled, setDraftDepositEnabled] = useState(false);
+  const [draftQuoteOnly, setDraftQuoteOnly] = useState(false);
+  const { profile } = useAgendaUi();
+  const showQuoteOnly = profile.key !== 'barbearia';
   const [draftDepositType, setDraftDepositType] = useState<'percent' | 'fixed'>('percent');
   const [draftDepositValue, setDraftDepositValue] = useState('');
   const [draftChannelSite, setDraftChannelSite] = useState(true);
@@ -177,6 +181,7 @@ export function ServicesPage() {
         enabledProfessionalIds,
         deposit,
         channels: { site: draftChannelSite, totem: draftChannelTotem, ai: draftChannelAi },
+        quoteOnly: draftQuoteOnly,
         active: true,
       },
       ...list,
@@ -194,6 +199,7 @@ export function ServicesPage() {
     setDraftImageUrl('');
     setDraftEnabledProfessionals({});
     setDraftDepositEnabled(false);
+    setDraftQuoteOnly(false);
     setDraftDepositType('percent');
     setDraftDepositValue('');
     setDraftChannelSite(true);
@@ -228,6 +234,7 @@ export function ServicesPage() {
         consumables: Array.isArray((s as any)?.consumables) ? (s as any).consumables : [],
       enabledProfessionalIds: Array.isArray(s.enabledProfessionalIds) ? s.enabledProfessionalIds : [],
       depositEnabled: Boolean((s.deposit as any)?.enabled),
+      quoteOnly: s.quoteOnly === true,
       depositType: (s.deposit as any)?.type === 'fixed' ? 'fixed' : 'percent',
       depositValue: (s.deposit as any)?.enabled ? String((s.deposit as any)?.value ?? '') : '',
       channels: {
@@ -314,6 +321,7 @@ export function ServicesPage() {
         consumables: consumables.length > 0 ? consumables : undefined,
         enabledProfessionalIds,
         deposit,
+        quoteOnly: !!editDraft.quoteOnly,
         channels: {
           site: !!editDraft.channels?.site,
           totem: !!editDraft.channels?.totem,
@@ -510,6 +518,12 @@ export function ServicesPage() {
                             />
                             <label htmlFor="draftDeposit" className="text-sm font-medium text-slate-700 cursor-pointer select-none">Exigir sinal antecipado?</label>
                          </div>
+                         {showQuoteOnly ? (
+                            <label className="flex items-center gap-3 mb-2 min-h-[44px] sm:min-h-0 cursor-pointer">
+                               <input type="checkbox" checked={draftQuoteOnly} onChange={(e) => setDraftQuoteOnly(e.target.checked)} className="h-5 w-5 sm:h-4 sm:w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                               <span className="text-sm font-medium text-slate-700 select-none">Preço sob orçamento</span>
+                            </label>
+                         ) : null}
                          
                          {draftDepositEnabled && (
                             <div className="flex gap-2 animate-in fade-in slide-in-from-top-2 w-full">
@@ -863,6 +877,12 @@ export function ServicesPage() {
                                      </label>
                                   ))}
                                </div>
+                               {showQuoteOnly ? (
+                                  <label className="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer">
+                                     <input type="checkbox" checked={!!editDraft.quoteOnly} onChange={(e) => setEditDraft((d: any) => ({ ...d, quoteOnly: e.target.checked }))} className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                                     <span className="text-sm text-slate-700"><b>Preço sob orçamento</b><br /><span className="text-xs text-slate-500">No modo misto, o site pede ideia, fotos, tamanho e local em vez de agendar direto.</span></span>
+                                  </label>
+                               ) : null}
                             </div>
                          </div>
 

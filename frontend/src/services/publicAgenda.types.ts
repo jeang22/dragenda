@@ -88,6 +88,8 @@ export type PublicAgendaService = {
   deposit?: { enabled: boolean; type?: 'percent' | 'fixed'; value?: number };
   channels?: { site?: boolean; totem?: boolean; ai?: boolean };
   active?: boolean;
+  /** Preço depende do desenho: o site pede orçamento em vez de agendar. */
+  quoteOnly?: boolean;
 };
 export type PublicAgendaWorkingHoursDay = {
   weekday: number;

@@ -296,3 +296,14 @@ export async function getPublicAgendaBookingsMe(params: {
     }
   );
 }
+
+/** Pedido de orçamento pelo site (ideia, fotos, tamanho, local e WhatsApp). */
+export async function createPublicQuoteRequest(companyId: string, form: FormData) {
+  return apiCall<{ success: boolean; quoteId: string; references: number }>({
+    endpoint: `/public/agenda/${encodeURIComponent(String(companyId || '').trim())}/quote-requests`,
+    method: 'POST',
+    data: form,
+    isFormData: true,
+    timeout: 60000,
+  });
+}

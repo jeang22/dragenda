@@ -5,7 +5,7 @@ import { ArrowRight, Star } from 'lucide-react';
 
 export function HeroSection({ ui, pp, heroBadgeText, heroTitleText, heroTitleHighlight, heroSubtitleText, scrollToBooking, heroPrimaryCtaText, setStep1Tab }: { ui: import("@/services/publicAgenda").PublicAgendaUiConfig; pp: import("@/agenda/profile/profiles").AgendaPublicPagePreset; heroBadgeText: string; heroTitleText: string; heroTitleHighlight: string; heroSubtitleText: string; scrollToBooking: () => void; heroPrimaryCtaText: string; setStep1Tab: React.Dispatch<React.SetStateAction<"servicos" | "assinaturas">> }) {
   return (
-<section className="relative min-h-[70vh] lg:min-h-[85vh] flex items-center justify-center overflow-hidden bg-white">
+<section className="relative min-h-[50vh] lg:min-h-[85vh] flex items-center justify-center overflow-hidden bg-white">
         <div className="absolute inset-0 z-0">
           {(ui?.backgroundImage || pp.heroImage) ? (
             <img
@@ -19,11 +19,11 @@ export function HeroSection({ ui, pp, heroBadgeText, heroTitleText, heroTitleHig
         </div>
         
         <div className="relative z-10 max-w-6xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="max-w-xl text-left pt-10 lg:pt-0">
+          <div className="max-w-xl text-left py-8 lg:py-0">
             <Badge className="bg-rose-50 text-rose-600 border border-rose-100 mb-6 backdrop-blur-sm shadow-sm">
               {heroBadgeText}
             </Badge>
-            <h1 className="text-5xl lg:text-7xl font-black text-slate-900 tracking-tight leading-[1.05] mb-6">
+            <h1 className="text-4xl lg:text-7xl font-black text-slate-900 tracking-tight leading-[1.05] mb-6">
               {heroTitleText ? (
                 (() => {
                   const parts = splitFirstHighlight(heroTitleText, heroTitleHighlight);
@@ -42,7 +42,7 @@ export function HeroSection({ ui, pp, heroBadgeText, heroTitleText, heroTitleHig
                 </>
               )}
             </h1>
-            <p className="text-lg text-slate-600 mb-10 font-medium leading-relaxed">
+            <p className="text-lg text-slate-600 mb-6 lg:mb-10 font-medium leading-relaxed">
               {heroSubtitleText}
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-4">

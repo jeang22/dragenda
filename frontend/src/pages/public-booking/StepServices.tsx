@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Star, Search, Check, Clock } from 'lucide-react';
+import { ArrowRight, Star, Search, Check, Clock, MessageCircle } from 'lucide-react';
 import { Card } from '@/pages/public-booking/ui';
 
 export function StepServices({ step, confirmationTopRef, ui, setStep1Tab, step1Tab, pp, searchTerm, setSearchTerm, categories, setCategoryFilter, categoryFilter, services, selectedServiceCounts, setModalServiceId, ServiceIcon, items, totalPrice, setStep, mobilePrimaryButtonBase }: { step: number; confirmationTopRef: React.MutableRefObject<HTMLDivElement>; ui: import("@/services/publicAgenda").PublicAgendaUiConfig; setStep1Tab: React.Dispatch<React.SetStateAction<"servicos" | "assinaturas">>; step1Tab: "servicos" | "assinaturas"; pp: import("@/agenda/profile/profiles").AgendaPublicPagePreset; searchTerm: string; setSearchTerm: React.Dispatch<React.SetStateAction<string>>; categories: string[]; setCategoryFilter: React.Dispatch<React.SetStateAction<string>>; categoryFilter: string; services: import("@/services/publicAgenda").PublicAgendaService[]; selectedServiceCounts: Map<string, number>; setModalServiceId: React.Dispatch<React.SetStateAction<string>>; ServiceIcon: React.ForwardRefExoticComponent<Omit<import("lucide-react").LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>>; items: import("@/pages/public-booking/types").BookingItem[]; totalPrice: number; setStep: React.Dispatch<React.SetStateAction<number>>; mobilePrimaryButtonBase: "w-full min-h-[48px] px-6 py-3 rounded-2xl font-black text-base transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed box-border" }) {
@@ -120,7 +120,7 @@ export function StepServices({ step, confirmationTopRef, ui, setStep1Tab, step1T
                                 <div className="flex items-start justify-between gap-2 mb-1">
                                   <h3 className="text-base font-bold text-slate-900 leading-tight group-hover:text-rose-500 transition-colors pr-2">{s.name}</h3>
                                   <span className="text-base font-black text-rose-500 shrink-0">
-                                    R$ {s.price.toFixed(2)}
+                                    {s.quoteOnly ? 'Sob orçamento' : `R$ ${s.price.toFixed(2)}`}
                                   </span>
                                 </div>
                                 
@@ -132,7 +132,7 @@ export function StepServices({ step, confirmationTopRef, ui, setStep1Tab, step1T
 
                                 <div className="flex items-center gap-3 mt-4">
                                   <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-                                    <Clock size={14} className="text-rose-400" /> {s.durationMinutes} min
+                                    {s.quoteOnly ? <MessageCircle size={14} className="text-rose-400" /> : <Clock size={14} className="text-rose-400" />} {s.quoteOnly ? 'Pedir orçamento' : `${s.durationMinutes} min`}
                                   </span>
                                   {count > 0 && (
                                     <span className="text-xs font-black text-rose-500 uppercase tracking-wide">
