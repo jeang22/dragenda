@@ -7,6 +7,8 @@ import { getServiceSettings } from '../agenda-queue/agendaQueue.service';
 import { normalizeUi } from './publicAgenda.ui';
 import { parseYYYYMMDD, normalizeDurationMinutes } from './publicAgenda.format';
 import { makeDateInAppTimeZone, startOfDayInAppTimeZone, endOfDayInAppTimeZone } from '../../config/timezone';
+import { toPublicProfessional } from './publicAgenda.professionals';
+import { getCompanyPriceMode } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.quote';
 import { bookingDurationMinutes } from '../agenda-bookings/agendaBookings.service.helpers';
 
 export function registerCatalogRoutes(router: Router) {
@@ -29,7 +31,7 @@ router.get('/agenda/:companyId/professionals', async (req, res, next) => {
     res.json({
       success: true,
       companyId,
-      professionals: professionals.filter((p) => p.active !== false),
+      professionals: professionals.filter((p) => p.active !== false).map(toPublicProfessional),
       updatedAt,
     });
   } catch (error) {
@@ -118,6 +120,7 @@ router.get('/agenda/:companyId/services', async (req, res, next) => {
       success: true,
       companyId,
       services,
+      priceMode: await getCompanyPriceMode(companyId),
       updatedAt,
     });
   } catch (error) {
