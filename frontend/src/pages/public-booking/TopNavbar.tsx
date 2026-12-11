@@ -8,7 +8,10 @@ export function TopNavbar({ ui, brandName, aboutEnabled, pp, locationEnabled, se
         <div className="max-w-6xl mx-auto px-6 h-full flex items-center justify-between">
           <div className="flex items-center gap-3">
             {ui?.logoUrl ? (
-              <img src={ui.logoUrl} alt="Logo" className="h-10 lg:h-12 w-auto object-contain" />
+              <>
+                <img src={ui.logoUrl} alt="" className="h-10 lg:h-12 w-auto object-contain" />
+                <span className="font-black text-base lg:text-xl text-slate-900 tracking-tight truncate max-w-[45vw] lg:max-w-none">{brandName}</span>
+              </>
             ) : (
               <div className="flex items-center gap-2 text-rose-500">
                 <Sparkles size={26} strokeWidth={2.5} />

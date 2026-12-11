@@ -9,6 +9,16 @@ import '@studiotime/design-system/scoped.css';
 import './index.css';
 import './design-system/adoption.css';
 
+// Deploy novo: o SW novo assume (skipWaiting+clientsClaim) mas a aba segue com o JS antigo; recarrega uma vez.
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  });
+}
+
 // After a deploy, an open tab still points at old hashed chunks (now 404): reload once to get the new index.
 window.addEventListener('vite:preloadError', () => {
   const last = Number(sessionStorage.getItem('chunkReloadAt') || 0);
