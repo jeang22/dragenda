@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Instagram } from 'lucide-react';
 
 import { getAgendaKanban, KANBAN_STAGES, setAgendaKanbanStage, type KanbanCard, type KanbanStage } from '@/agenda/services/agendaWhatsAppInbox.service';
 import { PRODUCT } from '@/config/product';
@@ -102,7 +103,8 @@ export function KanbanPage() {
                     className="rounded-lg border border-slate-200 bg-white p-3 space-y-1.5 cursor-grab"
                   >
                     <Link to={`${PRODUCT.basePath}/conversas?c=${c.id}`} className="block text-sm font-semibold text-slate-900 truncate hover:underline">
-                      {c.customerName || c.phone}
+                      {c.channel === 'instagram' && <Instagram size={14} className="inline mr-1 -mt-0.5 text-pink-600" aria-label="Instagram" />}
+                      {c.customerName || c.displayName || c.phone}
                     </Link>
                     <p className="text-xs text-slate-500 line-clamp-2">{c.lastMessagePreview || 'Sem mensagens'}</p>
                     <div className="flex flex-wrap gap-1 text-[11px]">

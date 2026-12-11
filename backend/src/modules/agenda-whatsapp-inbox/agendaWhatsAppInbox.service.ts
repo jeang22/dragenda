@@ -1,9 +1,31 @@
 import { prisma } from '../../infra/prisma';
 import { stageFromEvents, type Stage } from './kanbanStage';
-import { channelOfKey, contactKeyOrDigits } from '../channels/contactKey';
+import { channelOfKey, contactKeyOrDigits, isInstagramKey } from '../channels/contactKey';
+import { instagramReplyWindow } from '../channels/sendToContact';
 
 // Telefone (só dígitos) ou chave `ig:<IGSID>` do Instagram.
 const digitsOnly = contactKeyOrDigits;
+
+type ChannelRow = { phone: string; channel?: string | null; metadata?: unknown; lastCustomerMessageAt?: Date | null };
+
+/** Canal, nome para exibir (@username no Instagram) e janela de resposta; não expõe o metadata. */
+function withChannelInfo<T extends ChannelRow>(row: T, now = new Date()) {
+  const { metadata, ...rest } = row;
+  const channel = row.channel === 'instagram' || isInstagramKey(row.phone) ? 'instagram' : 'whatsapp';
+  const username = (metadata as any)?.instagram?.username;
+  return {
+    ...rest,
+    channel,
+    displayName: channel === 'instagram' ? (username ? `@${username}` : 'Instagram') : row.phone,
+    replyWindow: channel === 'instagram' ? instagramReplyWindow(row.lastCustomerMessageAt ?? null, now) : ('open' as const),
+  };
+}
+
+/** Telefone usado para cruzar agendamentos/cadastro: o WhatsApp informado no Instagram, senão o próprio. */
+function matchPhone(row: { phone: string; metadata?: unknown }): string | null {
+  if (!isInstagramKey(row.phone)) return row.phone;
+  return String((row.metadata as any)?.whatsappPhone || '') || null;
+}
 
 function preview(text: string, max = 220) {
   const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
@@ -210,6 +232,8 @@ export async function listInboxConversations(params: {
     select: {
       id: true,
       phone: true,
+      channel: true,
+      metadata: true,
       status: true,
       assignedToUserId: true,
       lastMessageAt: true,
@@ -220,7 +244,7 @@ export async function listInboxConversations(params: {
     },
   });
 
-  return rows;
+  return rows.map((r) => withChannelInfo(r));
 }
 
 export async function getInboxConversation(params: { companyId: string; conversationId: string }) {
@@ -229,6 +253,8 @@ export async function getInboxConversation(params: { companyId: string; conversa
     select: {
       id: true,
       phone: true,
+      channel: true,
+      metadata: true,
       status: true,
       assignedToUserId: true,
       lastMessageAt: true,
@@ -243,7 +269,7 @@ export async function getInboxConversation(params: { companyId: string; conversa
     (err as any).statusCode = 404;
     throw err;
   }
-  return row;
+  return withChannelInfo(row);
 }
 
 export async function listInboxMessages(params: {
@@ -305,7 +331,7 @@ export async function listKanbanCards(companyId: string) {
     orderBy: [{ lastMessageAt: { sort: 'desc', nulls: 'last' } }],
     take: 200,
     select: {
-      id: true, phone: true, status: true, stage: true, stageChangedAt: true, lostReason: true,
+      id: true, phone: true, channel: true, metadata: true, status: true, stage: true, stageChangedAt: true, lostReason: true, lastCustomerMessageAt: true,
       lastMessageAt: true, lastMessagePreview: true,
       messages: { orderBy: { createdAt: 'desc' }, take: 1, select: { direction: true } },
     },
@@ -313,16 +339,18 @@ export async function listKanbanCards(companyId: string) {
   const now = new Date();
   return Promise.all(rows.map(async ({ messages, ...row }) => {
     const tail = row.phone.slice(-8);
+    // Instagram: agendamentos e cadastro pelo WhatsApp informado; sem ele, nenhum (a chave ig: não é telefone).
+    const personTail = matchPhone(row)?.slice(-8) ?? null;
     const [bookings, closed, customer, quote] = await Promise.all([
-      prisma.agendaTotemBooking.findMany({
-        where: { companyId, status: 'CONFIRMED', phone: { endsWith: tail } },
+      !personTail ? Promise.resolve([]) : prisma.agendaTotemBooking.findMany({
+        where: { companyId, status: 'CONFIRMED', phone: { endsWith: personTail } },
         select: { createdAt: true, startsAt: true },
       }),
-      prisma.agendaAttendance.findMany({
-        where: { companyId, status: 'closed', phone: { endsWith: tail }, endedAt: { gt: row.stageChangedAt } },
+      !personTail ? Promise.resolve([]) : prisma.agendaAttendance.findMany({
+        where: { companyId, status: 'closed', phone: { endsWith: personTail }, endedAt: { gt: row.stageChangedAt } },
         select: { endedAt: true },
       }),
-      prisma.customer.findFirst({ where: { companyId, phoneNorm: { endsWith: tail } }, select: { name: true } }),
+      !personTail ? Promise.resolve(null) : prisma.customer.findFirst({ where: { companyId, phoneNorm: { endsWith: personTail } }, select: { name: true } }),
       prisma.agendaQuote.findFirst({
         where: { companyId, phoneNorm: { endsWith: tail } },
         orderBy: { createdAt: 'desc' },
@@ -341,7 +369,7 @@ export async function listKanbanCards(companyId: string) {
       });
     }
     return {
-      ...row,
+      ...withChannelInfo(row, now),
       stage: move?.stage ?? row.stage,
       stageChangedAt: move?.at ?? row.stageChangedAt,
       customerName: customer?.name ?? null,

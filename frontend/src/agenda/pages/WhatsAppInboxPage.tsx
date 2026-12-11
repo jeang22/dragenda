@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { MessageCircle, RefreshCw, Send, XCircle, ArrowLeftRight, Loader2, MessageSquare, Search, CheckCircle2, Clock, ChevronDown } from 'lucide-react';
+import { MessageCircle, RefreshCw, Send, XCircle, ArrowLeftRight, Loader2, MessageSquare, Search, CheckCircle2, Clock, ChevronDown, Instagram } from 'lucide-react';
 
 import {
   closeAgendaWhatsAppInboxConversation,
@@ -38,7 +38,9 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
 
   const visible = useMemo(() => {
     const digits = searchTerm.replace(/\D/g, '');
-    return digits ? conversations.filter((c) => c.phone.includes(digits)) : conversations;
+    const term = searchTerm.trim().toLowerCase().replace(/^@/, '');
+    if (!term) return conversations;
+    return conversations.filter((c) => (digits && c.phone.includes(digits)) || String(c.displayName || '').toLowerCase().includes(term));
   }, [conversations, searchTerm]);
 
   async function refreshList(opts?: { keepSelection?: boolean }) {
@@ -208,7 +210,10 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
                   {active && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-10 bg-indigo-600 rounded-r-full shadow-[0_0_8px_rgba(79,70,229,0.4)]" />}
                   
                   <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="font-black text-slate-900 tracking-tight text-base tabular-nums">{c.phone}</span>
+                    <span className="flex items-center gap-1.5 min-w-0 font-black text-slate-900 tracking-tight text-base tabular-nums">
+                      {c.channel === 'instagram' && <Instagram size={16} className="shrink-0 text-pink-600" aria-label="Instagram" />}
+                      <span className="truncate">{c.displayName || c.phone}</span>
+                    </span>
                     {statusBadge(c.status)}
                   </div>
                   
@@ -238,13 +243,13 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
           <header className="px-8 py-6 border-b border-slate-100 flex items-center justify-between gap-6 bg-white shrink-0">
             <div className="min-w-0">
               <h2 className="text-xl font-black text-slate-900 tracking-tighter truncate leading-none mb-1">
-                {selected?.phone || 'Central de Mensagens'}
+                {selected ? selected.displayName || selected.phone : 'Central de Mensagens'}
               </h2>
               <div className="flex items-center gap-2">
                 {selected ? (
                   <span className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ativo via WhatsApp</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ativo via {selected.channel === 'instagram' ? 'Instagram' : 'WhatsApp'}</span>
                   </span>
                 ) : (
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-300">Selecione uma conversa para iniciar</span>
@@ -316,6 +321,13 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
 
           {selected && (
             <div className="p-6 md:p-8 bg-white border-t border-slate-100 shadow-[0_-10px_40px_rgba(0,0,0,0.02)]">
+              {(selected.replyWindow === 'human_only' || selected.replyWindow === 'closed') && (
+                <p role="status" className="mb-3 rounded-xl bg-amber-50 px-4 py-2 text-xs font-medium text-amber-800">
+                  {selected.replyWindow === 'closed'
+                    ? 'Fora da janela do Instagram: o cliente precisa mandar mensagem primeiro.'
+                    : 'Passou de 24h: no Instagram só dá para responder como atendente humano até 7 dias depois da última mensagem.'}
+                </p>
+              )}
               <div className="flex items-end gap-3 w-full">
                 <textarea
                   value={draft}
@@ -332,7 +344,7 @@ export function WhatsAppInboxPage({ embedded = false }: { embedded?: boolean }) 
                 />
                 <button
                   onClick={() => void send()}
-                  disabled={sending || !thread?.conversation?.id || !draft.trim()}
+                  disabled={sending || !thread?.conversation?.id || !draft.trim() || selected.replyWindow === 'closed'}
                   className="h-14 w-14 shrink-0 rounded-[22px] bg-slate-900 text-white flex items-center justify-center shadow-xl shadow-slate-900/20 active:scale-90 transition-all hover:bg-indigo-600 hover:shadow-indigo-600/20 disabled:opacity-30"
                 >
                   {sending ? <Loader2 size={24} className="animate-spin" /> : <Send size={24} strokeWidth={2.5} />}

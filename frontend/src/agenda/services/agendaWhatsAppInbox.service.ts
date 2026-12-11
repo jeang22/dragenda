@@ -2,9 +2,17 @@ import { apiCall } from '@/utils/api';
 
 export type InboxConversationStatus = 'open' | 'handoff' | 'in_progress' | 'closed';
 
+export type ContactChannel = 'whatsapp' | 'instagram';
+/** Instagram: `human_only` = só resposta humana (24h–7d); `closed` = cliente precisa mandar mensagem. */
+export type ReplyWindow = 'open' | 'human_only' | 'closed';
+
 export type InboxConversation = {
   id: string;
   phone: string;
+  channel: ContactChannel;
+  /** @username no Instagram; telefone no WhatsApp. */
+  displayName: string;
+  replyWindow: ReplyWindow;
   status: InboxConversationStatus;
   assignedToUserId?: string | null;
   lastMessageAt?: string | null;
@@ -78,6 +86,8 @@ export const PRICE_MODE_CHANGE_EVENT = 'agenda-price-mode-change';
 export type KanbanCard = {
   id: string;
   phone: string;
+  channel: ContactChannel;
+  displayName: string;
   customerName: string | null;
   status: InboxConversationStatus;
   stage: KanbanStage;
