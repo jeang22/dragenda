@@ -9,6 +9,14 @@ import '@studiotime/design-system/scoped.css';
 import './index.css';
 import './design-system/adoption.css';
 
+// After a deploy, an open tab still points at old hashed chunks (now 404): reload once to get the new index.
+window.addEventListener('vite:preloadError', () => {
+  const last = Number(sessionStorage.getItem('chunkReloadAt') || 0);
+  if (Date.now() - last < 10_000) return;
+  sessionStorage.setItem('chunkReloadAt', String(Date.now()));
+  window.location.reload();
+});
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <AuthProvider>
