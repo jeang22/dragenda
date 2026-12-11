@@ -13,6 +13,8 @@ export const gotReference = () => 'Recebi a referência 👍 Pode mandar mais ou
 export const askFirstTattoo = () => 'É a sua primeira tatuagem? (sim/não)';
 export const sentToArtist = () =>
   'Perfeito! Passei seu pedido para o tatuador 🙌 Ele vai avaliar e eu te retorno aqui com o orçamento em breve.';
+export const siteQuoteReceived = (name: string) =>
+  `Oi, ${name.split(' ')[0]}! Recebemos seu pedido de orçamento pelo site 🙌 O tatuador vai avaliar e te mandamos o valor por aqui.`;
 export const stillWithArtist = () =>
   'Seu pedido já está com o tatuador 🙂 Anotei sua mensagem e, assim que ele orçar, eu te aviso por aqui.';
 
@@ -27,11 +29,11 @@ export function formatDuration(minutes: number): string {
   return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
 }
 
-export function ownerSummary(q: AgendaQuote, link: string): string {
+export function ownerSummary(q: AgendaQuote, link: string, origin = 'no WhatsApp'): string {
   const refs = quoteReferences(q).length;
   const notes = quoteNotes(q).map((n) => `• ${n.text}`).join('\n');
   return [
-    '🎨 Novo pedido de orçamento no WhatsApp',
+    `🎨 Novo pedido de orçamento ${origin}`,
     q.customerName ? `Cliente: ${q.customerName}` : `Cliente: ${q.phoneNorm}`,
     q.description ? `Ideia: ${q.description}` : null,
     q.sizeCm ? `Tamanho: ${q.sizeCm} cm` : null,

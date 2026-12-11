@@ -45,4 +45,9 @@ describe('storeQuoteReference', () => {
     expect(await storeQuoteReference({ ...img, upload })).toBe('no_storage');
     expect(db.appended[0].note).toContain('ver no WhatsApp');
   });
+  it('sem armazenamento usa a nota de quem chamou', async () => {
+    const upload = vi.fn(async () => { throw new Error('sem r2'); });
+    expect(await storeQuoteReference({ ...img, upload, fallbackNote: 'Foto pelo site' })).toBe('no_storage');
+    expect(db.appended[0]).toEqual({ note: 'Foto pelo site' });
+  });
 });

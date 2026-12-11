@@ -22,6 +22,7 @@ export async function storeQuoteReference(params: {
   buffer: Buffer;
   mime: string;
   upload?: Upload;
+  fallbackNote?: string;
 }): Promise<StoreResult> {
   const mime = String(params.mime || '').toLowerCase();
   if (!mime.startsWith('image/') || !params.buffer?.length || params.buffer.length > MAX_BYTES) return 'not_image';
@@ -42,7 +43,7 @@ export async function storeQuoteReference(params: {
     return 'stored';
   } catch {
     // Sem R2 configurado (ou falha no upload): o dono vê a imagem direto no WhatsApp.
-    await appendQuoteNote(params.companyId, quote.id, 'Cliente enviou uma imagem de referência (ver no WhatsApp).');
+    await appendQuoteNote(params.companyId, quote.id, params.fallbackNote ?? 'Cliente enviou uma imagem de referência (ver no WhatsApp).');
     return 'no_storage';
   }
 }

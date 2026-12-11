@@ -152,7 +152,7 @@ async function startQuote(ctx: Ctx, firstText?: string): Promise<AgendaWhatsAppA
   return reply(ctx, ASK[nextQuoteStep(q)]());
 }
 
-function panelLink(conversationId: string | null) {
+export function panelLink(conversationId: string | null) {
   const base = String(env.vitePublicUrl || '').replace(/\/+$/, '');
   return `${base}/painel/conversas${conversationId ? `?c=${conversationId}` : ''}`;
 }
