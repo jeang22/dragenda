@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getPublicAgendaUi } from '@/services/publicAgenda';
+import { HeroSkeleton } from '@/pages/public-booking/SiteSkeletons';
 
 const BookingPage = lazy(() => import('@/pages/PublicBookingPage'));
 const QueuePage = lazy(() => import('@/pages/PublicQueuePage'));
@@ -18,9 +19,9 @@ export default function PublicSitePage() {
     return () => { alive = false; };
   }, [companyId]);
 
-  if (!mode) return <div className="min-h-screen bg-slate-50" aria-busy="true" />;
+  if (!mode) return <HeroSkeleton />;
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" aria-busy="true" />}>
+    <Suspense fallback={<HeroSkeleton />}>
       {mode === 'walkin' ? <QueuePage /> : <BookingPage />}
     </Suspense>
   );

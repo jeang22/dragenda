@@ -152,7 +152,7 @@ export async function getPublicAgendaServices(companyId: string) {
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/services`,
     // Services only change when company edits them.
     // Revalidate at most once/day (ETag will update immediately when DB changes).
-    freshTtlMs: TTL_1_DAY,
+    freshTtlMs: 0,
   });
 }
 
@@ -164,7 +164,7 @@ export async function getPublicAgendaProfessionals(companyId: string) {
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/professionals`,
     // Professionals only change when company manages staff.
     // Revalidate at most once/day (ETag will update immediately when DB changes).
-    freshTtlMs: TTL_1_DAY,
+    freshTtlMs: 0,
   });
 }
 
@@ -176,6 +176,6 @@ export async function getPublicAgendaHours(companyId: string) {
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/hours`,
     // Company working hours configuration is usually stable.
     // Revalidate at most once/day (ETag will update immediately when DB changes).
-    freshTtlMs: TTL_1_DAY,
+    freshTtlMs: 0,
   });
 }

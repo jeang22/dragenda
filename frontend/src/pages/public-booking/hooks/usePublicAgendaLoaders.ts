@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { getPublicAgendaBusy, PublicAgendaBusyInterval, getPublicAgendaHours, getPublicAgendaUi, getPublicAgendaServices, getPublicAgendaProfessionals, getPublicAgendaCustomerProfiles } from '@/services/publicAgenda';
 import { setActiveProfile } from '@/agenda/profile/terms';
 
-export function usePublicAgendaLoaders({ resolvedCompanyId, items, selections, busyKey, busyCache, setBusyCache, setLoading, setError, setUi, setServices, setProfessionals, setCompanyWorkingHours, setModalAddQty, modalServiceId, step, customerSession, setProfilesError, setProfilesLoading, setProfiles }: { resolvedCompanyId: string; items: import("@/pages/public-booking/types").BookingItem[]; selections: import("@/pages/public-booking/types").SelectionState; busyKey: (date: string, proId: string) => string; busyCache: Record<string, import("@/services/publicAgenda").PublicAgendaBusyInterval[]>; setBusyCache: React.Dispatch<React.SetStateAction<Record<string, import("@/services/publicAgenda").PublicAgendaBusyInterval[]>>>; setLoading: React.Dispatch<React.SetStateAction<boolean>>; setError: React.Dispatch<React.SetStateAction<string>>; setUi: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaUiConfig>>; setServices: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaService[]>>; setProfessionals: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaProfessional[]>>; setCompanyWorkingHours: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaWorkingHoursDay[]>>; setModalAddQty: React.Dispatch<React.SetStateAction<number>>; modalServiceId: string; step: number; customerSession: import("@/pages/public-booking/types").CustomerSession; setProfilesError: React.Dispatch<React.SetStateAction<string>>; setProfilesLoading: React.Dispatch<React.SetStateAction<boolean>>; setProfiles: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaCustomerProfile[]>> }) {
+export function usePublicAgendaLoaders({ setReady, resolvedCompanyId, items, selections, busyKey, busyCache, setBusyCache, setLoading, setError, setUi, setServices, setProfessionals, setCompanyWorkingHours, setModalAddQty, modalServiceId, step, customerSession, setProfilesError, setProfilesLoading, setProfiles }: { setReady: React.Dispatch<React.SetStateAction<import("@/pages/public-booking/types").SectionsReady>>; resolvedCompanyId: string; items: import("@/pages/public-booking/types").BookingItem[]; selections: import("@/pages/public-booking/types").SelectionState; busyKey: (date: string, proId: string) => string; busyCache: Record<string, import("@/services/publicAgenda").PublicAgendaBusyInterval[]>; setBusyCache: React.Dispatch<React.SetStateAction<Record<string, import("@/services/publicAgenda").PublicAgendaBusyInterval[]>>>; setLoading: React.Dispatch<React.SetStateAction<boolean>>; setError: React.Dispatch<React.SetStateAction<string>>; setUi: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaUiConfig>>; setServices: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaService[]>>; setProfessionals: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaProfessional[]>>; setCompanyWorkingHours: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaWorkingHoursDay[]>>; setModalAddQty: React.Dispatch<React.SetStateAction<number>>; modalServiceId: string; step: number; customerSession: import("@/pages/public-booking/types").CustomerSession; setProfilesError: React.Dispatch<React.SetStateAction<string>>; setProfilesLoading: React.Dispatch<React.SetStateAction<boolean>>; setProfiles: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaCustomerProfile[]>> }) {
 
 
   useEffect(() => {
@@ -43,38 +43,40 @@ export function usePublicAgendaLoaders({ resolvedCompanyId, items, selections, b
   // --- Business Logic ---
 
   useEffect(() => {
+    if (!resolvedCompanyId) return;
     let alive = true;
-    (async () => {
-      if (!resolvedCompanyId) return;
-      setLoading(true);
-      setError(null);
-      try {
-        const hoursPromise = getPublicAgendaHours(resolvedCompanyId).catch(() => ({ workingHours: [] } as any));
-        const [uiResp, servicesResp, professionalsResp, hoursResp] = await Promise.all([
-          getPublicAgendaUi(resolvedCompanyId),
-          getPublicAgendaServices(resolvedCompanyId),
-          getPublicAgendaProfessionals(resolvedCompanyId),
-          hoursPromise,
-        ]);
+    setLoading(true);
+    setError(null);
+    setReady({ ui: false, services: false, professionals: false });
+    const fail = (err: any) => { if (alive) setError(String(err?.message || 'Falha ao carregar agenda')); };
 
-        if (!alive) return;
-        setUi(uiResp?.ui || {});
-        setActiveProfile((uiResp as any)?.profile);
-        const priceMode = servicesResp?.priceMode || 'fixo';
-        const filteredServices = (servicesResp?.services || [])
-          .filter((s) => (s?.active ?? true) !== false)
-          .map((s) => ({ ...s, quoteOnly: priceMode === 'orcamento' || (priceMode === 'misto' && s.quoteOnly === true) }));
-        setServices(filteredServices);
-        const filteredProfessionals = (professionalsResp?.professionals || []).filter((p) => (p?.active ?? true) !== false);
-        setProfessionals(filteredProfessionals);
-        setCompanyWorkingHours(Array.isArray(hoursResp?.workingHours) ? hoursResp.workingHours : []);
-      } catch (err: any) {
-        if (!alive) return;
-        setError(String(err?.message || 'Falha ao carregar agenda'));
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
+    // Cada seção carrega sozinha: a primeira que chegar já aparece.
+    const ui = getPublicAgendaUi(resolvedCompanyId).then((uiResp) => {
+      if (!alive) return;
+      setUi(uiResp?.ui || {});
+      setActiveProfile((uiResp as any)?.profile);
+      setReady((r) => ({ ...r, ui: true }));
+    }).catch(fail);
+
+    const services = getPublicAgendaServices(resolvedCompanyId).then((servicesResp) => {
+      if (!alive) return;
+      const priceMode = servicesResp?.priceMode || 'fixo';
+      setServices((servicesResp?.services || [])
+        .filter((s) => (s?.active ?? true) !== false)
+        .map((s) => ({ ...s, quoteOnly: priceMode === 'orcamento' || (priceMode === 'misto' && s.quoteOnly === true) })));
+      setReady((r) => ({ ...r, services: true }));
+    }).catch(fail);
+
+    const professionals = getPublicAgendaProfessionals(resolvedCompanyId).then((professionalsResp) => {
+      if (!alive) return;
+      setProfessionals((professionalsResp?.professionals || []).filter((p) => (p?.active ?? true) !== false));
+    }).catch(() => undefined).finally(() => { if (alive) setReady((r) => ({ ...r, professionals: true })); });
+
+    const hours = getPublicAgendaHours(resolvedCompanyId).then((hoursResp) => {
+      if (alive) setCompanyWorkingHours(Array.isArray(hoursResp?.workingHours) ? hoursResp.workingHours : []);
+    }).catch(() => undefined);
+
+    void Promise.allSettled([ui, services, professionals, hours]).then(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [resolvedCompanyId]);
 
