@@ -1,6 +1,6 @@
 import type { AgendaQuote, Prisma } from '@prisma/client';
 import { prisma } from '../../infra/prisma';
-import { normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
+import { buildPhoneCandidates, normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
 import { isInstagramKey } from '../channels/contactKey';
 import { OPEN_STATUSES, stageForQuoteStatus } from './agendaQuotes.status';
 
@@ -56,10 +56,16 @@ export async function reconcileQuote(quote: AgendaQuote): Promise<AgendaQuote> {
   return patch ? updateQuote(quote.companyId, quote.id, patch) : quote;
 }
 
+/** Formas do telefone a procurar: com/sem 55 e com/sem o 9 (o WhatsApp de muitos celulares chega sem o 9). */
+export function quotePhoneKeys(phone: string): string[] {
+  const keys = buildPhoneCandidates(phone);
+  return keys.length ? keys : [normalizePhone(phone)];
+}
+
 /** Orçamento em andamento do telefone (já reconciliado com o agendamento real). */
 export async function getOpenQuote(companyId: string, phone: string): Promise<AgendaQuote | null> {
   const found = await prisma.agendaQuote.findFirst({
-    where: { companyId, phoneNorm: normalizePhone(phone), status: { in: [...OPEN_STATUSES, 'agendado'] } },
+    where: { companyId, phoneNorm: { in: quotePhoneKeys(phone) }, status: { in: [...OPEN_STATUSES, 'agendado'] } },
     orderBy: { createdAt: 'desc' },
   });
   if (!found) return null;
@@ -69,7 +75,7 @@ export async function getOpenQuote(companyId: string, phone: string): Promise<Ag
 
 export async function getLatestQuoteForPhone(companyId: string, phone: string): Promise<AgendaQuote | null> {
   const found = await prisma.agendaQuote.findFirst({
-    where: { companyId, phoneNorm: normalizePhone(phone) },
+    where: { companyId, phoneNorm: { in: quotePhoneKeys(phone) } },
     orderBy: { createdAt: 'desc' },
   });
   return found ? reconcileQuote(found) : null;
