@@ -22,6 +22,7 @@ import financeAgentsRoutes from '../modules/agenda-finance/financeAgents.routes'
 import agendaWhatsAppTemplatesRoutes from '../modules/agenda-whatsapp-templates/agendaWhatsAppTemplates.routes';
 import agendaLoyaltyRoutes from '../modules/agenda-loyalty/loyalty.routes';
 import agendaWeakDayRoutes from '../modules/agenda-weak-day/weakDay.routes';
+import agendaAttentionRoutes from '../modules/agenda-dashboard/attention.routes';
 import agendaWhatsAppModeRoutes from '../modules/agenda-whatsapp-mode/agendaWhatsAppMode.routes';
 import agendaWhatsAppInboxRoutes from '../modules/agenda-whatsapp-inbox/agendaWhatsAppInbox.routes';
 import agendaQuotesRoutes from '../modules/agenda-quotes/agendaQuotes.routes';
@@ -67,6 +68,7 @@ router.use('/agenda', agendaReviewsRoutes);
 router.use('/agenda', agendaWhatsAppTemplatesRoutes);
 router.use('/agenda', agendaLoyaltyRoutes);
 router.use('/agenda', agendaWeakDayRoutes);
+router.use('/agenda', agendaAttentionRoutes);
 router.use('/agenda', agendaWhatsAppModeRoutes);
 router.use('/agenda', agendaWhatsAppInboxRoutes);
 router.use('/agenda', agendaQuotesRoutes);
