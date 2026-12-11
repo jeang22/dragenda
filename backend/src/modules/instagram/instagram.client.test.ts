@@ -62,6 +62,15 @@ describe('sendInstagramText', () => {
     expect(JSON.parse(String(calls[0].init?.body))).toEqual({ recipient: { id: 'U1' }, message: { text: 'olá' } });
   });
 
+  it('reports each chunk id as soon as it is sent, even if a later chunk fails', async () => {
+    const { impl } = fakeFetch([{ body: { message_id: 'm1' } }, { status: 500, body: { error: { message: 'boom' } } }]);
+    const seen: string[] = [];
+    await expect(
+      sendInstagramText({ igUserId: 'IG1', token: 'T', igsid: 'U1', text: 'a'.repeat(1500), onSent: async (id) => { seen.push(id); } }, impl)
+    ).rejects.toThrow();
+    expect(seen).toEqual(['m1']);
+  });
+
   it('adds HUMAN_AGENT tag only for human-agent sends', async () => {
     const { impl, calls } = fakeFetch([{ body: { message_id: 'm1' } }]);
     await sendInstagramText({ igUserId: 'IG1', token: 'T', igsid: 'U1', text: 'oi', humanAgent: true }, impl);

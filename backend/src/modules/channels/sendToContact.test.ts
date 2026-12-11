@@ -15,6 +15,8 @@ vi.mock('../instagram/instagram.account', () => ({ getInstagramAccount: async ()
 vi.mock('../instagram/instagram.client', () => ({
   sendInstagramText: async (p: any) => {
     h.igSent.push({ igsid: p.igsid, text: p.text, humanAgent: p.humanAgent });
+    await p.onSent?.('mid-1');
+    if (p.text === 'falha no 2º pedaço') throw new Error('boom');
     return ['mid-1'];
   },
 }));
@@ -59,6 +61,12 @@ describe('sendToContact', () => {
     expect(h.igSent).toEqual([{ igsid: 'U1', text: 'oi', humanAgent: false }]);
     expect(h.waSent).toHaveLength(0);
     expect(h.dedupe).toEqual([expect.objectContaining({ messageId: 'mid-1', direction: 'out', provider: 'instagram' })]);
+  });
+
+  it('records sent chunk ids even when a later chunk fails', async () => {
+    h.lastCustomerMessageAt = hoursAgo(1);
+    await expect(sendToContact('c1', 'ig:U1', 'falha no 2º pedaço', { now: NOW })).rejects.toThrow('boom');
+    expect(h.dedupe.map((d) => d.messageId)).toEqual(['mid-1']);
   });
 
   it('uses HUMAN_AGENT for human sends between 24h and 7 days', async () => {

@@ -79,6 +79,7 @@ describe('parseInstagramEvents', () => {
     expect(parseInstagramEvents(payload({ mid: 'm1', is_deleted: true }))).toEqual([]);
     expect(parseInstagramEvents(payload({ mid: 'm1', is_unsupported: true }))).toEqual([]);
     expect(parseInstagramEvents({ object: 'page', entry: [] })).toEqual([]);
+    expect(parseInstagramEvents(payload({ mid: 'm1', attachments: [{ type: 'story_mention', payload: { url: 'u' } }] }))).toEqual([]);
     expect(parseInstagramEvents(null)).toEqual([]);
   });
 });
@@ -113,9 +114,15 @@ describe('handleInstagramEvent', () => {
     h.dedupe.add('c1:out:instagram:m-ours');
     await handleInstagramEvent({ ...base, mid: 'm-ours', isEcho: true });
     expect(h.inbox).toHaveLength(0);
-    await handleInstagramEvent({ ...base, mid: 'm-app', isEcho: true, text: 'respondi pelo app' });
+    await handleInstagramEvent({ ...base, mid: 'm-app', isEcho: true, text: 'respondi pelo app' }, fetch, async () => undefined);
     expect(h.inbox).toEqual([expect.objectContaining({ phone: 'ig:U1', direction: 'out', source: 'human', text: 'respondi pelo app' })]);
     expect(h.dispatched).toHaveLength(0);
+  });
+
+  it('waits before logging an echo so our own in-flight send can record its id', async () => {
+    const sleep = async () => { h.dedupe.add('c1:out:instagram:m-late'); };
+    await handleInstagramEvent({ ...base, mid: 'm-late', isEcho: true, text: 'resposta longa do bot' }, fetch, sleep);
+    expect(h.inbox).toHaveLength(0);
   });
 
   it('downloads images and passes them to the dispatcher', async () => {

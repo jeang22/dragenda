@@ -6,11 +6,13 @@ const h = vi.hoisted(() => ({
   notified: [] as string[],
   expiring: [] as any[],
   refreshFails: false,
+  owner: null as string | null,
 }));
 
 vi.mock('./instagram.account', () => ({
   saveInstagramAccount: async (companyId: string, acc: any) => { h.saved.push({ companyId, acc }); },
   listAccountsExpiringBefore: async () => h.expiring,
+  findCompanyIdByIgUserId: async () => h.owner,
 }));
 vi.mock('./instagram.client', () => ({
   exchangeCodeForToken: async (code: string) => ({ token: `long-${code}`, igUserId: '999', expiresAt: new Date('2027-02-01T00:00:00.000Z') }),
@@ -37,10 +39,11 @@ describe('instagram connect', () => {
     h.notified.length = 0;
     h.expiring = [];
     h.refreshFails = false;
+    h.owner = null;
   });
 
   it('builds the authorize URL with both scopes and a signed state', () => {
-    const url = new URL(buildInstagramAuthUrl('c1', '/agenda/configuracoes')!);
+    const url = new URL(buildInstagramAuthUrl('c1', '/agenda/configuracoes', 'NONCE')!);
     expect(url.origin + url.pathname).toBe('https://www.instagram.com/oauth/authorize');
     expect(url.searchParams.get('client_id')).toBe('APP1');
     expect(url.searchParams.get('redirect_uri')).toBe('https://studio.test/api/instagram/callback');
@@ -51,7 +54,7 @@ describe('instagram connect', () => {
 
   it('returns null when the app is not configured', () => {
     delete process.env.INSTAGRAM_APP_ID;
-    expect(buildInstagramAuthUrl('c1')).toBeNull();
+    expect(buildInstagramAuthUrl('c1', undefined, 'NONCE')).toBeNull();
   });
 
   it('falls back to MP_URL for the redirect URI', () => {
@@ -61,14 +64,35 @@ describe('instagram connect', () => {
   });
 
   it('rejects a tampered state', async () => {
-    const state = signOAuthState({ companyId: 'c1' });
-    await expect(completeInstagramConnect('CODE', `${state}x`)).rejects.toThrow();
+    const state = signOAuthState({ companyId: 'c1', nonce: 'N1' });
+    await expect(completeInstagramConnect('CODE', `${state}x`, 'N1')).rejects.toThrow();
     expect(h.saved).toHaveLength(0);
   });
 
+  it('rejects a state opened in another browser session (nonce cookie mismatch or missing)', async () => {
+    const state = signOAuthState({ companyId: 'c1', nonce: 'N1' });
+    await expect(completeInstagramConnect('CODE', state, 'OTHER')).rejects.toThrow();
+    await expect(completeInstagramConnect('CODE', state, undefined)).rejects.toThrow();
+    expect(h.saved).toHaveLength(0);
+  });
+
+  it('refuses an Instagram account already connected to another company', async () => {
+    h.owner = 'c2';
+    const state = signOAuthState({ companyId: 'c1', nonce: 'N1' });
+    await expect(completeInstagramConnect('CODE', state, 'N1')).rejects.toThrow(/outra empresa/);
+    expect(h.saved).toHaveLength(0);
+  });
+
+  it('drops protocol-relative returnTo (open redirect)', async () => {
+    const url = new URL(buildInstagramAuthUrl('c1', '//evil.com', 'N1')!);
+    const state = url.searchParams.get('state')!;
+    const r = await completeInstagramConnect('CODE', state, 'N1');
+    expect(r).toEqual({ companyId: 'c1' });
+  });
+
   it('exchanges the code, saves the account and subscribes to messages', async () => {
-    const state = signOAuthState({ companyId: 'c1', returnTo: '/agenda/configuracoes' });
-    const r = await completeInstagramConnect('CODE', state);
+    const state = signOAuthState({ companyId: 'c1', returnTo: '/agenda/configuracoes', nonce: 'N1' });
+    const r = await completeInstagramConnect('CODE', state, 'N1');
     expect(r).toEqual({ companyId: 'c1', returnTo: '/agenda/configuracoes' });
     expect(h.saved).toEqual([
       { companyId: 'c1', acc: { igUserId: '17841', username: 'studio_ink', token: 'long-CODE', expiresAt: '2027-02-01T00:00:00.000Z' } },

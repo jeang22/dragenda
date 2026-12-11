@@ -1,6 +1,6 @@
 import { isInstagramKey } from '../channels/contactKey';
 import { mergeInboxConversationMetadataByPhone } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
-import { buildConfirmationPrompt } from './agendaWhatsAppAgent.messages';
+import { buildConfirmationPrompt, buildMultiServiceConfirmationPrompt } from './agendaWhatsAppAgent.messages';
 import { saveState } from './agendaWhatsAppAgent.state';
 import type { AgendaWhatsAppAgentResult, AgendaWhatsAppConversationState } from './agendaWhatsAppAgent.types';
 
@@ -48,5 +48,7 @@ export async function handleCustomerPhoneAnswer(ctx: Ctx & { text: string }): Pr
   ctx.state.data.customerPhone = number;
   ctx.state.data.awaitingField = null;
   await mergeInboxConversationMetadataByPhone({ companyId: ctx.companyId, phone: ctx.phone, patch: { whatsappPhone: number } });
-  return reply(ctx, buildConfirmationPrompt(ctx.state));
+  const ms = ctx.state.data.multiService;
+  const multi = !!(ms?.items?.length && ms.picks?.length === ms.items.length);
+  return reply(ctx, multi ? buildMultiServiceConfirmationPrompt(ctx.state) : buildConfirmationPrompt(ctx.state));
 }

@@ -1,7 +1,15 @@
 import { Router } from 'express';
 import { appLogger } from '../../infra/logger';
 import { handleInstagramEvent, parseInstagramEvents, verifyInstagramSignature } from './instagram.webhook';
-import { completeInstagramConnect } from './instagram.connect';
+import { completeInstagramConnect, OAUTH_NONCE_COOKIE } from './instagram.connect';
+
+function readCookie(header: string | undefined, name: string): string | undefined {
+  for (const part of String(header || '').split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === name) return decodeURIComponent(v.join('='));
+  }
+  return undefined;
+}
 
 /** Rotas públicas do Instagram (webhook da Meta e callback do OAuth). */
 const router = Router();
@@ -40,13 +48,14 @@ router.get('/callback', async (req, res) => {
   let result = 'erro';
   if (code && state) {
     try {
-      const r = await completeInstagramConnect(code, state);
+      const r = await completeInstagramConnect(code, state, readCookie(req.header('cookie'), OAUTH_NONCE_COOKIE));
       if (r.returnTo) target = r.returnTo;
       result = 'ok';
     } catch (err) {
       appLogger.warn('[instagram] falha ao conectar conta', { err: err instanceof Error ? err.message : String(err) });
     }
   }
+  res.clearCookie(OAUTH_NONCE_COOKIE, { path: '/api/instagram' });
   const sep = target.includes('?') ? '&' : '?';
   res.redirect(`${target}${sep}instagram=${result}`);
 });

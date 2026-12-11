@@ -3,7 +3,8 @@ import { prisma } from '../../infra/prisma';
 import { appLogger } from '../../infra/logger';
 import { env } from '../../config/env';
 import { formatDateTimePtBr } from '../../config/timezone';
-import { sendToContact } from '../channels/sendToContact';
+import { ChannelWindowError, InstagramNotConnectedError, sendToContact } from '../channels/sendToContact';
+import { isInstagramKey } from '../channels/contactKey';
 import { appendInboxMessage } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
 import { clearAgendaWhatsAppConversationState } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.state';
 import { getAgendaWhatsAppTemplates } from '../agenda-whatsapp-templates/agendaWhatsAppTemplates.service';
@@ -41,9 +42,26 @@ function when(startsAt: Date) {
   return `${d} às ${h}`;
 }
 
-async function sendToCustomer(companyId: string, phone: string, text: string) {
-  await sendToContact(companyId, phone, text);
+/** Envia pela conversa; Instagram fora da janela (ou desconectado) cai no WhatsApp do agendamento. */
+async function sendToCustomer(companyId: string, phone: string, text: string, fallbackPhone?: string | null) {
+  try {
+    await sendToContact(companyId, phone, text);
+  } catch (err) {
+    const channelBlocked = err instanceof ChannelWindowError || err instanceof InstagramNotConnectedError;
+    if (!channelBlocked || !fallbackPhone || fallbackPhone === phone) throw err;
+    await sendToContact(companyId, fallbackPhone, text);
+  }
   await appendInboxMessage({ companyId, phone, direction: 'out', source: 'bot', text, lastCustomer: false });
+}
+
+/** Telefone para novo agendamento do orçamento: cliente do Instagram usa o WhatsApp da 1ª sessão. */
+async function quoteBookingPhone(companyId: string, quote: Parameters<typeof quoteCustomerPhone>[0] & { bookingIds?: unknown }): Promise<string | null> {
+  const key = await quoteCustomerPhone(quote);
+  if (!isInstagramKey(key)) return key;
+  const firstId = quoteBookingIds(quote as any)[0];
+  if (!firstId) return null;
+  const b = await prisma.agendaTotemBooking.findFirst({ where: { id: firstId, companyId }, select: { phone: true } });
+  return b?.phone || null;
 }
 
 async function confirmationText(companyId: string, b: { startsAt: Date; customerName: string | null; metadata: unknown }) {
@@ -184,7 +202,7 @@ export async function confirmQuoteDeposit(p: { companyId: string; bookingId: str
   const quote = asObject(b.metadata).quoteId ? await getQuoteById(p.companyId, String(asObject(b.metadata).quoteId)) : null;
   if (quote) await updateQuote(p.companyId, quote.id, { status: 'agendado', depositStatus: 'pago', depositPaidAt: new Date() });
   const phone = quote ? await quoteCustomerPhone(quote) : b.phone;
-  await sendToCustomer(p.companyId, phone, await confirmationText(p.companyId, b)).catch((err) =>
+  await sendToCustomer(p.companyId, phone, await confirmationText(p.companyId, b), b.phone).catch((err) =>
     appLogger.warn('[quotes] deposit confirmation not sent', { bookingId: b.id, origin: p.origin, err: String(err?.message || err) }),
   );
   return { changed: true };
@@ -203,7 +221,7 @@ export async function afterQuoteBookingReleased(companyId: string, bookingId: st
   await updateQuote(companyId, quote.id, { status: 'aceito', depositStatus: 'liberado' });
   const phone = await quoteCustomerPhone(quote);
   await clearAgendaWhatsAppConversationState(companyId, phone);
-  await sendToCustomer(companyId, phone, M.depositReleased()).catch(() => undefined);
+  await sendToCustomer(companyId, phone, M.depositReleased(), b.phone).catch(() => undefined);
 }
 
 /** Dono libera a vaga segura sem sinal. */
@@ -246,9 +264,11 @@ export async function createNextSession(companyId: string, quoteId: string, star
   const ids = quoteBookingIds(quote);
   const session = ids.length + 1;
   const desc = String(quote.description || '').trim();
+  const phone = await quoteBookingPhone(companyId, quote);
+  if (!phone) return { ok: false as const, reason: 'invalid' as const };
   const r = await createAgendaBooking({
     companyId,
-    phone: await quoteCustomerPhone(quote),
+    phone,
     startsAt,
     serviceKey: null,
     professionalKey: quote.professionalKey,

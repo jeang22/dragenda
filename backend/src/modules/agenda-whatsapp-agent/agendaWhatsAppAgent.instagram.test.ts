@@ -84,6 +84,26 @@ describe('asking an Instagram contact for WhatsApp', () => {
     expect(h.merged).toEqual([{ companyId: 'c1', phone: 'ig:U1', patch: { whatsappPhone: '11987654321' } }]);
   });
 
+  it('shows the multi-service summary again after the number', async () => {
+    const { buildMultiServiceConfirmationPrompt } = await import('./agendaWhatsAppAgent.messages');
+    const state: any = {
+      step: 'confirming',
+      data: {
+        awaitingField: 'customer_phone',
+        multiService: {
+          items: [{ serviceKey: 's1', serviceLabel: 'Fineline' }, { serviceKey: 's2', serviceLabel: 'Cobertura' }],
+          picks: [
+            { serviceKey: 's1', serviceLabel: 'Fineline', startsAt: '2026-12-20T17:00:00.000Z', date: '20/12/2026', time: '14:00' },
+            { serviceKey: 's2', serviceLabel: 'Cobertura', startsAt: '2026-12-20T18:00:00.000Z', date: '20/12/2026', time: '15:00' },
+          ],
+        },
+      },
+      lastUpdatedAt: '',
+    };
+    const r = await handleCustomerPhoneAnswer({ state, text: '11987654321', companyId: 'c1', phone: 'ig:U1', logOutgoing: log });
+    expect(r?.reply).toBe(buildMultiServiceConfirmationPrompt(state));
+  });
+
   it('re-asks on an invalid number', async () => {
     const state = confirmingState();
     state.data.awaitingField = 'customer_phone';
@@ -102,6 +122,29 @@ describe('asking an Instagram contact for WhatsApp', () => {
     expect(h.bookings[0].metadata.channel).toBe('instagram');
     expect(h.accounts[0].phone).toBe('11987654321');
     expect(h.cleared).toEqual(['ig:U1']);
+  });
+
+  it('never books an Instagram contact without a WhatsApp number (multi-service included)', async () => {
+    const state: any = {
+      step: 'confirming',
+      data: {
+        customerName: 'Ana',
+        multiService: {
+          items: [{ serviceKey: 's1' }, { serviceKey: 's2' }],
+          picks: [
+            { serviceKey: 's1', startsAt: '2026-12-20T17:00:00.000Z' },
+            { serviceKey: 's2', startsAt: '2026-12-20T18:00:00.000Z' },
+          ],
+        },
+      },
+      lastUpdatedAt: '',
+    };
+    const templates = { templates: { bookingConfirmation: 'ok' } } as any;
+    const r = await handleConfirming({ state, text: 'sim', existingCustomer: null, companyId: 'c1', phone: 'ig:U1', logOutgoing: log, company: { name: 'Studio' }, templates });
+    expect(r?.reply).toBe(ASK_WHATSAPP_REPLY);
+    expect(state.data.awaitingField).toBe('customer_phone');
+    expect(h.bookings).toHaveLength(0);
+    expect(h.accounts).toHaveLength(0);
   });
 
   it('keeps WhatsApp bookings on their own phone', async () => {

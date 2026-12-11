@@ -6,10 +6,18 @@ import { saveState, clearState } from './agendaWhatsAppAgent.state';
 import { formatDateTimePtBr } from '../../config/timezone';
 import { renderWhatsAppTemplate } from '../agenda-whatsapp-templates/agendaWhatsAppTemplateRenderer';
 import { createQuoteBooking } from '../agenda-quotes/agendaQuotes.deposit';
-import { channelOfKey } from '../channels/contactKey';
-import { bookingPhone } from './agendaWhatsAppAgent.contactPhone';
+import { channelOfKey, isInstagramKey } from '../channels/contactKey';
+import { ASK_WHATSAPP_REPLY, bookingPhone } from './agendaWhatsAppAgent.contactPhone';
 
 export async function handleConfirming({ state, text, existingCustomer, companyId, phone, logOutgoing, company, templates }: { state: import("./agendaWhatsAppAgent.types").AgendaWhatsAppConversationState; text: string; existingCustomer: import("./agendaWhatsAppAgent.types").CustomerByPhone | null; companyId: string; phone: string; logOutgoing: (companyId: string, reply: string, mode: "bot" | "agent") => void; company: { name: string; } | null; templates: import("../agenda-whatsapp-templates/agendaWhatsAppTemplates.service").AgendaWhatsAppTemplatesConfig }): Promise<AgendaWhatsAppAgentResult | null> {
+    // Instagram sem WhatsApp informado: nunca agenda com telefone vazio (vale também para vários serviços).
+    if (detectYes(text) && isInstagramKey(phone) && !state.data.customerPhone) {
+      state.data.awaitingField = 'customer_phone';
+      await saveState(companyId, phone, state);
+      logOutgoing(companyId, ASK_WHATSAPP_REPLY, 'agent');
+      return { handled: true, companyId, reply: ASK_WHATSAPP_REPLY };
+    }
+
     const ms = state.data.multiService;
     if (ms && ms.items?.length && ms.picks?.length === ms.items.length) {
       if (detectYes(text)) {

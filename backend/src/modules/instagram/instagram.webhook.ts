@@ -55,6 +55,8 @@ export function parseInstagramEvents(body: unknown): InstagramEvent[] {
         timestamp: Number(m?.timestamp || 0),
       };
       const att = Array.isArray(msg.attachments) ? msg.attachments[0] : null;
+      // Menção em story não é conversa: o bot não responde (fora do escopo).
+      if (att?.type === 'story_mention') continue;
       if (att?.type === 'image' && att?.payload?.url) ev.imageUrl = String(att.payload.url);
       else if (att && MEDIA_BY_TYPE[att.type]) ev.media = MEDIA_BY_TYPE[att.type];
       // shortcut: compartilhamento de post/reel/story chega como documento genérico; tratar como referência se pedirem.
@@ -98,17 +100,26 @@ async function rememberProfile(companyId: string, key: string, igsid: string) {
   await mergeInboxConversationMetadataByPhone({ companyId, phone: key, patch: { instagram: profile } });
 }
 
-export async function handleInstagramEvent(ev: InstagramEvent, fetchImpl: typeof fetch = fetch): Promise<void> {
+const ECHO_GRACE_MS = 5000;
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+export async function handleInstagramEvent(
+  ev: InstagramEvent,
+  fetchImpl: typeof fetch = fetch,
+  sleep: () => Promise<void> = () => wait(ECHO_GRACE_MS)
+): Promise<void> {
   const companyId = await findCompanyIdByIgUserId(ev.igUserId);
   if (!companyId) return;
   const key = instagramKey(ev.igsid);
 
   if (ev.isEcho) {
     // Eco de algo que nós mesmos enviamos (bot, inbox, orçamento): já está no inbox.
-    const ours = await prisma.whatsAppMessageDedupe.findFirst({
-      where: { companyId, direction: 'out', provider: 'instagram', messageId: ev.mid },
-    });
-    if (ours) return;
+    const isOurs = () =>
+      prisma.whatsAppMessageDedupe.findFirst({ where: { companyId, direction: 'out', provider: 'instagram', messageId: ev.mid } });
+    if (await isOurs()) return;
+    // O eco pode chegar antes de o nosso POST responder: espera um pouco e confere de novo.
+    await sleep();
+    if (await isOurs()) return;
     if (!(await claim(companyId, 'echo', ev.mid, key))) return;
     if (!ev.text) return;
     await appendInboxMessage({ companyId, phone: key, direction: 'out', source: 'human', text: ev.text, lastCustomer: false });

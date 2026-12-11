@@ -53,7 +53,7 @@ export function splitInstagramText(text: string, maxBytes = MAX_TEXT_BYTES): str
 }
 
 export async function sendInstagramText(
-  p: { igUserId: string; token: string; igsid: string; text: string; humanAgent?: boolean },
+  p: { igUserId: string; token: string; igsid: string; text: string; humanAgent?: boolean; onSent?: (messageId: string) => Promise<void> },
   fetchImpl: typeof fetch = fetch
 ): Promise<string[]> {
   const ids: string[] = [];
@@ -66,7 +66,11 @@ export async function sendInstagramText(
       body: JSON.stringify(body),
     });
     const json = await readJson(res);
-    if (json?.message_id) ids.push(String(json.message_id));
+    if (json?.message_id) {
+      ids.push(String(json.message_id));
+      // Registra já: o eco deste pedaço pode chegar antes do próximo POST terminar.
+      await p.onSent?.(String(json.message_id));
+    }
   }
   return ids;
 }

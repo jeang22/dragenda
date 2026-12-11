@@ -58,13 +58,18 @@ export async function sendToContact(
   const account = await getInstagramAccount(companyId);
   if (!account) throw new InstagramNotConnectedError();
 
-  const ids = await sendInstagramText({ igUserId: account.igUserId, token: account.token, igsid, text, humanAgent: window === 'human_only' });
-
-  // O webhook devolve cada envio nosso como "eco": registrar os ids evita duplicar no inbox.
-  if (ids.length) {
-    await prisma.whatsAppMessageDedupe.createMany({
-      data: ids.map((messageId) => ({ companyId, direction: 'out', provider: 'instagram', messageId, remoteJid: contactKey })),
-      skipDuplicates: true,
-    });
-  }
+  // O webhook devolve cada envio nosso como "eco": registrar cada id evita duplicar no inbox.
+  await sendInstagramText({
+    igUserId: account.igUserId,
+    token: account.token,
+    igsid,
+    text,
+    humanAgent: window === 'human_only',
+    onSent: async (messageId) => {
+      await prisma.whatsAppMessageDedupe.createMany({
+        data: [{ companyId, direction: 'out', provider: 'instagram', messageId, remoteJid: contactKey }],
+        skipDuplicates: true,
+      });
+    },
+  });
 }
