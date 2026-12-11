@@ -1,5 +1,5 @@
 import type { AgendaQuote } from '@prisma/client';
-import { whatsappManager } from '../whatsapp/whatsapp.manager';
+import { ChannelWindowError, InstagramNotConnectedError, sendToContact } from '../channels/sendToContact';
 import { appendInboxMessage } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
 import { getAgendaProfessionals } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
 import { getQuoteById, quoteCustomerPhone, updateQuote } from './agendaQuotes.service';
@@ -43,8 +43,9 @@ export async function sendQuoteOffer(companyId: string, quoteId: string, offer: 
 
   // Envia antes de gravar: se o WhatsApp estiver fora, o orçamento não fica "enviado" sem ter saído.
   try {
-    await whatsappManager.sendText(companyId, phone, text);
-  } catch {
+    await sendToContact(companyId, phone, text, { human: true });
+  } catch (err) {
+    if (err instanceof ChannelWindowError || err instanceof InstagramNotConnectedError) throw new QuoteError(err.message, 409);
     throw new QuoteError('Não consegui enviar pelo WhatsApp. Confira se o WhatsApp está conectado e tente de novo.', 502);
   }
   await appendInboxMessage({ companyId, phone, direction: 'out', source: 'human', text, lastCustomer: false });

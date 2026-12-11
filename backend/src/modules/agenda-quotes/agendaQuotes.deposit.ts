@@ -3,7 +3,7 @@ import { prisma } from '../../infra/prisma';
 import { appLogger } from '../../infra/logger';
 import { env } from '../../config/env';
 import { formatDateTimePtBr } from '../../config/timezone';
-import { whatsappManager } from '../whatsapp/whatsapp.manager';
+import { sendToContact } from '../channels/sendToContact';
 import { appendInboxMessage } from '../agenda-whatsapp-inbox/agendaWhatsAppInbox.service';
 import { clearAgendaWhatsAppConversationState } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.state';
 import { getAgendaWhatsAppTemplates } from '../agenda-whatsapp-templates/agendaWhatsAppTemplates.service';
@@ -42,7 +42,7 @@ function when(startsAt: Date) {
 }
 
 async function sendToCustomer(companyId: string, phone: string, text: string) {
-  await whatsappManager.sendText(companyId, phone, text);
+  await sendToContact(companyId, phone, text);
   await appendInboxMessage({ companyId, phone, direction: 'out', source: 'bot', text, lastCustomer: false });
 }
 

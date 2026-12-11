@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { authenticateToken, type AuthenticatedRequest } from '../../middlewares/auth';
 import { prisma } from '../../infra/prisma';
 import { isAgendaOrAvaliacaoSegment } from '../../utils/segment';
-import { whatsappManager } from '../whatsapp/whatsapp.manager';
+import { ChannelWindowError, InstagramNotConnectedError, sendToContact } from '../channels/sendToContact';
 import {
   appendInboxMessage,
   getInboxConversation,
@@ -166,8 +166,11 @@ router.post('/whatsapp/inbox/conversations/:conversationId/send', async (req: Au
     const convo = await getInboxConversation({ companyId, conversationId: params.conversationId });
 
     try {
-      await whatsappManager.sendText(companyId, convo.phone, payload.text);
+      await sendToContact(companyId, convo.phone, payload.text, { human: true });
     } catch (err) {
+      if (err instanceof ChannelWindowError || err instanceof InstagramNotConnectedError) {
+        return res.status(409).json({ success: false, code: 'INSTAGRAM_UNAVAILABLE', message: err.message });
+      }
       appLogger.warn('[agenda-whatsapp-inbox] envio falhou', { companyId, err: err instanceof Error ? err.message : String(err) });
       return res.status(409).json({
         success: false,
