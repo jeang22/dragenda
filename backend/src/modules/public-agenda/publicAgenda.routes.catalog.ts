@@ -1,13 +1,12 @@
 import type { Router } from 'express';
-import { ensureAgendaCompany, SITE_KEY, UI_KEY, normalizeWorkingHours, SERVICES_KEY, buildServiceDurationMap } from './publicAgenda.catalog';
+import { ensureAgendaCompany, SITE_KEY, normalizeWorkingHours, SERVICES_KEY, buildServiceDurationMap } from './publicAgenda.catalog';
 import { listBarberProfessionals, listBarberServices } from '../agenda-config/barberRelationalCatalog.service';
 import { setPublicMustRevalidateCacheHeaders, ifNoneMatchHasEtag, buildWeakEtag, setNoStore } from './publicAgenda.http';
 import { prisma } from '../../infra/prisma';
-import { getServiceSettings } from '../agenda-queue/agendaQueue.service';
-import { normalizeUi } from './publicAgenda.ui';
 import { parseYYYYMMDD, normalizeDurationMinutes } from './publicAgenda.format';
 import { makeDateInAppTimeZone, startOfDayInAppTimeZone, endOfDayInAppTimeZone } from '../../config/timezone';
 import { toPublicProfessional } from './publicAgenda.professionals';
+import { loadPublicUiPayload } from './publicAgenda.uiPayload';
 import { getCompanyPriceMode } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.quote';
 import { bookingDurationMinutes } from '../agenda-bookings/agendaBookings.service.helpers';
 
@@ -44,31 +43,12 @@ router.get('/agenda/:companyId/ui', async (req, res, next) => {
     const companyId = String(req.params.companyId || '').trim();
     if (!companyId) return res.status(400).json({ success: false, message: 'companyId inválido' });
 
-    await ensureAgendaCompany(companyId);
-
-    const [siteRow, uiRow, company] = await Promise.all([
-      prisma.companySetting.findUnique({
-        where: { companyId_settingKey: { companyId, settingKey: SITE_KEY } },
-        select: { configValue: true, updatedAt: true },
-      }),
-      prisma.companySetting.findUnique({
-        where: { companyId_settingKey: { companyId, settingKey: UI_KEY } },
-        select: { configValue: true, updatedAt: true },
-      }),
-      prisma.company.findUnique({ where: { id: companyId }, select: { name: true, segment: true } }),
-    ]);
-
-    const updatedAtCandidates = [siteRow?.updatedAt, uiRow?.updatedAt].filter(Boolean) as Date[];
-    const updatedAt = updatedAtCandidates.length ? new Date(Math.max(...updatedAtCandidates.map((d) => d.getTime()))) : null;
-    const { mode: serviceMode } = await getServiceSettings(companyId);
-    const etag = buildWeakEtag(['public-agenda', companyId, UI_KEY, SITE_KEY, updatedAt ? updatedAt.getTime() : 0, serviceMode]);
+    const { etag, body } = await loadPublicUiPayload(companyId);
     setPublicMustRevalidateCacheHeaders(res, etag);
     if (etag && ifNoneMatchHasEtag(req.headers?.['if-none-match'], etag)) {
       return res.status(304).end();
     }
-
-    const ui = normalizeUi(siteRow?.configValue ?? uiRow?.configValue, company?.name ?? null);
-    res.json({ success: true, companyId, ui, profile: company?.segment ?? 'agenda', serviceMode, updatedAt });
+    res.json(body);
   } catch (error) {
     next(error);
   }

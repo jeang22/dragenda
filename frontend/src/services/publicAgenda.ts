@@ -7,6 +7,40 @@ export type { PublicAgendaUiConfig, PublicAgendaService, PublicAgendaWorkingHour
 export { createPublicAgendaBooking, createPublicAgendaBookingsBatch, getPublicAgendaBookingPaymentStatus, getPublicAgendaBusy, getPublicAgendaCustomerProfiles, createPublicAgendaCustomerProfile, registerPublicAgendaCustomer, loginPublicAgendaCustomer, getPublicAgendaCustomerMe, createPublicAgendaWaitlistEntry, getPublicAgendaWaitlistMe, cancelPublicAgendaWaitlistEntry, getPublicAgendaBookingsMe, createPublicQuoteRequest } from './publicAgenda.shared';
 export { cancelPublicAgendaBooking, reschedulePublicAgendaBooking, getPublicAgendaClub, getPublicAgendaClubMe, subscribePublicAgendaClub, unsubscribePublicAgendaClub } from './publicAgenda.reschedulePublicAgendaBooking';
 
+// Dentro desta janela a mesma página reaproveita a resposta (o site pede /ui duas vezes ao abrir).
+// Recarregar depois dela busca de novo, então o que o dono muda no painel aparece no refresh.
+const PAGE_LOAD_DEDUPE_MS = 15_000;
+
+type PublicAgendaUiResponse = { success: boolean; companyId: string; ui: PublicAgendaUiConfig; profile?: string; serviceMode?: 'appointments' | 'walkin'; updatedAt?: string | null };
+
+// O servidor embute a resposta de /ui no HTML do site (backend/src/modules/public-site): a página nasce com a cor do estúdio.
+(function seedUiFromHtml() {
+  const seeded = (globalThis as any).__PUBLIC_AGENDA_UI__ as PublicAgendaUiResponse | undefined;
+  const cid = String(seeded?.companyId || '').trim();
+  if (!cid || !seeded?.ui) return;
+  const key = cacheKey(cid, 'ui');
+  const envelope: PublicAgendaCachedEnvelope<PublicAgendaUiResponse> = { etag: null, storedAt: nowMs(), data: seeded };
+  publicAgendaMemoryCache.set(key, envelope);
+  safeWriteLocalStorage(key, JSON.stringify(envelope));
+})();
+
+/** Resposta de /ui já conhecida (embutida no HTML ou de uma visita anterior), sem esperar a rede. */
+export function peekPublicAgendaUi(companyId: string): PublicAgendaUiResponse | null {
+  const key = cacheKey(String(companyId || '').trim(), 'ui');
+  const mem = publicAgendaMemoryCache.get(key);
+  if (mem?.data?.ui) return mem.data as PublicAgendaUiResponse;
+  try {
+    const parsed = JSON.parse(safeReadLocalStorage(key) || 'null') as PublicAgendaCachedEnvelope<PublicAgendaUiResponse> | null;
+    if (parsed?.data?.ui && typeof parsed.storedAt === 'number') {
+      publicAgendaMemoryCache.set(key, parsed);
+      return parsed.data;
+    }
+  } catch {
+    // cache corrompido
+  }
+  return null;
+}
+
 async function cachedPublicAgendaGet<T>(params: {
   companyId: string;
   resource: string;
@@ -134,13 +168,13 @@ export async function getPublicAgendaPaymentPublicKey(companyId: string) {
 
 export async function getPublicAgendaUi(companyId: string) {
   const cid = String(companyId || '').trim();
-  return cachedPublicAgendaGet<{ success: boolean; companyId: string; ui: PublicAgendaUiConfig; profile?: string; serviceMode?: 'appointments' | 'walkin'; updatedAt?: string | null }>({
+  return cachedPublicAgendaGet<PublicAgendaUiResponse>({
     companyId: cid,
     resource: 'ui',
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/ui`,
-    // UI is edited in the admin panel; always revalidate with ETag so changes appear on refresh.
-    // Still keeps local cached payload as fallback when offline.
-    freshTtlMs: 0,
+    // Editada no painel: passada a janela de dedupe, revalida com ETag (mudanças aparecem no refresh).
+    // O payload local fica como fallback offline.
+    freshTtlMs: PAGE_LOAD_DEDUPE_MS,
   });
 }
 
@@ -152,7 +186,7 @@ export async function getPublicAgendaServices(companyId: string) {
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/services`,
     // Services only change when company edits them.
     // Revalidate at most once/day (ETag will update immediately when DB changes).
-    freshTtlMs: 0,
+    freshTtlMs: PAGE_LOAD_DEDUPE_MS,
   });
 }
 
@@ -164,7 +198,7 @@ export async function getPublicAgendaProfessionals(companyId: string) {
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/professionals`,
     // Professionals only change when company manages staff.
     // Revalidate at most once/day (ETag will update immediately when DB changes).
-    freshTtlMs: 0,
+    freshTtlMs: PAGE_LOAD_DEDUPE_MS,
   });
 }
 
@@ -176,6 +210,6 @@ export async function getPublicAgendaHours(companyId: string) {
     endpoint: `/public/agenda/${encodeURIComponent(cid)}/hours`,
     // Company working hours configuration is usually stable.
     // Revalidate at most once/day (ETag will update immediately when DB changes).
-    freshTtlMs: 0,
+    freshTtlMs: PAGE_LOAD_DEDUPE_MS,
   });
 }

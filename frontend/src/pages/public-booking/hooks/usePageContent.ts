@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import { getActiveProfile, T } from '@/agenda/profile/terms';
 import { brandStyleFromHex } from '@/pages/public-booking/parts';
 import { Sparkles, Coffee, Heart, Instagram, Facebook, Youtube, Music2 } from 'lucide-react';
@@ -8,7 +8,8 @@ export function usePageContent({ ui, profileKey }: { ui: import("@/services/publ
 
 
   // Cor da marca: a do perfil, ou a configurada pela empresa. Vale para a página inteira (inclusive janelas).
-  useEffect(() => {
+  // Layout effect: aplica antes da primeira pintura.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const cls = `site-${getActiveProfile().themeClass.replace('-theme', '')}`;
     root.classList.add(cls);

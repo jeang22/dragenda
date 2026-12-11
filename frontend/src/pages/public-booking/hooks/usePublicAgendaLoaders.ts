@@ -1,6 +1,6 @@
 import React from 'react';
 import { useEffect } from 'react';
-import { getPublicAgendaBusy, PublicAgendaBusyInterval, getPublicAgendaHours, getPublicAgendaUi, getPublicAgendaServices, getPublicAgendaProfessionals, getPublicAgendaCustomerProfiles } from '@/services/publicAgenda';
+import { getPublicAgendaBusy, PublicAgendaBusyInterval, getPublicAgendaHours, getPublicAgendaUi, getPublicAgendaServices, getPublicAgendaProfessionals, getPublicAgendaCustomerProfiles, peekPublicAgendaUi } from '@/services/publicAgenda';
 import { setActiveProfile } from '@/agenda/profile/terms';
 
 export function usePublicAgendaLoaders({ setReady, resolvedCompanyId, items, selections, busyKey, busyCache, setBusyCache, setLoading, setError, setUi, setServices, setProfessionals, setCompanyWorkingHours, setModalAddQty, modalServiceId, step, customerSession, setProfilesError, setProfilesLoading, setProfiles }: { setReady: React.Dispatch<React.SetStateAction<import("@/pages/public-booking/types").SectionsReady>>; resolvedCompanyId: string; items: import("@/pages/public-booking/types").BookingItem[]; selections: import("@/pages/public-booking/types").SelectionState; busyKey: (date: string, proId: string) => string; busyCache: Record<string, import("@/services/publicAgenda").PublicAgendaBusyInterval[]>; setBusyCache: React.Dispatch<React.SetStateAction<Record<string, import("@/services/publicAgenda").PublicAgendaBusyInterval[]>>>; setLoading: React.Dispatch<React.SetStateAction<boolean>>; setError: React.Dispatch<React.SetStateAction<string>>; setUi: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaUiConfig>>; setServices: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaService[]>>; setProfessionals: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaProfessional[]>>; setCompanyWorkingHours: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaWorkingHoursDay[]>>; setModalAddQty: React.Dispatch<React.SetStateAction<number>>; modalServiceId: string; step: number; customerSession: import("@/pages/public-booking/types").CustomerSession; setProfilesError: React.Dispatch<React.SetStateAction<string>>; setProfilesLoading: React.Dispatch<React.SetStateAction<boolean>>; setProfiles: React.Dispatch<React.SetStateAction<import("@/services/publicAgenda").PublicAgendaCustomerProfile[]>> }) {
@@ -47,7 +47,7 @@ export function usePublicAgendaLoaders({ setReady, resolvedCompanyId, items, sel
     let alive = true;
     setLoading(true);
     setError(null);
-    setReady({ ui: false, services: false, professionals: false });
+    setReady({ ui: !!peekPublicAgendaUi(resolvedCompanyId), services: false, professionals: false });
     const fail = (err: any) => { if (alive) setError(String(err?.message || 'Falha ao carregar agenda')); };
 
     // Cada seção carrega sozinha: a primeira que chegar já aparece.

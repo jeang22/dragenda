@@ -2,6 +2,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import apiRoutes from './routes';
 import publicRoutes from './routes/public.routes';
+import { PUBLIC_SITE_PATHS, publicSiteHtmlHandler } from './modules/public-site/publicSite.routes';
 import instagramPublicRoutes from './modules/instagram/instagram.routes';
 import { env } from './config/env';
 import { initDb } from './database';
@@ -19,6 +20,10 @@ import { corsAllowLocalhost, corsDeniedOrigins, jsonParser, jsonParserWithRawBod
 const app = express();
 
 app.disable('x-powered-by');
+
+// HTML do site público com a cor do estúdio. Antes dos cabeçalhos de segurança da API:
+// o CSP "default-src 'none'" de lá bloquearia JS e CSS da página.
+app.get(PUBLIC_SITE_PATHS, publicSiteHtmlHandler);
 
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');

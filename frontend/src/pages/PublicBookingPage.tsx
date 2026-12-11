@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { LegalFooter } from '@/components/LegalFooter';
 import { Briefcase, Phone, Flower2, PenTool, Scissors } from 'lucide-react';
 
-import { type PublicAgendaBusyInterval, type PublicAgendaCustomerProfile, type PublicAgendaProfessional, type PublicAgendaService, type PublicAgendaUiConfig, type PublicAgendaWorkingHoursDay } from '@/services/publicAgenda';
+import { type PublicAgendaBusyInterval, type PublicAgendaCustomerProfile, type PublicAgendaProfessional, type PublicAgendaService, type PublicAgendaUiConfig, type PublicAgendaWorkingHoursDay, peekPublicAgendaUi } from '@/services/publicAgenda';
 import { getActiveProfile } from '@/agenda/profile/terms';
 import { brandStyleFromHex } from '@/pages/public-booking/parts';
 import type { BookingItem, SelectionState, CustomerSession } from '@/pages/public-booking/types';
@@ -53,7 +53,8 @@ function PublicAgendaStudioPage() {
   const resolvedCompanyId = String(companyId || '').trim();
   const customerStorageKey = resolvedCompanyId ? `agenda_customer_session:${resolvedCompanyId}` : 'agenda_customer_session';
 
-  const [ui, setUi] = useState<PublicAgendaUiConfig>({});
+  // Nasce com o /ui embutido no HTML (ou da visita anterior): sem cor padrão antes da do estúdio.
+  const [ui, setUi] = useState<PublicAgendaUiConfig>(() => peekPublicAgendaUi(resolvedCompanyId)?.ui || {});
 
   const profileKey = getActiveProfile().key;
   const pp = getActiveProfile().publicPage;
@@ -64,7 +65,7 @@ function PublicAgendaStudioPage() {
   const [professionals, setProfessionals] = useState<PublicAgendaProfessional[]>([]);
   const [companyWorkingHours, setCompanyWorkingHours] = useState<PublicAgendaWorkingHoursDay[]>([]);
   const [loading, setLoading] = useState(true);
-  const [ready, setReady] = useState<SectionsReady>({ ui: false, services: false, professionals: false });
+  const [ready, setReady] = useState<SectionsReady>(() => ({ ui: !!peekPublicAgendaUi(resolvedCompanyId), services: false, professionals: false }));
   const [error, setError] = useState<string | null>(null);
 
   const [step, setStep] = useState(1);

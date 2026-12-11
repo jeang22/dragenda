@@ -15,14 +15,15 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         // O manifesto do app é o /manifest-studiotime.json (linkado no index.html)
         manifest: false,
-        includeAssets: ['favicon.png', 'pwa/studiotime-192.png', 'pwa/studiotime-512.png'],
+        includeAssets: ['favicon.png', 'favicon-32.png', 'pwa/apple-touch-icon-180.png', 'pwa/studiotime-192.png', 'pwa/studiotime-512.png'],
         workbox: {
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           // Navegação SPA offline-first apenas para o shell; a API nunca é cacheada.
-          navigateFallbackDenylist: [/^\/api\//],
+          // O site público vem sempre da rede: o servidor monta o HTML com a cor de cada estúdio.
+          navigateFallbackDenylist: [/^\/api\//, /^\/(agenda|agendar|barber|barbearia|studio)\/[^/]+\/?$/],
           runtimeCaching: [
             {
               urlPattern: ({ url }: any) => url?.pathname?.startsWith('/api/'),
