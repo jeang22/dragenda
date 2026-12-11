@@ -1,6 +1,7 @@
 import type { AgendaQuote, Prisma } from '@prisma/client';
 import { prisma } from '../../infra/prisma';
 import { normalizePhone } from '../agenda-whatsapp-agent/agendaWhatsAppAgent.data';
+import { isInstagramKey } from '../channels/contactKey';
 import { OPEN_STATUSES, stageForQuoteStatus } from './agendaQuotes.status';
 
 export type QuoteReference = { key: string; mime: string; at: string };
@@ -127,6 +128,7 @@ export async function quoteCustomerPhone(q: Pick<AgendaQuote, 'companyId' | 'con
     const convo = await prisma.agendaWhatsAppConversation.findFirst({ where: { id: q.conversationId, companyId: q.companyId }, select: { phone: true } });
     if (convo?.phone) return convo.phone;
   }
+  if (isInstagramKey(q.phoneNorm)) return q.phoneNorm;
   return q.phoneNorm.length <= 11 ? `55${q.phoneNorm}` : q.phoneNorm;
 }
 

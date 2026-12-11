@@ -1,3 +1,4 @@
+import { isInstagramKey } from '../channels/contactKey';
 import { getPartsInAppTimeZone, makeDateInAppTimeZone } from '../../config/timezone';
 
 /** 0 operacional imediata | 1 automação operacional | 2 promocional */
@@ -59,6 +60,8 @@ export function normalizeOutboxSettings(raw: unknown): OutboxSettings {
 
 // Normalização própria (base: normalizePhoneForWhatsapp) para manter o módulo puro; mais estrita: trata 9º dígito e tronco 0.
 export function normalizeOutboxPhone(raw: unknown): string | null {
+  // Contato do Instagram não tem WhatsApp: nunca vira dígitos de telefone.
+  if (isInstagramKey(raw)) return null;
   let digits = String(raw || '').replace(/\D+/g, '').trim();
   if (!digits) return null;
   // Prefixo de tronco (0DD...): remove o 0.

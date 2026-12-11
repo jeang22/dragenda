@@ -5,8 +5,10 @@ import { rescheduleAgendaBooking } from '../agenda-bookings/agendaBookings.servi
 import { ActiveBookingRow, AgendaProfessionalItem, AgendaServiceItem, CustomerByPhone } from './agendaWhatsAppAgent.types';
 import { normalizeWorkingHourWithPause } from './agendaWhatsAppAgent.slots';
 import { appLogger } from '../../infra/logger';
+import { isInstagramKey } from '../channels/contactKey';
 
 export function normalizePhone(raw: string) {
+  if (isInstagramKey(raw)) return String(raw).trim();
   const digits = String(raw || '').replace(/\D+/g, '').trim();
   if (digits.startsWith('55') && digits.length > 11) {
     const stripped = digits.slice(2);
@@ -15,6 +17,7 @@ export function normalizePhone(raw: string) {
   return digits;
 }
 export function buildPhoneCandidates(raw: unknown): string[] {
+  if (isInstagramKey(raw)) return [];
   const digits = String(raw || '').replace(/\D+/g, '').trim();
   if (!digits) return [];
 

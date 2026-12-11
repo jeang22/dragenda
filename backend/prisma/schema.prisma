@@ -382,6 +382,8 @@ model AgendaWhatsAppConversation {
   /// Telefone do cliente (somente dígitos, preferencialmente com DDI)
   phone                 String
   phoneNorm             String?
+  /// whatsapp | instagram (chave `ig:<IGSID>` em phone)
+  channel               String                  @default("whatsapp")
   /// open | handoff | in_progress | closed
   status                String                  @default("open")
   /// Atendente responsável (opcional)

@@ -1,3 +1,4 @@
+import { isInstagramKey } from '../channels/contactKey';
 import fs from 'fs';
 
 export function isSocketReady(sock: any): boolean {
@@ -67,6 +68,7 @@ export function extractSingleR2DocLinkForAutoSend(message: string): { url: strin
  * Funções Utilitárias de Normalização e Memória
  */
 export function normalizePhoneToJid(phoneRaw: string): string {
+  if (isInstagramKey(phoneRaw)) throw new Error(`Contato do Instagram não tem WhatsApp: "${phoneRaw}"`);
   const digits = String(phoneRaw || '').replace(/\D+/g, '');
   if (!digits) throw new Error(`Telefone inválido: "${phoneRaw}"`);
 

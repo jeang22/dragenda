@@ -1,9 +1,9 @@
 import { prisma } from '../../infra/prisma';
 import { stageFromEvents, type Stage } from './kanbanStage';
+import { channelOfKey, contactKeyOrDigits } from '../channels/contactKey';
 
-function digitsOnly(raw: unknown) {
-  return String(raw || '').replace(/\D+/g, '').trim();
-}
+// Telefone (só dígitos) ou chave `ig:<IGSID>` do Instagram.
+const digitsOnly = contactKeyOrDigits;
 
 function preview(text: string, max = 220) {
   const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
@@ -56,6 +56,7 @@ export async function mergeInboxConversationMetadataByPhone(params: {
         companyId: params.companyId,
         phone,
         phoneNorm: phone,
+        channel: channelOfKey(phone),
         status: 'open',
         metadata: merged as any,
       },
@@ -94,6 +95,7 @@ export async function upsertInboxConversation(params: {
       companyId: params.companyId,
       phone,
       phoneNorm: phone,
+      channel: channelOfKey(phone),
       status: params.status || 'open',
       lastMessageAt,
       lastMessagePreview: params.lastMessagePreview,
@@ -144,6 +146,7 @@ export async function appendInboxMessage(params: {
       companyId: params.companyId,
       phone,
       phoneNorm: phone,
+      channel: channelOfKey(phone),
       status: params.statusAfter || (params.source === 'human' ? 'in_progress' : 'open'),
       assignedToUserId: params.assignedToUserId || undefined,
       lastMessageAt: now,
