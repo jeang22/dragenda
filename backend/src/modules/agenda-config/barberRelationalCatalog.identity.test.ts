@@ -27,4 +27,8 @@ describe('trabalhos do profissional', () => {
     const p = normalizeProfessional({ id: 'p1', name: 'Ana' })!;
     expect(professionalToApi({ ...p, legacyId: p.id, schedules: [] }).works).toEqual([]);
   });
+  it('aceita o caminho relativo que o upload devolve, recusa //', () => {
+    const p = normalizeProfessional({ id: 'p1', name: 'Ana', works: ['/api/public/media/c1/agenda/a.png', '//evil.com/x.png'] })!;
+    expect(professionalToApi({ ...p, legacyId: p.id, schedules: [] }).works).toEqual(['/api/public/media/c1/agenda/a.png']);
+  });
 });

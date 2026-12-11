@@ -111,10 +111,10 @@ export async function replaceBarberServices(companyId: string, input: any[], opt
   return apiServices;
 }
 const MAX_WORKS = 12;
-/** Fotos de trabalhos do profissional: só URLs http(s), no máximo 12. */
+/** Fotos de trabalhos do profissional: URLs http(s) ou caminho do próprio site (o upload devolve /api/public/media/...), no máximo 12. */
 export function normalizeWorkUrls(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  return raw.map((u) => String(u || '').trim()).filter((u) => /^https?:\/\//i.test(u)).slice(0, MAX_WORKS);
+  return raw.map((u) => String(u || '').trim()).filter((u) => /^https?:\/\//i.test(u) || /^\/(?![/\\])/.test(u)).slice(0, MAX_WORKS);
 }
 export function normalizeProfessional(raw: any) {
   const id = String(raw?.id || raw?.legacyId || '').trim();
