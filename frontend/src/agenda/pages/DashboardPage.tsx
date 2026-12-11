@@ -10,6 +10,7 @@ import { getAgendaBookings, getAgendaBookingsRange, getAgendaAttendances, type A
 import { getAgendaServices, type AgendaService } from '@/agenda/services/agendaServices.service';
 import { appLogger } from '@/utils/logger';
 import { WeakDaySuggestionsCard } from '@/agenda/components/WeakDaySuggestionsCard';
+import { NeedsYouTodayCard } from '@/agenda/components/NeedsYouTodayCard';
 import { buildMonthGrid, pad2, timeHHMM, toYYYYMMDD } from './DashboardPage.buildMonthGrid';
 import { CustomTooltip, currencyBRL } from './DashboardPage.customTooltip';
 import { DashboardCard, EmptyState, WEEKDAYS, monthLabel, weekOfMonthUTC } from './DashboardPage.shared';
@@ -239,6 +240,8 @@ export function DashboardPage() {
             </div>
           }
         />
+
+        <NeedsYouTodayCard />
 
         <h2 className="sr-only">Indicadores e operação</h2>
         <section className="dashboard-kpis" aria-label="Resumo da agenda">
