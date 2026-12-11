@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { getAuthToken } from '@/services/authStorage';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050';
+// Same origin when unset (Vite proxy in dev, nginx in prod), like services/apiClient.ts.
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export const agendaApi = axios.create({
   baseURL: `${API_BASE_URL}/api/agenda`,
