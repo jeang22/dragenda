@@ -11,6 +11,8 @@ import { getAgendaServices } from '@/agenda/services/agendaServices.service';
 import { T } from '@/agenda/profile/terms';
 import { appLogger } from '@/utils/logger';
 import { ContractType } from './ProfessionalsPage.types';
+
+const MAX_WORKS = 12;
 import { Icons, WEEKDAYS, moneyToNumber, newId, parseCsv, percentToNumber } from './ProfessionalsPage.shared';
 
 export function ProfessionalsPage() {
@@ -211,6 +213,7 @@ export function ProfessionalsPage() {
       name: p.name,
       specialty: p.specialty,
       photoUrl: p.photoUrl,
+      works: Array.isArray(p.works) ? p.works : [],
       servicesCsv: (p.services || []).join(', '),
       contractType: p.contractType || 'commission_percent',
       commissionPercent: p.commissionPercent != null ? String(p.commissionPercent) : '',
@@ -231,6 +234,28 @@ export function ProfessionalsPage() {
   const cancelEdit = () => {
     setEditingId(null);
     setEditDraft(null);
+  };
+
+  const onUploadEditWorks = async (files: File[]) => {
+    if (!editingId || !companyId) return;
+    const room = MAX_WORKS - (Array.isArray(editDraft?.works) ? editDraft.works.length : 0);
+    if (room <= 0) return void toast.error(`Máximo de ${MAX_WORKS} trabalhos.`);
+    setUploading(true);
+    try {
+      const urls: string[] = [];
+      for (const file of files.slice(0, room)) {
+        const resp = await uploadAgendaProfessionalPhoto(companyId, file);
+        if (!resp?.success || !resp?.url) throw new Error(resp?.message || 'Upload falhou');
+        urls.push(resp.url);
+      }
+      setEditDraft((d: any) => ({ ...d, works: [...(Array.isArray(d.works) ? d.works : []), ...urls].slice(0, MAX_WORKS) }));
+      toast.success('Trabalhos adicionados. Salve para publicar.');
+    } catch (e: any) {
+      appLogger.error(e);
+      toast.error(String(e?.message || 'Erro ao enviar foto'));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const onUploadEditPhoto = async (file: File) => {
@@ -315,6 +340,7 @@ export function ProfessionalsPage() {
         name: String(editDraft.name || '').trim(),
         specialty: String(editDraft.specialty || '').trim(),
         photoUrl: String(editDraft.photoUrl || '').trim(),
+        works: Array.isArray(editDraft.works) ? editDraft.works : [],
         services,
         workingHours,
         timeOff: timeOff.length ? timeOff : undefined,
@@ -770,6 +796,24 @@ export function ProfessionalsPage() {
                                     Escolher arquivo...
                                   </button>
                                 </div>
+                             </div>
+                          </div>
+
+                          <div className="mb-4">
+                             <label className={labelClass}>Trabalhos (aparecem no site, até {MAX_WORKS})</label>
+                             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                                {(Array.isArray(editDraft.works) ? editDraft.works : []).map((url: string, idx: number) => (
+                                   <div key={url} className="relative aspect-square rounded-lg overflow-hidden bg-slate-100">
+                                      <img src={url} alt={`Trabalho ${idx + 1}`} className="h-full w-full object-cover" />
+                                      <button type="button" aria-label={`Remover trabalho ${idx + 1}`} onClick={() => setEditDraft((d: any) => ({ ...d, works: d.works.filter((_: string, j: number) => j !== idx) }))} className="absolute top-1 right-1 h-6 w-6 rounded-full bg-white/90 text-slate-600 text-xs font-bold">×</button>
+                                   </div>
+                                ))}
+                                {(Array.isArray(editDraft.works) ? editDraft.works.length : 0) < MAX_WORKS ? (
+                                   <label className={`aspect-square rounded-lg border-2 border-dashed border-slate-200 flex items-center justify-center text-xs font-semibold text-slate-400 hover:border-slate-400 ${uploading ? 'opacity-50' : 'cursor-pointer'}`}>
+                                      {uploading ? 'Enviando…' : '+ Foto'}
+                                      <input type="file" accept="image/*" multiple disabled={uploading} className="sr-only" onChange={(e) => { const fs = Array.from(e.target.files || []); if (fs.length) void onUploadEditWorks(fs); e.target.value = ''; }} />
+                                   </label>
+                                ) : null}
                              </div>
                           </div>
 

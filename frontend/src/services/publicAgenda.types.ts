@@ -101,6 +101,8 @@ export type PublicAgendaProfessional = {
   name: string;
   photoUrl?: string | null;
   specialty?: string | null;
+  /** Fotos de trabalhos do profissional. */
+  works?: string[];
   services?: string[];
   workingHours?: PublicAgendaWorkingHoursDay[];
   active?: boolean;

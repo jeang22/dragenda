@@ -5,6 +5,8 @@ export type AgendaProfessional = {
   name: string;
   specialty: string;
   photoUrl: string;
+  /** Fotos de trabalhos (portfólio), até 12. */
+  works?: string[];
   active?: boolean;
   services: string[];
 
@@ -32,6 +34,7 @@ export async function getAgendaProfessionals(): Promise<AgendaProfessional[]> {
       name: String(p?.name || p?.nome || '').trim(),
       specialty: String(p?.specialty || p?.especialidade || '').trim(),
       photoUrl: String(p?.photoUrl || p?.foto || p?.avatarUrl || '').trim(),
+      works: Array.isArray(p?.works) ? p.works.map((u: any) => String(u || '').trim()).filter(Boolean) : [],
       active: typeof p?.active === 'boolean' ? p.active : true,
       services: Array.isArray(p?.services) ? p.services.map((s: any) => String(s || '').trim()).filter(Boolean) : [],
       workingHours: Array.isArray(p?.workingHours)
