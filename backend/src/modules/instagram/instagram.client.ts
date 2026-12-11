@@ -14,7 +14,7 @@ export class InstagramApiError extends Error {
 }
 
 async function readJson(res: Response): Promise<any> {
-  const body = await res.json().catch(() => ({}));
+  const body: any = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = body?.error ?? body;
     throw new InstagramApiError(String(err?.message || err?.error_message || `HTTP ${res.status}`), res.status, err?.code);
