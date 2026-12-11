@@ -1,3 +1,4 @@
+import { refreshExpiringInstagramTokensTick } from '../modules/instagram/instagram.connect';
 import cron from 'node-cron';
 import { runSaasBillingRenewalsTick } from './saas-billing-renewal.service';
 import { runAgendaWhatsAppBotFollowUpsTick, runAgendaWhatsAppRemindersTick } from '../modules/agenda-whatsapp-automation/agendaWhatsAppAutomation.service';
@@ -59,6 +60,17 @@ export function initScheduledTasks() {
         await expirePendingAgendaPaymentsTick();
       } catch (error) {
         appLogger.warn('[CRON] agenda pending payments expiry failed', error);
+      }
+    });
+  });
+
+  // Instagram: renova tokens que vencem em até 10 dias (diário)
+  cron.schedule('40 4 * * *', async () => {
+    await runWithLock('instagramTokenRefresh', async () => {
+      try {
+        await refreshExpiringInstagramTokensTick();
+      } catch (error) {
+        appLogger.warn('[CRON] instagram token refresh failed', error);
       }
     });
   });

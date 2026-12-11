@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { appLogger } from '../../infra/logger';
 import { handleInstagramEvent, parseInstagramEvents, verifyInstagramSignature } from './instagram.webhook';
+import { completeInstagramConnect } from './instagram.connect';
 
 /** Rotas públicas do Instagram (webhook da Meta e callback do OAuth). */
 const router = Router();
@@ -30,6 +31,24 @@ router.post('/webhook', (req, res) => {
       }
     }
   })();
+});
+
+router.get('/callback', async (req, res) => {
+  const code = String(req.query.code || '');
+  const state = String(req.query.state || '');
+  let target = '/painel/configuracoes';
+  let result = 'erro';
+  if (code && state) {
+    try {
+      const r = await completeInstagramConnect(code, state);
+      if (r.returnTo) target = r.returnTo;
+      result = 'ok';
+    } catch (err) {
+      appLogger.warn('[instagram] falha ao conectar conta', { err: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  const sep = target.includes('?') ? '&' : '?';
+  res.redirect(`${target}${sep}instagram=${result}`);
 });
 
 export default router;

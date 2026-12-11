@@ -25,6 +25,7 @@ import agendaWeakDayRoutes from '../modules/agenda-weak-day/weakDay.routes';
 import agendaWhatsAppModeRoutes from '../modules/agenda-whatsapp-mode/agendaWhatsAppMode.routes';
 import agendaWhatsAppInboxRoutes from '../modules/agenda-whatsapp-inbox/agendaWhatsAppInbox.routes';
 import agendaQuotesRoutes from '../modules/agenda-quotes/agendaQuotes.routes';
+import instagramAgendaRoutes from '../modules/instagram/instagram.agendaRoutes';
 import agendaWhatsAppBotRoutes from '../modules/agenda-whatsapp-bot/agendaWhatsAppBot.routes';
 import agendaConfigRoutes from '../modules/agenda-config/agendaConfig.routes';
 import agendaReviewsRoutes from '../modules/agenda-reviews/agendaReviews.routes';
@@ -69,6 +70,7 @@ router.use('/agenda', agendaWeakDayRoutes);
 router.use('/agenda', agendaWhatsAppModeRoutes);
 router.use('/agenda', agendaWhatsAppInboxRoutes);
 router.use('/agenda', agendaQuotesRoutes);
+router.use('/agenda', instagramAgendaRoutes);
 router.use('/agenda', agendaWhatsAppBotRoutes);
 router.use('/agenda/payments', mercadoPagoAccountsRoutes); // Conexão Mercado Pago (OAuth) da empresa
 
