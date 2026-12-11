@@ -2,6 +2,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import apiRoutes from './routes';
 import publicRoutes from './routes/public.routes';
+import instagramPublicRoutes from './modules/instagram/instagram.routes';
 import { env } from './config/env';
 import { initDb } from './database';
 import { initScheduledTasks } from './services/scheduler.service';
@@ -117,7 +118,7 @@ app.use(
 app.use(withRequestObservability);
 
 app.use((req, res, next) => {
-  if (req.originalUrl.startsWith('/api/mp/')) {
+  if (req.originalUrl.startsWith('/api/mp/') || req.originalUrl.startsWith('/api/instagram/webhook')) {
     return jsonParserWithRawBody(req, res, next);
   }
   return jsonParser(req, res, next);
@@ -146,6 +147,9 @@ app.get('/api/metrics', (req, res) => {
 
 // Rotas públicas (acessadas pelos totens físicos, sem autenticação)
 app.use('/api/public', publicRoutes);
+
+// Instagram: webhook da Meta e callback do OAuth (públicos, validados por assinatura/state).
+app.use('/api/instagram', instagramPublicRoutes);
 
 app.use('/api', apiRoutes);
 
