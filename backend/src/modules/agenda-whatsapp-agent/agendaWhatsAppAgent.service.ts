@@ -17,6 +17,7 @@ import { handleMultiServiceAttendeeNames, handleMultiServiceSameDay, handleMulti
 import { handleMultiServicePick } from './agendaWhatsAppAgent.multiServicePick';
 import { handleServicePricing, handleServiceSelection, handleAnyProfessionalSlot, handleProfessionalPick, handleTimePick } from './agendaWhatsAppAgent.booking';
 import { handleConfirming } from './agendaWhatsAppAgent.confirming';
+import { handleCustomerPhoneAnswer, maybeAskCustomerPhone } from './agendaWhatsAppAgent.contactPhone';
 import { handleQuoteFlow, handleQuoteHoldMessage, isQuoteBooking, withQuoteService } from './agendaWhatsAppAgent.quote';
 import { handleWaitlistOfferReply, handleBookingReminderReply, handleHandoffRequest } from './agendaWhatsAppAgent.preflight';
 import { applyMessageToState } from './agendaWhatsAppAgent.stateUpdate';
@@ -151,7 +152,8 @@ export async function handleAgendaWhatsAppIncomingMessage(
     await clearState(companyId, phone);
     state = null;
   }
-  const existingCustomer = await getCustomerByPhone(companyId, phone);
+  // Instagram: o cadastro do cliente é pelo WhatsApp que ele informou.
+  const existingCustomer = await getCustomerByPhone(companyId, state?.data?.customerPhone || phone);
 
   {
     const handled = await handleQuoteHoldMessage({ companyId, phone, state, text: originalText, logOutgoing });
@@ -182,6 +184,11 @@ export async function handleAgendaWhatsAppIncomingMessage(
       data: {},
       lastUpdatedAt: new Date().toISOString(),
     };
+  }
+
+  if (state.data.awaitingField === 'customer_phone') {
+    const handled = await handleCustomerPhoneAnswer({ state, text, companyId, phone, logOutgoing });
+    if (handled) return handled;
   }
 
   if (state.data.awaitingField === 'existing_booking_pick') {
@@ -307,6 +314,11 @@ export async function handleAgendaWhatsAppIncomingMessage(
   // "Não" no "Confirma?" vem antes de pedir nome/cadastro; senão cliente novo nunca consegue recusar.
   if (state.step === 'confirming' && detectNo(text)) {
     const handled = await handleConfirming({ state, text, existingCustomer, companyId, phone, logOutgoing, company, templates });
+    if (handled) return handled;
+  }
+
+  {
+    const handled = await maybeAskCustomerPhone({ state, companyId, phone, logOutgoing });
     if (handled) return handled;
   }
 

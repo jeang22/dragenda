@@ -6,6 +6,8 @@ import { saveState, clearState } from './agendaWhatsAppAgent.state';
 import { formatDateTimePtBr } from '../../config/timezone';
 import { renderWhatsAppTemplate } from '../agenda-whatsapp-templates/agendaWhatsAppTemplateRenderer';
 import { createQuoteBooking } from '../agenda-quotes/agendaQuotes.deposit';
+import { channelOfKey } from '../channels/contactKey';
+import { bookingPhone } from './agendaWhatsAppAgent.contactPhone';
 
 export async function handleConfirming({ state, text, existingCustomer, companyId, phone, logOutgoing, company, templates }: { state: import("./agendaWhatsAppAgent.types").AgendaWhatsAppConversationState; text: string; existingCustomer: import("./agendaWhatsAppAgent.types").CustomerByPhone | null; companyId: string; phone: string; logOutgoing: (companyId: string, reply: string, mode: "bot" | "agent") => void; company: { name: string; } | null; templates: import("../agenda-whatsapp-templates/agendaWhatsAppTemplates.service").AgendaWhatsAppTemplatesConfig }): Promise<AgendaWhatsAppAgentResult | null> {
     const ms = state.data.multiService;
@@ -14,7 +16,7 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
         if (!existingCustomer && state.data.customerName && state.data.customerPassword) {
           await ensureCustomerAccount({
             companyId,
-            phone,
+            phone: bookingPhone(phone, state),
             name: state.data.customerName,
             password: state.data.customerPassword,
           });
@@ -26,14 +28,14 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
           const startsAt = new Date(p.startsAt);
           const r = await createAgendaBooking({
             companyId,
-            phone,
+            phone: bookingPhone(phone, state),
             serviceKey: p.serviceKey || null,
             professionalKey: p.professionalKey || null,
             startsAt,
             customerName: p.customerName || state.data.customerName || null,
             origin: 'whatsapp_booking',
             metadata: {
-              channel: 'whatsapp',
+              channel: channelOfKey(phone),
               serviceLabel: p.serviceLabel,
               professionalLabel: p.professionalLabel,
               attendeeName: p.customerName || null,
@@ -84,7 +86,7 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
       if (!existingCustomer && state.data.customerName && state.data.customerPassword) {
         await ensureCustomerAccount({
           companyId,
-          phone,
+          phone: bookingPhone(phone, state),
           name: state.data.customerName,
           password: state.data.customerPassword,
         });
@@ -94,7 +96,7 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
       if (state.data.quoteId && !state.data.rescheduleFromBookingId) {
         const q = await createQuoteBooking({
           companyId,
-          phone,
+          phone: bookingPhone(phone, state),
           quoteId: state.data.quoteId,
           startsAt,
           customerName: state.data.customerName || null,
@@ -120,7 +122,7 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
       const result = isReschedule
         ? await rescheduleBookingById({
             companyId,
-            phone,
+            phone: bookingPhone(phone, state),
             bookingId: String(state.data.rescheduleFromBookingId),
             startsAt,
             // Sessão de orçamento não tem serviço: a duração vem do próprio agendamento.
@@ -129,14 +131,14 @@ export async function handleConfirming({ state, text, existingCustomer, companyI
           })
         : await createAgendaBooking({
             companyId,
-            phone,
+            phone: bookingPhone(phone, state),
             serviceKey: state.data.serviceKey || null,
             professionalKey: state.data.professionalKey || null,
             startsAt,
             customerName: state.data.customerName || null,
             origin: 'whatsapp_booking',
             metadata: {
-              channel: 'whatsapp',
+              channel: channelOfKey(phone),
               serviceLabel: state.data.serviceLabel,
               professionalLabel: state.data.professionalLabel,
               unit: state.data.unit,

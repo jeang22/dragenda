@@ -25,6 +25,8 @@ export type AgendaWhatsAppConversationState = {
     unit?: string | null;
     customerName?: string | null;
     customerPassword?: string | null;
+    /** WhatsApp informado por cliente do Instagram (usado no agendamento). */
+    customerPhone?: string | null;
     awaitingField?:
       | 'name'
       | 'password'
@@ -40,6 +42,7 @@ export type AgendaWhatsAppConversationState = {
       | 'multi_service_pick'
       | 'multi_service_attendee_names'
       | 'quote_kind'
+      | 'customer_phone'
       | null;
 
     /** Orçamento: cliente escolheu flash (catálogo) na pergunta inicial. */
